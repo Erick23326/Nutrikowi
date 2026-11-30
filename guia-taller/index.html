@@ -1,0 +1,645 @@
+<title>Guía del Taller Nutrikowi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* Guía de bolsillo: banda naranja de marca arriba, luego módulos que se tocan; cada módulo responde una pregunta del taller. */
+:root {
+  --naranja: #EE7A17;      /* color del logo: acciones, avance, énfasis */
+  --naranja-tinta: #B0540A;/* naranja legible en texto pequeño */
+  --naranja-velo: #FDEBDA; /* fondo suave para resaltar */
+  --tinta: #24211F;        /* grafito cálido */
+  --gris: #6A615A;         /* texto secundario */
+  --linea: #E7E1DB;
+  --fondo: #FFFFFF;
+  --fondo-2: #F7F4F1;      /* banda de sección */
+  --tarjeta: #FFFFFF;
+  --verde: #2F7D57;
+  --rojo: #C8382B;
+  --sobre-naranja: #24211F;
+  --f: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --sombra: 0 1px 0 rgba(36,33,31,.04), 0 10px 28px -18px rgba(36,33,31,.35);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --naranja: #F28A2E; --naranja-tinta: #F5A65E; --naranja-velo: #3A2717; --tinta: #F3EFEA; --gris: #B9AEA4;
+  --linea: #3A3532; --fondo: #1B1918; --fondo-2: #23201E; --tarjeta: #282422; --verde: #5CBF8A; --rojo: #EF7A6C; --sobre-naranja: #1B1918;
+  --sombra: 0 10px 28px -18px rgba(0,0,0,.7); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --naranja: #F28A2E; --naranja-tinta: #F5A65E; --naranja-velo: #3A2717; --tinta: #F3EFEA; --gris: #B9AEA4;
+  --linea: #3A3532; --fondo: #1B1918; --fondo-2: #23201E; --tarjeta: #282422; --verde: #5CBF8A; --rojo: #EF7A6C; --sobre-naranja: #1B1918;
+  --sombra: 0 10px 28px -18px rgba(0,0,0,.7); color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--fondo); color: var(--tinta); font-family: var(--f); font-size: 17px; line-height: 1.5; }
+.envoltura { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-stretch: 112%; letter-spacing: -0.01em; line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 760; }
+h3 { font-size: 20px; font-weight: 700; }
+p { margin: 0; }
+.bajada { color: var(--gris); font-size: 18px; max-width: 60ch; margin-top: 10px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; border-radius: 8px; }
+.seccion { padding-block: 64px; }
+.seccion.gris { background: var(--fondo-2); }
+.cabeza-seccion { display: grid; gap: 4px; margin-bottom: 28px; }
+.pregunta { font-size: 15px; font-weight: 650; color: var(--naranja-tinta); }
+.icono { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nota { font-size: 14px; color: var(--gris); }
+
+/* Héroe */
+.heroe { background: var(--naranja); color: var(--sobre-naranja); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 40px); padding-bottom: 44px; }
+.heroe .envoltura { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; align-items: center; }
+.heroe .logo { width: min(320px, 70%); display: block; margin-bottom: 26px; }
+.heroe h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 800; font-stretch: 120%; }
+.heroe h1 span { color: #fff; }
+.heroe p { font-size: 19px; margin-top: 14px; max-width: 46ch; }
+.atajos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.atajos a { background: #fff; color: #24211F; text-decoration: none; font-weight: 650; font-size: 15px; padding: 10px 16px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+.atajos a:hover { background: #24211F; color: #fff; }
+.heroe figure { margin: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px -28px rgba(0,0,0,.55); background: #24211F; }
+.heroe figure img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.heroe figcaption { font-size: 13px; padding: 8px 12px; color: #fff; background: #24211F; }
+
+/* Roles */
+.roles { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.rol { border: 2px solid var(--linea); background: var(--tarjeta); border-radius: 999px; padding: 10px 18px 10px 12px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 650; min-height: 48px; }
+.rol .icono { color: var(--naranja-tinta); }
+.rol[aria-pressed="true"] { background: var(--naranja); border-color: var(--naranja); color: var(--sobre-naranja); }
+.rol[aria-pressed="true"] .icono { color: var(--sobre-naranja); }
+.tu-dia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; }
+.ficha { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 24px; box-shadow: var(--sombra); }
+.ficha .grande { font-size: 30px; font-weight: 760; font-stretch: 115%; margin: 6px 0 8px; }
+.ficha .meta { display: grid; gap: 12px; margin-top: 16px; }
+.ficha .meta div { display: flex; gap: 10px; align-items: flex-start; }
+.ficha .meta b { display: block; font-size: 13px; color: var(--gris); font-weight: 600; }
+.momentos { display: grid; gap: 14px; }
+.momento h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--naranja-tinta); }
+.tarea { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--fondo-2); cursor: pointer; }
+.tarea + .tarea { margin-top: 6px; }
+.tarea input { width: 22px; height: 22px; accent-color: var(--naranja); margin: 1px 0 0; flex: none; cursor: pointer; }
+.tarea span small { display: block; color: var(--gris); font-size: 13px; }
+.tarea input:checked + span { text-decoration: line-through; color: var(--gris); }
+.progreso { height: 8px; background: var(--linea); border-radius: 4px; overflow: hidden; margin-top: 14px; }
+.progreso i { display: block; height: 100%; width: 0; background: var(--naranja); border-radius: 4px; transition: width .4s; }
+
+/* Camino de la unidad */
+.camino { position: relative; overflow-x: auto; padding-bottom: 8px; }
+.pasos { display: grid; grid-template-columns: repeat(8, minmax(110px, 1fr)); gap: 8px; min-width: 900px; position: relative; padding-top: 70px; }
+.carretera { position: absolute; left: 30px; right: 30px; top: 92px; height: 6px; background: repeating-linear-gradient(90deg, var(--linea) 0 18px, transparent 18px 28px); border-radius: 3px; }
+.camion { position: absolute; top: 18px; left: 0; width: 86px; transition: left .7s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.paso { display: grid; justify-items: center; gap: 8px; text-align: center; background: none; border: 0; cursor: pointer; padding: 0 4px 8px; position: relative; z-index: 1; }
+.paso .bola { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--tarjeta); border: 3px solid var(--linea); color: var(--gris); transition: all .25s; }
+.paso.hecho .bola { border-color: var(--naranja); color: var(--naranja-tinta); }
+.paso[aria-selected="true"] .bola { background: var(--naranja); border-color: var(--naranja); color: var(--sobre-naranja); transform: scale(1.08); }
+.paso .n { font-size: 12px; color: var(--gris); }
+.paso strong { font-size: 15px; }
+.detalle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.detalle .caja { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 18px; }
+.detalle .caja b { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--naranja-tinta); margin-bottom: 6px; }
+.detalle .caja.alerta { border-color: var(--naranja); background: var(--naranja-velo); }
+.controles { display: flex; gap: 10px; margin-top: 14px; }
+.btn { border: 2px solid var(--tinta); background: transparent; border-radius: 999px; padding: 10px 18px; font-weight: 650; cursor: pointer; min-height: 44px; }
+.btn.lleno { background: var(--tinta); color: var(--fondo); }
+
+/* Pedir material */
+.carriles { display: grid; gap: 10px; }
+.carril { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.carril .quien { background: var(--tinta); color: var(--fondo); border-radius: 12px; display: flex; align-items: center; gap: 8px; padding: 12px; font-weight: 700; font-size: 15px; }
+.carril .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--fondo); border: 1px dashed var(--linea); border-radius: 12px; padding: 10px; min-height: 68px; }
+.seccion.gris .carril .fila { background: var(--fondo); }
+.tarjeta-paso { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px; padding: 8px 12px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.tarjeta-paso .num { background: var(--naranja); color: var(--sobre-naranja); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+.tarjeta-paso.clave { border: 2px solid var(--naranja); }
+.reglas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.regla { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 12px; background: var(--naranja-velo); font-size: 15px; }
+.regla .icono { color: var(--naranja-tinta); }
+
+/* 5S antes/después */
+.vistas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.vista { border: 2px solid var(--linea); background: var(--tarjeta); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.vista[aria-pressed="true"] { border-color: var(--tinta); background: var(--tinta); color: var(--fondo); }
+.comparar { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; max-width: 100%; background: #111; user-select: none; touch-action: pan-y; box-shadow: var(--sombra); }
+.comparar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.comparar .despues { clip-path: inset(0 0 0 var(--corte, 50%)); }
+.comparar .barra { position: absolute; top: 0; bottom: 0; left: var(--corte, 50%); width: 4px; margin-left: -2px; background: var(--naranja); }
+.comparar .perilla { position: absolute; top: 50%; left: var(--corte, 50%); width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--naranja); color: #24211F; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.comparar .marca { position: absolute; top: 12px; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+.comparar .marca.hoy { left: 12px; background: #24211F; color: #fff; }
+.comparar .marca.prop { right: 12px; background: #fff; color: #B0540A; }
+.comparar input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.cinco { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.s { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.s .letra { width: 40px; height: 40px; border-radius: 10px; background: var(--naranja); color: var(--sobre-naranja); display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+.s strong { font-size: 17px; }
+.s small { color: var(--naranja-tinta); font-weight: 650; font-size: 13px; }
+.s p { font-size: 15px; color: var(--gris); }
+
+/* Llantas */
+.llanta-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.ciclo-llanta { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto; }
+.ciclo-llanta svg { width: 100%; height: 100%; }
+.etapa-btn { cursor: pointer; }
+.etapa-btn circle { transition: r .2s; }
+.etapa-info { min-height: 120px; }
+.calc { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 20px; margin-top: 20px; }
+.calc .campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.calc label { font-size: 13px; color: var(--gris); display: grid; gap: 4px; }
+.calc input { font: inherit; padding: 10px; border: 2px solid var(--linea); border-radius: 10px; background: var(--fondo); color: var(--tinta); width: 100%; min-height: 44px; font-variant-numeric: tabular-nums; }
+.calc .resultado { font-size: 34px; font-weight: 780; font-stretch: 115%; color: var(--naranja-tinta); }
+
+/* 90 días */
+.dial { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 22px; box-shadow: var(--sombra); }
+.dial .dia { font-size: 44px; font-weight: 800; font-stretch: 118%; }
+.dial input[type=range] { width: 100%; accent-color: var(--naranja); height: 32px; }
+.fases { display: grid; grid-template-columns: 15fr 15fr 30fr 30fr; gap: 6px; margin-top: 6px; }
+.fase { border-radius: 10px; padding: 10px 12px; background: var(--fondo-2); border: 2px solid transparent; min-width: 0; }
+.fase b { display: block; font-size: 15px; }
+.fase span { font-size: 12px; color: var(--gris); }
+.fase.activa { border-color: var(--naranja); background: var(--naranja-velo); }
+.fase-detalle { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.lista-limpia { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.lista-limpia li { display: flex; gap: 10px; align-items: flex-start; }
+.lista-limpia li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--naranja); margin-top: 8px; flex: none; }
+.meta-fase { background: var(--naranja-velo); border-radius: 12px; padding: 16px; }
+
+/* Semana */
+.semana-wrap { overflow-x: auto; }
+.semana { display: grid; grid-template-columns: 120px repeat(5, minmax(120px, 1fr)); gap: 6px; min-width: 760px; }
+.semana .dia-h { font-weight: 700; text-align: center; padding: 8px; }
+.semana .fila-h { font-size: 13px; color: var(--gris); font-weight: 650; padding: 10px 6px; display: flex; align-items: center; }
+.semana .celda { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; font-size: 14px; min-height: 48px; }
+.semana .celda.on { background: var(--naranja-velo); border-color: var(--naranja); }
+.semana .celda small { display: block; color: var(--gris); font-size: 12px; }
+.semana .todo { grid-column: span 5; }
+.mes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.mes div { border-left: 4px solid var(--naranja); padding: 6px 12px; }
+.mes b { display: block; }
+.mes span { font-size: 14px; color: var(--gris); }
+
+/* Indicadores */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.kpi { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.kpi .q { font-size: 19px; font-weight: 700; font-stretch: 108%; line-height: 1.2; }
+.kpi .meta-k { font-size: 26px; font-weight: 780; font-stretch: 115%; color: var(--naranja-tinta); }
+.kpi .como { font-size: 14px; color: var(--gris); }
+.kpi .chip { justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--fondo-2); color: var(--gris); }
+
+/* Si pasa esto */
+.problemas { display: grid; gap: 10px; }
+details.prob { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; }
+details.prob summary { cursor: pointer; list-style: none; padding: 16px 18px; display: flex; gap: 12px; align-items: center; font-weight: 650; font-size: 17px; min-height: 56px; }
+details.prob summary::-webkit-details-marker { display: none; }
+details.prob summary .icono { color: var(--rojo); }
+details.prob summary::after { content: "+"; margin-left: auto; font-size: 24px; color: var(--naranja-tinta); }
+details.prob[open] summary::after { content: "−"; }
+details.prob .resp { padding: 0 18px 18px 54px; display: grid; gap: 6px; }
+details.prob .resp b { color: var(--verde); }
+
+/* Pie */
+.pie { background: var(--tinta); color: var(--fondo); padding-block: 40px; }
+.pie .envoltura { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+.pie img { width: 200px; }
+.pie a { color: var(--naranja); font-weight: 650; }
+
+@media (max-width: 860px) {
+  .heroe .envoltura, .tu-dia, .llanta-grid, .fase-detalle { grid-template-columns: minmax(0, 1fr); }
+  .detalle, .reglas { grid-template-columns: minmax(0, 1fr); }
+  .cinco { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .mes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carril { grid-template-columns: minmax(0, 1fr); }
+  .calc .campos { grid-template-columns: minmax(0, 1fr); }
+  .fases { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-llave" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></symbol>
+    <symbol id="i-llanta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></symbol>
+    <symbol id="i-portapapeles" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
+    <symbol id="i-caja" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+    <symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.3"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></symbol>
+    <symbol id="i-grafica" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+    <symbol id="i-bandera" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></symbol>
+    <symbol id="i-escoba" viewBox="0 0 24 24"><path d="M14 3l-4 9M7 12h8l2 9H5l2-9z"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/></symbol>
+  </defs>
+</svg>
+
+<header class="heroe">
+  <div class="envoltura">
+    <div>
+      <img class="logo" src="img/logo-nutrikowi-blanco.png" alt="Nutrikowi">
+      <h1>Así trabajamos <span>en el taller</span></h1>
+      <p>Una guía para todos: qué hace cada quien, en qué orden y cómo sabemos que vamos bien durante los primeros 90 días.</p>
+      <nav class="atajos" aria-label="Ir a">
+        <a href="#tu-dia"><svg class="icono"><use href="#i-persona"/></svg>Mi día</a>
+        <a href="#unidad"><svg class="icono"><use href="#i-llave"/></svg>Una unidad en el taller</a>
+        <a href="#almacen"><svg class="icono"><use href="#i-caja"/></svg>5S del almacén</a>
+        <a href="#noventa"><svg class="icono"><use href="#i-bandera"/></svg>Los 90 días</a>
+      </nav>
+    </div>
+    <figure>
+      <img src="img/estantes-5s.webp" alt="El almacén del taller ordenado con contenedores etiquetados y pasillo marcado">
+      <figcaption>Así queremos ver el almacén (imagen conceptual)</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <!-- ¿Qué me toca? -->
+  <section class="seccion" id="tu-dia">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Qué me toca a mí?</span>
+        <h2>Elige tu puesto y ve tu día</h2>
+        <p class="bajada">Marca lo que ya hiciste. Las marcas se quedan solo en este dispositivo.</p>
+      </div>
+      <div class="roles" role="group" aria-label="Puesto" id="roles"></div>
+      <div class="tu-dia">
+        <div class="ficha" id="ficha-rol"></div>
+        <div class="ficha">
+          <div class="momentos" id="tareas-rol"></div>
+          <div class="progreso" aria-hidden="true"><i id="barra-rol"></i></div>
+          <p class="nota" id="texto-progreso" style="margin-top:8px"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Camino de una unidad -->
+  <section class="seccion gris" id="unidad">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Qué pasa cuando una unidad entra al taller?</span>
+        <h2>Ocho pasos, una sola orden de trabajo</h2>
+        <p class="bajada">Toca cada paso o avanza con los botones. Ninguna unidad sale sin pasar por los ocho.</p>
+      </div>
+      <div class="camino">
+        <div class="pasos" id="pasos" role="tablist" aria-label="Pasos de la orden de trabajo">
+          <div class="carretera" aria-hidden="true"></div>
+          <svg class="camion" id="camion" viewBox="0 0 120 52" aria-hidden="true"><rect x="2" y="6" width="78" height="30" rx="4" fill="#EE7A17"/><path d="M84 14h18l12 12v10H84z" fill="#24211F"/><circle cx="16" cy="42" r="7" fill="#24211F" stroke="#fff" stroke-width="2.5"/><circle cx="34" cy="42" r="7" fill="#24211F" stroke="#fff" stroke-width="2.5"/><circle cx="94" cy="42" r="7" fill="#24211F" stroke="#fff" stroke-width="2.5"/><circle cx="108" cy="42" r="7" fill="#24211F" stroke="#fff" stroke-width="2.5"/></svg>
+        </div>
+      </div>
+      <div class="detalle" id="detalle-paso" aria-live="polite"></div>
+      <div class="controles">
+        <button class="btn" id="anterior" type="button">Paso anterior</button>
+        <button class="btn lleno" id="siguiente" type="button">Siguiente paso</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pedir material -->
+  <section class="seccion" id="material">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Qué hago si falta una pieza?</span>
+        <h2>El supervisor pide directo a Compras</h2>
+        <p class="bajada">Sin intermediarios y sin perder las autorizaciones de siempre.</p>
+      </div>
+      <div class="carriles">
+        <div class="carril"><div class="quien"><svg class="icono"><use href="#i-llave"/></svg>Taller</div>
+          <div class="fila"><span class="tarjeta-paso"><span class="num">1</span>Revisa si hay en el almacén del taller</span><svg class="icono" style="color:var(--gris)"><use href="#i-flecha"/></svg><span class="tarjeta-paso clave"><span class="num">2</span>Llena la solicitud con folio y la OT</span></div></div>
+        <div class="carril"><div class="quien"><svg class="icono"><use href="#i-carrito"/></svg>Compras</div>
+          <div class="fila"><span class="tarjeta-paso"><span class="num">3</span>Valida la pieza y el proveedor</span><svg class="icono" style="color:var(--gris)"><use href="#i-flecha"/></svg><span class="tarjeta-paso"><span class="num">4</span>Cotiza y compra</span></div></div>
+        <div class="carril"><div class="quien"><svg class="icono"><use href="#i-caja"/></svg>Almacén</div>
+          <div class="fila"><span class="tarjeta-paso"><span class="num">5</span>Recibe, revisa y avisa al supervisor</span><svg class="icono" style="color:var(--gris)"><use href="#i-flecha"/></svg><span class="tarjeta-paso"><span class="num">6</span>El material sale con vale contra la OT</span></div></div>
+      </div>
+      <div class="reglas">
+        <div class="regla"><svg class="icono"><use href="#i-portapapeles"/></svg><span>Toda solicitud lleva folio, número de parte, unidad y cantidad.</span></div>
+        <div class="regla"><svg class="icono"><use href="#i-reloj"/></svg><span>Urgente: el mismo día. Normal: 48 horas hábiles. Se ajusta con lo que veamos en el piloto.</span></div>
+        <div class="regla"><svg class="icono"><use href="#i-escudo"/></svg><span>Nada sale del almacén sin vale. Así sabemos cuánto cuesta cada unidad.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5S -->
+  <section class="seccion gris" id="almacen">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Cómo debe verse el almacén?</span>
+        <h2>Mismo almacén, con 5S</h2>
+        <p class="bajada">Desliza la barra naranja para comparar cómo está hoy con cómo queremos verlo. Los estantes, el banco y el pizarrón no se mueven.</p>
+      </div>
+      <div class="vistas" role="group" aria-label="Vista del almacén" id="vistas"></div>
+      <div class="comparar" id="comparar">
+        <img class="antes" id="img-antes" src="img/estantes-hoy.webp" alt="El almacén hoy">
+        <img class="despues" id="img-despues" src="img/estantes-5s.webp" alt="El almacén con 5S, imagen conceptual">
+        <div class="barra"></div>
+        <div class="perilla" aria-hidden="true"><svg class="icono"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+        <span class="marca hoy">Hoy · foto real</span>
+        <span class="marca prop">Con 5S · imagen conceptual</span>
+        <input type="range" min="0" max="100" value="50" id="corte" aria-label="Comparar antes y después">
+      </div>
+      <div class="cinco">
+        <div class="s"><span class="letra">1</span><strong>Clasificar</strong><small>Semana 1</small><p>Tarjeta roja a lo que no se usa en 30 días.</p></div>
+        <div class="s"><span class="letra">2</span><strong>Ordenar</strong><small>Semanas 1 y 2</small><p>Cada cosa en su estante, con etiqueta.</p></div>
+        <div class="s"><span class="letra">3</span><strong>Limpiar</strong><small>Desde la semana 2</small><p>10 minutos al cerrar cada turno.</p></div>
+        <div class="s"><span class="letra">4</span><strong>Estandarizar</strong><small>Semana 3</small><p>Pasillos marcados y foto de cómo debe quedar.</p></div>
+        <div class="s"><span class="letra">5</span><strong>Sostener</strong><small>Desde la semana 4</small><p>Revisión cada viernes con calificación.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Llantas -->
+  <section class="seccion" id="llantas">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Por qué anotamos cada llanta?</span>
+        <h2>Cada llanta tiene su tarjeta</h2>
+        <p class="bajada">Con la tarjeta sabemos cuántos kilómetros rinde cada llanta y cuánto nos cuesta por kilómetro. Toca cada etapa.</p>
+      </div>
+      <div class="llanta-grid">
+        <div class="ciclo-llanta">
+          <svg viewBox="0 0 420 420" role="img" aria-label="Vida de una llanta en cinco etapas" id="svg-llanta">
+            <circle cx="210" cy="210" r="120" fill="var(--tinta)"/>
+            <g id="dientes"></g>
+            <circle cx="210" cy="210" r="88" fill="#3A3532"/>
+            <circle cx="210" cy="210" r="56" fill="#C9C2BA" stroke="var(--naranja)" stroke-width="6"/>
+            <circle cx="210" cy="210" r="16" fill="var(--tinta)"/>
+            <circle cx="210" cy="210" r="168" fill="none" stroke="var(--linea)" stroke-width="3" stroke-dasharray="6 8"/>
+            <g id="etapas"></g>
+          </svg>
+        </div>
+        <div>
+          <div class="etapa-info" id="etapa-info" aria-live="polite"></div>
+          <div class="calc">
+            <h3>Calcula el costo por kilómetro</h3>
+            <div class="campos">
+              <label for="c-costo">Costo de la llanta ($)<input id="c-costo" type="number" min="0" value="8000" inputmode="decimal"></label>
+              <label for="c-ini">Km al instalar<input id="c-ini" type="number" min="0" value="100000" inputmode="numeric"></label>
+              <label for="c-fin">Km al retirar<input id="c-fin" type="number" min="0" value="220000" inputmode="numeric"></label>
+            </div>
+            <div class="resultado" id="c-res">$0.067 por km</div>
+            <p class="nota" id="c-nota">Números de ejemplo. Cambia los valores con los de una tarjeta real.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 90 días -->
+  <section class="seccion gris" id="noventa">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿En qué vamos?</span>
+        <h2>Los primeros 90 días</h2>
+        <p class="bajada">Mueve el día para ver qué toca en cada fase y qué tiene que estar listo para pasar a la siguiente.</p>
+      </div>
+      <div class="dial">
+        <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+          <div><span class="nota">Día del piloto</span><div class="dia" id="dia-num">Día 1</div></div>
+          <span class="nota">El Día 1 es el lunes de arranque que fije Dirección.</span>
+        </div>
+        <input type="range" min="1" max="90" value="1" id="dia" aria-label="Día del piloto">
+        <div class="fases" id="fases"></div>
+        <div class="fase-detalle" id="fase-detalle"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Semana -->
+  <section class="seccion" id="semana">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Qué se hace cada día?</span>
+        <h2>La semana del taller</h2>
+        <p class="bajada">Esto va pegado en el pizarrón. Las casillas naranjas son las que no se pueden saltar.</p>
+      </div>
+      <div class="semana-wrap">
+        <div class="semana">
+          <div></div><div class="dia-h">Lunes</div><div class="dia-h">Martes</div><div class="dia-h">Miércoles</div><div class="dia-h">Jueves</div><div class="dia-h">Viernes</div>
+          <div class="fila-h">Cada turno</div><div class="celda todo">Inicio: 10 minutos para repartir unidades y revisar faltantes · Cierre: cerrar órdenes del turno y 10 minutos de limpieza</div>
+          <div class="fila-h">Supervisor</div>
+          <div class="celda on">Revisión semanal<small>45 min con Compras y Administración</small></div>
+          <div class="celda">Liberar unidades<small>con checklist firmado</small></div>
+          <div class="celda">Liberar unidades<small>con checklist firmado</small></div>
+          <div class="celda">Liberar unidades<small>con checklist firmado</small></div>
+          <div class="celda on">Programa de la semana siguiente<small>antes de las 13:00 · y revisión 5S</small></div>
+          <div class="fila-h">Almacén</div>
+          <div class="celda on">Contar 10 artículos<small>los de más uso</small></div>
+          <div class="celda">Recibir material</div><div class="celda">Recibir material</div><div class="celda">Recibir material</div>
+          <div class="celda">Recibir material<small>último viernes: conteo completo</small></div>
+          <div class="fila-h">Llantero</div>
+          <div class="celda">Revisar llantas en servicio</div><div class="celda">Revisar llantas en servicio</div>
+          <div class="celda on">Presión y dibujo en frío<small>toda la flota en servicio</small></div>
+          <div class="celda">Revisar llantas en servicio</div><div class="celda">Revisar llantas en servicio</div>
+        </div>
+      </div>
+      <div class="mes">
+        <div><b>Cada quincena</b><span>Revisar horas extra y su causa</span></div>
+        <div><b>Último viernes</b><span>Conteo completo del almacén</span></div>
+        <div><b>Días 1 a 5 del mes</b><span>Cierre y reporte de indicadores</span></div>
+        <div><b>Primera semana</b><span>Revisión con Dirección</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Indicadores -->
+  <section class="seccion gris" id="indicadores">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Cómo sabemos que vamos bien?</span>
+        <h2>Seis preguntas que revisamos cada mes</h2>
+        <p class="bajada">Los primeros 30 días medimos cómo estamos. Después ponemos la meta.</p>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span class="chip">Cada semana</span><span class="q">¿Anotamos todo?</span><span class="meta-k">100%</span><span class="como">Órdenes de trabajo completas y unidades liberadas con checklist.</span></div>
+        <div class="kpi"><span class="chip">Cada semana</span><span class="q">¿Llegamos a tiempo al servicio?</span><span class="meta-k">95% o más</span><span class="como">Servicios hechos antes de 20,000 km o 450 horas. Meta desde el día 61.</span></div>
+        <div class="kpi"><span class="chip">Cada mes</span><span class="q">¿Cuánto nos cuesta cada servicio?</span><span class="meta-k">Menos que CAPASA</span><span class="como">Comparado con $8,861.05, lo que costaba en promedio un servicio ISX 450 con CAPASA.</span></div>
+        <div class="kpi"><span class="chip">Cada día</span><span class="q">¿Cuántas unidades están listas?</span><span class="meta-k">Primero medimos</span><span class="como">Unidades disponibles contra unidades de la flota.</span></div>
+        <div class="kpi"><span class="chip">Cada quincena</span><span class="q">¿Bajan las horas extra?</span><span class="meta-k">Primero medimos</span><span class="como">Horas y costo por persona y por causa.</span></div>
+        <div class="kpi"><span class="chip">Cada viernes</span><span class="q">¿El almacén sigue en orden?</span><span class="meta-k">Calificación 5S</span><span class="como">Revisión de 25 puntos, del 0 al 4 cada uno.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Si pasa esto -->
+  <section class="seccion" id="problemas">
+    <div class="envoltura">
+      <div class="cabeza-seccion">
+        <span class="pregunta">¿Y si algo sale mal?</span>
+        <h2>Si pasa esto, haz esto</h2>
+      </div>
+      <div class="problemas">
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Hay más de 5 unidades esperando dos días seguidos</summary><div class="resp"><span><b>Haz esto:</b> el supervisor pasa los servicios de ese día a CAPASA y revisa cómo están repartidos los turnos.</span></div></details>
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Una unidad lleva más de un día parada por falta de una pieza</summary><div class="resp"><span><b>Haz esto:</b> pide la pieza como urgente a Compras y revisa si hay que guardar más de esa pieza.</span></div></details>
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Las órdenes de trabajo no se están llenando completas</summary><div class="resp"><span><b>Haz esto:</b> se platica en el arranque del turno; el supervisor no libera ninguna unidad con la orden incompleta.</span></div></details>
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Una unidad regresa con la misma falla en menos de 30 días</summary><div class="resp"><span><b>Haz esto:</b> se busca la causa, se repasa el procedimiento con el técnico y ese servicio lleva doble revisión.</span></div></details>
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Una pieza sale más cara que con CAPASA</summary><div class="resp"><span><b>Haz esto:</b> esa pieza se sigue comprando con CAPASA. Comprar directo no siempre ahorra.</span></div></details>
+        <details class="prob"><summary><svg class="icono"><use href="#i-alerta"/></svg>Falta equipo de seguridad para inflar llantas o trabajar debajo de la unidad</summary><div class="resp"><span><b>Haz esto:</b> no se hace el trabajo hasta tener el equipo; mientras tanto se manda afuera.</span></div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <img src="img/logo-nutrikowi.png" alt="Nutrikowi">
+    <p>El detalle completo de cada procedimiento está en el <a href="https://claude.ai/artifact/GaxXQbyK7bDnTFtg5Sa6uF" target="_blank" rel="noopener">plan de implementación</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const icon = (id) => `<svg class="icono"><use href="#i-${id}"/></svg>`;
+  const guarda = { get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  /* ---------- Roles ---------- */
+  const ROLES = {
+    mecanico: { nombre: "Mecánico", icono: "llave", horario: "Turno 1: 07:00–15:00 · Adicional: 10:00–18:00 · Turno 2: 15:00–23:00", jefe: "Supervisor del taller", lleva: "Orden de trabajo, checklist y vale de material",
+      momentos: [["Al iniciar el turno", [["Junta de 10 minutos", "Te dicen qué unidades te tocan"]]],
+                 ["Con cada unidad", [["Abre la orden de trabajo", "Folio, km, horas y fotos"], ["Haz el checklist de revisión", ""], ["Saca el material con vale", "Nada sale sin vale"], ["Anota hora de inicio y de fin", ""]]],
+                 ["Al cerrar el turno", [["Cierra tus órdenes del turno", "Con materiales y hallazgos"], ["10 minutos de limpieza", "Piso, banco y herramienta"]]]] },
+    llantero: { nombre: "Llantero", icono: "llanta", horario: "Tu turno actual", jefe: "Supervisor del taller", lleva: "Tarjeta de vida de cada llanta",
+      momentos: [["Cada miércoles", [["Revisa presión y dibujo en frío", "Toda la flota en servicio"]]],
+                 ["Cada vez que pase", [["Llanta nueva: llena su tarjeta", "Unidad, posición, km y profundidad"], ["Rotación o reparación: anótala", "Posición anterior y nueva"], ["Retiro: km, motivo y foto", "Con esto sale el costo por km"]]],
+                 ["Al cerrar el turno", [["10 minutos de limpieza", ""]]]] },
+    supervisor: { nombre: "Supervisor", icono: "portapapeles", horario: "Tu jornada actual, con base en el taller", jefe: "Dirección", lleva: "Programa semanal, liberaciones y revisión 5S",
+      momentos: [["Cada día", [["Junta de 10 minutos al inicio de cada turno", ""], ["Revisa unidades disponibles", ""], ["Libera unidades con checklist firmado", "Ninguna sale sin firma"]]],
+                 ["Lunes", [["Revisión semanal", "45 min con Compras y Administración"], ["Cuenta 10 artículos del almacén", ""]]],
+                 ["Viernes", [["Programa los servicios de la semana siguiente", "Antes de las 13:00"], ["Revisión 5S", "Calificación y pendientes"]]],
+                 ["Cuando haga falta", [["Autoriza horas extra antes de trabajarlas", "Por escrito, con causa"], ["Pide material a Compras con folio", ""]]]] },
+    compras: { nombre: "Compras", icono: "carrito", horario: "Tu jornada actual", jefe: "Administración", lleva: "Solicitudes con folio del taller",
+      momentos: [["Con cada solicitud", [["Valida la pieza y el proveedor", ""], ["Cotiza con dos proveedores cuando se pueda", ""], ["Compra con tu autorización de siempre", ""]]],
+                 ["Tiempos", [["Urgente: el mismo día", ""], ["Normal: 48 horas hábiles", "Se ajusta en el piloto"]]],
+                 ["Lunes", [["Revisión semanal con el taller", ""]]]] },
+    almacen: { nombre: "Almacén", icono: "caja", horario: "Tu jornada actual", jefe: "Administración", lleva: "Entradas y conteos",
+      momentos: [["Cuando llega material", [["Revisa contra la solicitud", ""], ["Da entrada y avisa al supervisor", ""]]],
+                 ["Último viernes del mes", [["Conteo completo con el supervisor", "Las diferencias se explican"]]]] },
+    admin: { nombre: "Administración de Logística", icono: "grafica", horario: "Tu jornada actual", jefe: "Dirección", lleva: "Indicadores y reporte mensual",
+      momentos: [["Lunes", [["Revisión semanal", ""]]],
+                 ["Cada quincena", [["Revisa horas extra y su causa", "Con nómina"]]],
+                 ["Días 1 a 5 del mes", [["Cierra órdenes y concilia facturas", ""], ["Calcula los indicadores", ""], ["Envía el reporte a Dirección", ""]]]] },
+    direccion: { nombre: "Dirección", icono: "bandera", horario: "", jefe: "", lleva: "Decisiones del piloto",
+      momentos: [["Primera semana del mes", [["Revisión mensual", "60 minutos con el equipo"]]],
+                 ["Día 90", [["Decide: ampliar, ajustar o regresar", "Con el informe del piloto"]]]] },
+  };
+  let rol = guarda.get("guia-rol") || "mecanico";
+  if (!ROLES[rol]) rol = "mecanico";
+  const hechos = guarda.get("guia-hechos") || {};
+
+  function pintarRoles() {
+    $("#roles").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button class="rol" type="button" data-rol="${k}" aria-pressed="${k === rol}">${icon(r.icono)}${r.nombre}</button>`).join("");
+    const r = ROLES[rol];
+    $("#ficha-rol").innerHTML = `<span class="pregunta">Tu puesto</span><div class="grande">${r.nombre}</div>
+      <div class="meta">${r.horario ? `<div>${icon("reloj")}<span><b>Horario</b>${r.horario}</span></div>` : ""}
+      ${r.jefe ? `<div>${icon("persona")}<span><b>Reportas a</b>${r.jefe}</span></div>` : ""}
+      <div>${icon("portapapeles")}<span><b>Lo que llevas</b>${r.lleva}</span></div></div>`;
+    let i = 0;
+    $("#tareas-rol").innerHTML = r.momentos.map(([m, ts]) => `<div class="momento"><h4>${m}</h4>${ts.map(([t, s]) => { const id = `${rol}-${i++}`; return `<label class="tarea" for="t-${id}"><input type="checkbox" id="t-${id}" data-id="${id}" ${hechos[id] ? "checked" : ""}><span>${t}${s ? `<small>${s}</small>` : ""}</span></label>`; }).join("")}</div>`).join("");
+    progreso();
+  }
+  function progreso() {
+    const cajas = [...document.querySelectorAll("#tareas-rol input")];
+    const n = cajas.filter((c) => c.checked).length;
+    $("#barra-rol").style.width = (cajas.length ? (n / cajas.length) * 100 : 0) + "%";
+    $("#texto-progreso").textContent = `${n} de ${cajas.length} hechas`;
+  }
+  $("#roles").addEventListener("click", (e) => { const b = e.target.closest("[data-rol]"); if (!b) return; rol = b.dataset.rol; guarda.set("guia-rol", rol); pintarRoles(); });
+  $("#tareas-rol").addEventListener("change", (e) => { const c = e.target; if (!c.dataset.id) return; hechos[c.dataset.id] = c.checked; guarda.set("guia-hechos", hechos); progreso(); });
+  pintarRoles();
+
+  /* ---------- Camino de la unidad ---------- */
+  const PASOS = [
+    ["Recibir", "lupa", "Técnico", "Abre la orden de trabajo y toma fotos de cómo llega la unidad.", "Folio, unidad, km, horas, motivo y fotos."],
+    ["Revisar", "portapapeles", "Técnico", "Aplica el checklist y decide qué trabajo hay que hacer.", "Checklist de revisión."],
+    ["Preparar", "caja", "Técnico", "Saca el material, la herramienta y el equipo de seguridad.", "Vale de salida de material."],
+    ["Trabajar", "llave", "Técnico", "Haz el servicio como dice el manual.", "Hora de inicio y hora de fin."],
+    ["Trabajo extra", "alerta", "Supervisor", "Si aparece algo que no estaba previsto, el supervisor lo autoriza antes.", "Qué se agregó y por qué."],
+    ["Verificar", "check", "Supervisor o segundo mecánico", "Revisa fugas, niveles, aprietes y haz una prueba.", "Firma de revisión."],
+    ["Liberar", "escudo", "Supervisor", "La unidad regresa a operar solo con el checklist firmado.", "Firma de liberación."],
+    ["Cerrar", "grafica", "Técnico y supervisor", "Cierra la orden el mismo día.", "Materiales, tiempos, hallazgos y fecha del próximo servicio."],
+  ];
+  let paso = 0;
+  const contPasos = $("#pasos");
+  contPasos.insertAdjacentHTML("beforeend", PASOS.map((p, i) => `<button class="paso" type="button" role="tab" data-i="${i}" aria-selected="false"><span class="bola">${icon(p[1])}</span><span class="n">Paso ${i + 1}</span><strong>${p[0]}</strong></button>`).join(""));
+  function pintarPaso() {
+    document.querySelectorAll(".paso").forEach((b, i) => { b.setAttribute("aria-selected", i === paso); b.classList.toggle("hecho", i < paso); });
+    const b = document.querySelectorAll(".paso")[paso];
+    $("#camion").style.left = (b.offsetLeft + b.offsetWidth / 2 - 43) + "px";
+    const p = PASOS[paso];
+    $("#detalle-paso").innerHTML = `<div class="caja">${`<b>${icon("persona")}Quién</b>`}<span>${p[2]}</span></div>
+      <div class="caja"><b>${icon("llave")}Qué hace</b><span>${p[3]}</span></div>
+      <div class="caja ${paso === 6 ? "alerta" : ""}"><b>${icon("portapapeles")}Qué queda anotado</b><span>${p[4]}</span></div>`;
+    $("#anterior").disabled = paso === 0; $("#siguiente").textContent = paso === PASOS.length - 1 ? "Volver al inicio" : "Siguiente paso";
+  }
+  contPasos.addEventListener("click", (e) => { const b = e.target.closest(".paso"); if (!b) return; paso = +b.dataset.i; pintarPaso(); });
+  $("#anterior").addEventListener("click", () => { if (paso > 0) { paso--; pintarPaso(); } });
+  $("#siguiente").addEventListener("click", () => { paso = paso === PASOS.length - 1 ? 0 : paso + 1; pintarPaso(); });
+  window.addEventListener("resize", pintarPaso);
+  pintarPaso();
+
+  /* ---------- Antes / después ---------- */
+  const VISTAS = [["estantes", "Estantería"], ["entrada", "Entrada"], ["fondo", "Fondo y banco"], ["esquina", "Esquina del pizarrón"]];
+  let vista = "estantes";
+  function pintarVistas() {
+    $("#vistas").innerHTML = VISTAS.map(([k, n]) => `<button class="vista" type="button" data-v="${k}" aria-pressed="${k === vista}">${n}</button>`).join("");
+    $("#img-antes").src = `img/${vista}-hoy.webp`; $("#img-despues").src = `img/${vista}-5s.webp`;
+  }
+  $("#vistas").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; vista = b.dataset.v; pintarVistas(); });
+  $("#corte").addEventListener("input", (e) => $("#comparar").style.setProperty("--corte", e.target.value + "%"));
+  pintarVistas();
+
+  /* ---------- Llanta ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  const dientes = $("#dientes");
+  for (let k = 0; k < 36; k++) { const r = document.createElementNS(NS, "rect"); r.setAttribute("x", 202); r.setAttribute("y", 84); r.setAttribute("width", 16); r.setAttribute("height", 26); r.setAttribute("rx", 3); r.setAttribute("fill", "var(--fondo)"); r.setAttribute("transform", `rotate(${k * 10} 210 210)`); dientes.appendChild(r); }
+  const ETAPAS = [["Instalar", "Llena su tarjeta: unidad, posición, marca, km y profundidad del dibujo."], ["Revisar", "Cada miércoles: presión y dibujo en frío, cortes y desgaste raro."], ["Rotar o reparar", "Anota la posición anterior y la nueva, con fecha y km."], ["Retirar", "Anota km, motivo y toma una foto."], ["Costo por km", "Costo de la llanta entre los km que rodó. Así comparamos marcas de verdad."]];
+  let etapa = 0;
+  const gEt = $("#etapas");
+  ETAPAS.forEach((e, i) => {
+    const a = (-90 + i * 72) * Math.PI / 180, x = 210 + 168 * Math.cos(a), y = 210 + 168 * Math.sin(a);
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "etapa-btn"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", e[0]); g.dataset.i = i;
+    g.innerHTML = `<circle cx="${x}" cy="${y}" r="26" fill="var(--fondo)" stroke="var(--naranja)" stroke-width="4"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--tinta)" font-family="Archivo, sans-serif">${i + 1}</text>`;
+    gEt.appendChild(g);
+  });
+  function pintarEtapa() {
+    gEt.querySelectorAll("g").forEach((g, i) => { const c = g.querySelector("circle"); c.setAttribute("fill", i === etapa ? "var(--naranja)" : "var(--fondo)"); });
+    $("#etapa-info").innerHTML = `<span class="pregunta">Etapa ${etapa + 1} de 5</span><h3 style="font-size:28px;margin:4px 0 8px">${ETAPAS[etapa][0]}</h3><p class="bajada" style="margin:0">${ETAPAS[etapa][1]}</p>`;
+  }
+  gEt.addEventListener("click", (e) => { const g = e.target.closest("g[data-i]"); if (!g) return; etapa = +g.dataset.i; pintarEtapa(); });
+  gEt.addEventListener("keydown", (e) => { const g = e.target.closest("g[data-i]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); etapa = +g.dataset.i; pintarEtapa(); } });
+  pintarEtapa();
+  function calcular() {
+    const c = +$("#c-costo").value, a = +$("#c-ini").value, b = +$("#c-fin").value, km = b - a;
+    $("#c-res").textContent = km > 0 && c > 0 ? `$${(c / km).toLocaleString("es-MX", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} por km` : "Revisa los km";
+    $("#c-nota").textContent = km > 0 ? `Rodó ${km.toLocaleString("es-MX")} km. Números de ejemplo; usa los de una tarjeta real.` : "Los km al retirar deben ser mayores que al instalar.";
+  }
+  ["#c-costo", "#c-ini", "#c-fin"].forEach((s) => $(s).addEventListener("input", calcular));
+  calcular();
+
+  /* ---------- 90 días ---------- */
+  const FASES = [
+    { n: "Preparación", d: [1, 15], hacer: ["Nombrar responsables y patrocinador", "Contratar al mecánico adicional", "Comprar dados y equipo de seguridad", "Explicar los formatos a todo el equipo", "5S: tarjeta roja y ordenar estantes"], meta: "Formatos y roles listos" },
+    { n: "Arranque", d: [16, 30], hacer: ["Primeros servicios en el taller con unidades ISX 450", "Medir tiempos, materiales y horas extra", "Marcar pasillos y zonas del almacén"], meta: "Ya sabemos cómo estamos: tiempos, costos y horas extra" },
+    { n: "Estabilización", d: [31, 60], hacer: ["Sumar otros motores y unidades", "Tarjeta para cada llanta nueva", "Fijar cuánto guardar de cada pieza", "Cotizar con dos proveedores"], meta: "Llantas e inventario funcionando" },
+    { n: "Evaluación", d: [61, 90], hacer: ["Comparar el costo del taller contra CAPASA", "Revisar horas extra, atrasos y fallas repetidas", "Presentar el informe a Dirección"], meta: "Dirección decide: ampliar, ajustar o regresar" },
+  ];
+  $("#fases").innerHTML = FASES.map((f, i) => `<div class="fase" data-f="${i}"><b>${f.n}</b><span>Días ${f.d[0]}–${f.d[1]}</span></div>`).join("");
+  function pintarDia() {
+    const d = +$("#dia").value; $("#dia-num").textContent = `Día ${d}`;
+    const i = FASES.findIndex((f) => d >= f.d[0] && d <= f.d[1]);
+    document.querySelectorAll(".fase").forEach((el, k) => el.classList.toggle("activa", k === i));
+    const f = FASES[i], faltan = f.d[1] - d;
+    $("#fase-detalle").innerHTML = `<div><span class="pregunta">Fase ${i + 1} de 4 · ${f.n}</span><ul class="lista-limpia">${f.hacer.map((h) => `<li>${h}</li>`).join("")}</ul></div>
+      <div class="meta-fase"><span class="pregunta">Para pasar de fase</span><h3 style="margin:6px 0">${f.meta}</h3><p class="nota">${faltan === 0 ? "Hoy se revisa." : `Faltan ${faltan} días para revisarlo.`} Si no se cumple, la fase se alarga hasta cumplirlo.</p></div>`;
+  }
+  $("#dia").addEventListener("input", pintarDia);
+  $("#fases").addEventListener("click", (e) => { const f = e.target.closest("[data-f]"); if (!f) return; $("#dia").value = FASES[+f.dataset.f].d[0]; pintarDia(); });
+  pintarDia();
+})();
+</script>
