@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nutrikowi · Control de materias primas</title>
+  <meta name="description" content="Prototipo: registro de recepciones de materia prima, revisión de diferencias y reportes de faltantes por chofer, unidad, procedencia y producto. Datos de demostración.">
+  <meta name="theme-color" content="#18222B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23EE7814'/%3E%3Cpath d='M9 23V9h3l8 9.5V9h3v14h-3l-8-9.5V23z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/mp.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="topbar__in">
+      <a href="#/" class="brand" aria-label="Nutrikowi · inicio del módulo">
+        <img src="../plataforma/assets/logo-nutrikowi.png" alt="Nutrikowi" width="1000" height="150">
+        <span class="brand__mod">Materias primas</span>
+      </a>
+
+      <div class="rol" role="radiogroup" aria-label="Ver como">
+        <span class="rol__lbl">Ver como</span>
+        <button type="button" role="radio" class="rol__btn" data-rol="almacenista" aria-checked="true"><i data-lucide="clipboard-pen"></i><span>Almacenista</span></button>
+        <button type="button" role="radio" class="rol__btn" data-rol="jefe" aria-checked="false"><i data-lucide="shield-check"></i><span class="rol__lg">Jefe de Seguridad Industrial</span><span class="rol__sm">Jefe de Seguridad</span></button>
+      </div>
+
+      <span class="demo" title="Toda la información es ficticia"><i data-lucide="flask-conical"></i>Datos de demostración</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+  </header>
+
+  <main id="main" class="main" tabindex="-1"></main>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <footer class="pie">
+    <span>Prototipo de interfaz. Los datos se guardan sólo en este navegador.</span>
+    <a href="../plataforma/">Plataforma de Logística y Taller</a>
+    <button type="button" class="link" id="btn-reset"><i data-lucide="rotate-ccw"></i>Restablecer demostración</button>
+  </footer>
+
+  <script src="../plataforma/vendor/chart.umd.min.js"></script>
+  <script src="../plataforma/vendor/lucide.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/ilustraciones.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/captura.js"></script>
+  <script src="js/revision.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/ficha.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

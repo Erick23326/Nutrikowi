@@ -178,3 +178,27 @@ guardan en el navegador y se pueden borrar con *Restablecer demostración*.
 | `js/ui.js` | Formato, etiquetas de estado, modales, avisos y gráficos |
 | `js/views/*.js` | Una pantalla por módulo |
 | `js/app.js` | Navegación, búsqueda general y notificaciones |
+
+---
+
+## Prototipo: Control de materias primas
+
+Vista previa en `docs/materias-primas/` (se abre con doble clic en `docs/materias-primas/index.html`;
+usa Chart.js, Lucide, fuentes y logotipo de `docs/plataforma/`). Con GitHub Pages queda en
+**https://sebas04l.github.io/Nutrikowi/materias-primas/**. Todos los datos son ficticios.
+
+- **Almacenista**: registra la recepción (llegada, descarga, producto, remisiones, enviado,
+  recibido, procedencia, propiedad, placas y chofer). Un visor de báscula calcula en vivo la
+  diferencia en kg y %, la compara con la tolerancia del producto y muestra el castigo.
+- **Jefe de Seguridad Industrial**: bandeja de revisión ordenada por gravedad, hallazgos
+  automáticos (faltante fuera de tolerancia, sobrante, remisión duplicada, chofer reincidente,
+  unidad con varios choferes, faltante sistemático del origen, espera larga), historial del chofer
+  y de la procedencia, y dictamen con causa, decisión y observaciones.
+- **Reportes**: valor del faltante y castigo cobrable, hallazgos explicados en texto, reincidencia
+  por chofer, placas, procedencia, producto y propiedad (con ficha de cada uno), tendencia semanal,
+  matriz chofer × procedencia, distribución de diferencias, espera contra merma y causas
+  dictaminadas.
+- **Tolerancias y precios** por producto y reglas de revisión, editables.
+
+Cálculo: diferencia = recibido − enviado. Castigo = faltante por encima de la tolerancia del
+producto × precio por tonelada.
