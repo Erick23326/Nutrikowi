@@ -97,8 +97,18 @@
     setRol(next); document.querySelector(`.rol__btn[data-rol=${next}]`).focus();
   });
 
-  document.getElementById('btn-reset').addEventListener('click', () => {
-    if (confirm('Se borrarán las recepciones y revisiones hechas durante la demostración y se cargarán los datos iniciales.')) { MP.store.reset(); MP.store.applyProductos(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.'); }
+  // Confirmación en dos toques (sin ventanas del navegador)
+  const btnReset = document.getElementById('btn-reset');
+  let armado = null;
+  btnReset.addEventListener('click', () => {
+    if (!armado) {
+      btnReset.innerHTML = `${MP.icon('rotate-ccw')}Toca otra vez para borrar tus cambios`; MP.icons(btnReset);
+      armado = setTimeout(() => { armado = null; btnReset.innerHTML = `${MP.icon('rotate-ccw')}Restablecer demostración`; MP.icons(btnReset); }, 4000);
+      return;
+    }
+    clearTimeout(armado); armado = null;
+    btnReset.innerHTML = `${MP.icon('rotate-ccw')}Restablecer demostración`; MP.icons(btnReset);
+    MP.store.reset(); MP.store.applyProductos(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
   });
 
   window.addEventListener('hashchange', () => render());
