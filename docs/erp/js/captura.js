@@ -61,7 +61,7 @@
                 </label>
                 <div class="campo"><span id="lbl-prop">Propiedad de la mercancía</span>
                   <div class="seg" role="radiogroup" aria-labelledby="lbl-prop">
-                    ${MP.PROPIEDADES.map((p) => `<label class="seg__op"><input type="radio" name="propiedad" value="${p.id}"${p.id === 'propia' ? ' checked' : ''}><span>${esc(p.nombre.replace(/ \(.*\)/, ''))}</span></label>`).join('')}
+                    ${MP.PROPIEDADES.filter((p) => p.activo !== false).map((p) => `<label class="seg__op"><input type="radio" name="propiedad" value="${p.id}"${p.id === 'propia' ? ' checked' : ''}><span>${esc(p.nombre.replace(/ \(.*\)/, ''))}</span></label>`).join('')}
                   </div>
                 </div>
               </div>

@@ -9,7 +9,7 @@
   // ------------------------------------------------------------------
   // Catálogos
   // ------------------------------------------------------------------
-  DSL.TIPOS = [
+  const BASE_TIPOS = [
     { id: 'tracto', nombre: 'Tractocamión', icon: 'truck', medidor: 'km' },
     { id: 'torton', nombre: 'Torton', icon: 'truck', medidor: 'km' },
     { id: 'rabon', nombre: 'Rabón', icon: 'truck', medidor: 'km' },
@@ -18,9 +18,11 @@
     { id: 'cargador', nombre: 'Cargador frontal', icon: 'tractor', medidor: 'h' },
     { id: 'otro', nombre: 'Otro equipo', icon: 'container', medidor: 'h' },
   ];
-  DSL.tipo = (id) => DSL.TIPOS.find((t) => t.id === id) || DSL.TIPOS[0];
+  DSL.TIPOS = BASE_TIPOS;
+  DSL.ICONOS = ['truck', 'car-front', 'bus', 'forklift', 'tractor', 'container', 'caravan', 'zap', 'cog'];
+  DSL.tipo = (id) => DSL.TIPOS.find((t) => t.id === id) || BASE_TIPOS.find((t) => t.id === id) || BASE_TIPOS[BASE_TIPOS.length - 1];
 
-  DSL.ACTIVIDADES = [
+  const BASE_ACT = [
     { id: 'ruta-mp', nombre: 'Ruta de materia prima' },
     { id: 'reparto', nombre: 'Reparto de alimento' },
     { id: 'traslado', nombre: 'Traslado entre bodegas' },
@@ -29,9 +31,11 @@
     { id: 'servicio', nombre: 'Servicio y supervisión' },
     { id: 'taller', nombre: 'Prueba después de taller' },
   ];
+  DSL.ACTIVIDADES = BASE_ACT;
   DSL.act = (id) => DSL.ACTIVIDADES.find((a) => a.id === id) || { id, nombre: id || 'Sin actividad' };
 
-  DSL.RESPONSABLES = ['Patricia Ruelas', 'Ignacio Tirado', 'Jefe de Seguridad Industrial'];
+  const BASE_RESP = ['Patricia Ruelas', 'Ignacio Tirado', 'Jefe de Seguridad Industrial'];
+  DSL.RESPONSABLES = BASE_RESP;
   DSL.AJUSTES_BASE = { precioLitro: 24.9, alertaRend: 15, graveRend: 30, horasSeguidas: 12 };
 
   // eff = recorrido / litros (km/L o h/L). Se muestra km/L o L/h.
@@ -89,7 +93,7 @@
         if (uso > 0 && (uso + gasto > u.tanque * 0.92 || uso >= u.tanque * between(0.5, 0.72))) {
           const h = Math.floor(between(5, 9));
           const fecha = new Date(dia); fecha.setHours(h, Math.floor(r() * 60));
-          cargas.push({ unidad: u.id, fecha: MP.iso(fecha), litros: Math.round(uso * (1 + (r() - 0.5) * 0.02)), km: Math.round(lect * 10) / 10, chofer, actividad: pick(u.acts), responsable: r() < 0.55 ? DSL.RESPONSABLES[0] : DSL.RESPONSABLES[1], obs: '' });
+          cargas.push({ unidad: u.id, fecha: MP.iso(fecha), litros: Math.round(uso * (1 + (r() - 0.5) * 0.02)), km: Math.round(lect * 10) / 10, chofer, actividad: pick(u.acts), responsable: r() < 0.55 ? BASE_RESP[0] : BASE_RESP[1], obs: '' });
           uso = 0;
         }
         lect += t.medidor === 'km' ? Math.round(avance) : Math.round(avance * 10) / 10;
@@ -98,28 +102,30 @@
     });
 
     cargas.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-    // Flejes: un rollo con folios consecutivos; cada carga rompe el anterior y coloca uno nuevo
+    // Flejes: un rollo con folios consecutivos; cada carga rompe los anteriores y coloca nuevos.
+    // Los tractocamiones llevan dos tanques: dos flejes por carga.
     let folio = 18240;
+    const nf = (uid) => (UNIDADES.find((u) => u.id === uid).tipo === 'tracto' ? 2 : 1);
+    const nuevos = (uid) => Array.from({ length: nf(uid) }, () => { folio += r() < 0.06 ? 2 : 1; return 'F-0' + folio; });
     const ultimo = {};
-    UNIDADES.forEach((u) => (ultimo[u.id] = 'F-0' + (folio++)));
+    UNIDADES.forEach((u) => (ultimo[u.id] = nuevos(u.id)));
     cargas.forEach((c, i) => {
       c.id = 'DSL-' + (1001 + i);
-      c.flejeAnt = ultimo[c.unidad];
-      folio += r() < 0.06 ? 2 : 1; // a veces se daña uno del rollo
-      c.fleje = 'F-0' + folio;
-      ultimo[c.unidad] = c.fleje;
+      c.flejesAnt = [...ultimo[c.unidad]];
+      c.flejes = nuevos(c.unidad);
+      ultimo[c.unidad] = c.flejes;
       c.creado = c.fecha;
     });
 
     const enVentana = (u, a, b) => cargas.filter((c) => c.unidad === u && c.fecha >= MP.iso(haceDias(a)) && c.fecha < MP.iso(haceDias(b)));
     // 1. U-03: el fleje que encontraron no es el que se dejó en la carga anterior
     const c3 = enVentana('U-03', 12, 8)[0];
-    if (c3) { c3.flejeAnt = 'F-017' + String(Math.floor(r() * 900) + 100); c3.obs = 'El fleje se veía con marcas de pinza.'; }
+    if (c3) { c3.flejesAnt[0] = 'F-017' + String(Math.floor(r() * 900) + 100); c3.obs = 'Un fleje se veía con marcas de pinza.'; }
     // 2. U-06: se usó otra vez un fleje que ya estaba en otra unidad
     const c6 = enVentana('U-06', 44, 38)[0];
     if (c6) {
       const otro = cargas.find((c) => c.unidad === 'U-04' && c.fecha < c6.fecha && c.fecha > MP.iso(haceDias(70)));
-      if (otro) { const nxt = cargas.find((c) => c.unidad === 'U-06' && c.fecha > c6.fecha); c6.fleje = otro.fleje; if (nxt) nxt.flejeAnt = c6.fleje; }
+      if (otro) { const nxt = cargas.find((c) => c.unidad === 'U-06' && c.fecha > c6.fecha); c6.flejes = [otro.flejes[0]]; if (nxt) nxt.flejesAnt = [...c6.flejes]; }
     }
     // 3. U-11: kilometraje capturado con un dígito de menos
     const c11 = enVentana('U-11', 58, 50)[0];
@@ -132,9 +138,9 @@
     if (c2) {
       const i = cargas.indexOf(c2);
       const f2 = new Date(c2.fecha); f2.setHours(f2.getHours() + 4);
-      const extra = { ...c2, id: 'DSL-X', fecha: MP.iso(f2), creado: MP.iso(f2), litros: 140, km: c2.km + 38, flejeAnt: c2.fleje, fleje: 'F-0' + (++folio), obs: '' };
+      const extra = { ...c2, id: 'DSL-X', fecha: MP.iso(f2), creado: MP.iso(f2), litros: 140, km: c2.km + 38, flejesAnt: [...c2.flejes], flejes: ['F-0' + (++folio), 'F-0' + (++folio)], obs: '' };
       const sig = cargas.find((c, j) => j > i && c.unidad === 'U-02');
-      if (sig) sig.flejeAnt = extra.fleje;
+      if (sig) sig.flejesAnt = [...extra.flejes];
       cargas.splice(i + 1, 0, extra);
       cargas.forEach((c, k) => (c.id = 'DSL-' + (1001 + k)));
     }
@@ -153,20 +159,108 @@
   DSL.store = {
     state: null, version: 0,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cargas) && (s.editado || s.generado === DIA())) { this.state = s; this.version++; return; } } catch (e) { /* se regenera */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cargas) && (s.editado || s.generado === DIA())) { this.state = s; migrar(s); this.version++; this.aplicar(); return; } } catch (e) { /* se regenera */ }
       this.reset();
     },
     reset() {
       this.state = { cargas: generar(), unidades: unidadesBase(), ajustes: { ...DSL.AJUSTES_BASE }, generado: DIA(), editado: false };
+      migrar(this.state);
       this.save(false);
+    },
+    // Las listas editables viven en el estado; DSL.TIPOS, DSL.ACTIVIDADES y DSL.RESPONSABLES apuntan a ellas
+    aplicar() {
+      const st = this.state;
+      DSL.TIPOS = st.tipos; DSL.ACTIVIDADES = st.listas.actividades;
+      DSL.RESPONSABLES = st.listas.responsables.filter((x) => x.activo).map((x) => x.nombre);
     },
     save(editado = true) {
       if (editado) this.state.editado = true;
+      this.aplicar();
       this.version++;
       try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* lleno o bloqueado */ }
     },
     nextId() { const m = this.state.cargas.reduce((a, c) => Math.max(a, +c.id.split('-')[1] || 0), 1000); return 'DSL-' + (m + 1); },
   };
+
+  // Datos guardados con versiones anteriores: un solo fleje por carga y listas fijas
+  function migrar(st) {
+    st.cargas.forEach((c) => {
+      if (!Array.isArray(c.flejes)) c.flejes = c.fleje ? [c.fleje] : [];
+      if (!Array.isArray(c.flejesAnt)) c.flejesAnt = c.flejeAnt ? [c.flejeAnt] : [];
+      delete c.fleje; delete c.flejeAnt;
+    });
+    if (!st.tipos) st.tipos = BASE_TIPOS.map((t) => ({ ...t, activo: true }));
+    st.listas = st.listas || {};
+    if (!st.listas.actividades) st.listas.actividades = BASE_ACT.map((a) => ({ ...a, activo: true }));
+    if (!st.listas.responsables) st.listas.responsables = [...new Set([...BASE_RESP, ...st.cargas.map((c) => c.responsable)])].filter(Boolean).map((n, i) => ({ id: 'r' + i, nombre: n, activo: true }));
+    if (!st.listas.choferes) st.listas.choferes = [...new Set([...st.unidades.map((u) => u.chofer), ...st.cargas.map((c) => c.chofer)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es')).map((n, i) => ({ id: 'c' + i, nombre: n, activo: true }));
+    st.ajustes = { ...DSL.AJUSTES_BASE, ...(st.ajustes || {}) };
+  }
+
+  // Agrega a una lista lo que se escribió y no existía (choferes, responsables)
+  DSL.asegurar = function (lista, nombre) {
+    const n = String(nombre || '').trim().replace(/\s+/g, ' ');
+    if (!n) return;
+    const l = DSL.store.state.listas[lista];
+    const e = l.find((x) => MP.norm(x.nombre) === MP.norm(n));
+    if (e) { if (!e.activo) e.activo = true; return; }
+    l.push({ id: lista[0] + Date.now().toString(36) + l.length, nombre: n, activo: true, alta: MP.iso(new Date()) });
+  };
+
+  // Listas editables: actividades, choferes, responsables y tipos de unidad
+  DSL.LISTAS = {
+    actividades: { t: 'Actividades', uno: 'actividad', icon: 'route', campo: 'actividad', porId: true },
+    choferes: { t: 'Choferes y operadores', uno: 'chofer u operador', icon: 'user-round', campo: 'chofer' },
+    responsables: { t: 'Responsables de carga', uno: 'responsable', icon: 'user-check', campo: 'responsable' },
+    tipos: { t: 'Tipos de unidad', uno: 'tipo de unidad', icon: 'truck', porId: true },
+  };
+  DSL.lista = (k) => (k === 'tipos' ? DSL.store.state.tipos : DSL.store.state.listas[k]);
+  DSL.usos = function (k, e) {
+    const st = DSL.store.state;
+    if (k === 'tipos') return st.unidades.filter((u) => u.tipo === e.id).length;
+    const C = DSL.LISTAS[k];
+    return st.cargas.filter((c) => (C.porId ? c[C.campo] === e.id : MP.norm(c[C.campo]) === MP.norm(e.nombre))).length + (k === 'choferes' ? st.unidades.filter((u) => MP.norm(u.chofer) === MP.norm(e.nombre)).length : 0);
+  };
+  const limpio = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+  DSL.listaAlta = function (k, d) {
+    const nombre = limpio(d.nombre);
+    if (!nombre) return { error: 'Escribe el nombre.' };
+    const l = DSL.lista(k);
+    const ya = l.find((x) => MP.norm(x.nombre) === MP.norm(nombre));
+    if (ya) return { error: `“${ya.nombre}” ya existe${ya.activo === false ? ' (dado de baja: puedes reactivarlo)' : ''}.` };
+    const id = MP.norm(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4);
+    const item = { ...d, id, nombre, activo: true, alta: MP.iso(new Date()) };
+    if (k === 'tipos') { item.medidor = d.medidor === 'h' ? 'h' : 'km'; item.icon = d.icon || 'truck'; }
+    l.push(item);
+    DSL.store.save();
+    return { item };
+  };
+  // Renombrar un chofer o responsable corrige también las cargas que lo usan
+  DSL.listaEditar = function (k, id, d) {
+    const l = DSL.lista(k), e = l.find((x) => x.id === id);
+    const nombre = limpio(d.nombre);
+    if (!nombre) return { error: 'Escribe el nombre.' };
+    if (l.some((x) => x !== e && MP.norm(x.nombre) === MP.norm(nombre))) return { error: `Ya existe “${nombre}”.` };
+    let corregidas = 0;
+    const C = DSL.LISTAS[k];
+    if (!C.porId && nombre !== e.nombre) {
+      DSL.store.state.cargas.forEach((c) => { if (MP.norm(c[C.campo]) === MP.norm(e.nombre)) { c[C.campo] = nombre; corregidas++; } });
+      if (k === 'choferes') DSL.store.state.unidades.forEach((u) => { if (MP.norm(u.chofer) === MP.norm(e.nombre)) u.chofer = nombre; });
+    }
+    Object.assign(e, d, { nombre });
+    if (k === 'tipos') e.medidor = d.medidor === 'h' ? 'h' : 'km';
+    DSL.store.save();
+    return { item: e, corregidas };
+  };
+  DSL.listaActivar = function (k, id, on) {
+    const e = DSL.lista(k).find((x) => x.id === id);
+    e.activo = on; if (on) delete e.baja; else e.baja = MP.iso(new Date());
+    DSL.store.save();
+    return e;
+  };
+
+  DSL.flejesTxt = (a) => (a && a.length ? a.join(', ') : '—');
+  DSL.partirFlejes = (t) => String(t || '').toUpperCase().split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
 
   DSL.unidad = (id) => DSL.store.state.unidades.find((u) => u.id === id) || { id, desc: id, tipo: 'otro', tanque: 0 };
   DSL.medidor = (u) => DSL.tipo((typeof u === 'string' ? DSL.unidad(u) : u).tipo).medidor;
@@ -194,7 +288,7 @@
     const st = DSL.store.state, aj = st.ajustes;
     const map = new Map();
     const porFleje = new Map();
-    st.cargas.forEach((c) => { const k = DSL.normFleje(c.fleje); if (!k) return; if (!porFleje.has(k)) porFleje.set(k, []); porFleje.get(k).push(c); });
+    st.cargas.forEach((c) => (c.flejes || []).forEach((fl) => { const k = DSL.normFleje(fl); if (!k) return; if (!porFleje.has(k)) porFleje.set(k, []); porFleje.get(k).push(c); }));
     const porUnidad = new Map();
     st.cargas.forEach((c) => { if (!porUnidad.has(c.unidad)) porUnidad.set(c.unidad, []); porUnidad.get(c.unidad).push(c); });
 
@@ -207,13 +301,22 @@
       lista.forEach((c) => {
         const a = { c, u, med, prev, recorrido: null, eff: null, ref: null, desv: null, exceso: 0, alertas: [] };
         const add = (nivel, codigo, titulo, detalle) => a.alertas.push({ nivel, codigo, titulo, detalle });
-        // Flejes
+        // Flejes: los encontrados deben ser exactamente los que dejó la carga anterior
+        const N = (l) => (l || []).map(DSL.normFleje).filter(Boolean);
+        const enc = N(c.flejesAnt), nue = N(c.flejes);
         if (prev) {
-          if (DSL.normFleje(c.flejeAnt) !== DSL.normFleje(prev.fleje)) add(3, 'fleje', 'El fleje anterior no coincide', `La carga anterior (${prev.id}, ${MP.f.dateS(prev.fecha)}) dejó el fleje ${prev.fleje}, pero se encontró el ${c.flejeAnt || 'sin número'}. El tanque se abrió sin registro.`);
+          const dej = N(prev.flejes);
+          const extra = (c.flejesAnt || []).filter((x) => !dej.includes(DSL.normFleje(x)));
+          const falta = (prev.flejes || []).filter((x) => !enc.includes(DSL.normFleje(x)));
+          if (extra.length || falta.length) add(3, 'fleje', dej.length > 1 ? 'Los flejes anteriores no coinciden' : 'El fleje anterior no coincide', `La carga anterior (${prev.id}, ${MP.f.dateS(prev.fecha)}) dejó ${DSL.flejesTxt(prev.flejes)}.${falta.length ? ` No se encontró: ${falta.join(', ')}.` : ''}${extra.length ? ` Se encontró uno que no estaba registrado: ${extra.join(', ')}.` : ''} El tanque se abrió sin registro.`);
         }
-        if (c.fleje && DSL.normFleje(c.fleje) === DSL.normFleje(c.flejeAnt)) add(2, 'fleje-igual', 'El fleje nuevo es igual al anterior', 'Cada carga debe romper el fleje y colocar uno nuevo con otro número.');
-        const dup = (porFleje.get(DSL.normFleje(c.fleje)) || []).filter((o) => o !== c);
-        if (dup.length) add(3, 'fleje-dup', `El fleje ${c.fleje} ya se había usado`, `También aparece en ${dup.map((o) => `${o.id} (${o.unidad}, ${MP.f.dateS(o.fecha)})`).join(', ')}. Un fleje es de un solo uso.`);
+        const igual = nue.filter((x) => enc.includes(x));
+        if (igual.length) add(2, 'fleje-igual', 'Un fleje nuevo es igual a uno anterior', 'Cada carga debe romper los flejes y colocar nuevos con otro número.');
+        (c.flejes || []).forEach((fl) => {
+          const dup = (porFleje.get(DSL.normFleje(fl)) || []).filter((o) => o !== c);
+          if (dup.length) add(3, 'fleje-dup', `El fleje ${fl} ya se había usado`, `También aparece en ${dup.map((o) => `${o.id} (${o.unidad}, ${MP.f.dateS(o.fecha)})`).join(', ')}. Un fleje es de un solo uso.`);
+        });
+        if (nue.length !== new Set(nue).size) add(2, 'fleje-igual', 'Un fleje nuevo está repetido en la misma carga', 'Revisa los números capturados.');
         // Capacidad
         if (u.tanque && c.litros > u.tanque * 1.03) add(3, 'tanque', `Cargó más de lo que cabe: ${MP.f.n(c.litros)} L`, `El tanque de la ${u.id} es de ${MP.f.n(u.tanque)} L. Revisar si se llenaron bidones u otro equipo.`);
         // Recorrido y rendimiento
@@ -251,12 +354,16 @@
   DSL.a = (c) => DSL.analisis().get(c.id);
 
   // Para la vista previa de una carga que todavía no se guarda
-  DSL.simular = function (borrador) {
+  DSL.simular = function (borrador, editId) {
     const st = DSL.store.state;
     const tmp = { ...borrador, id: '__sim' };
-    st.cargas.push(tmp); DSL.store.version++;
+    const i = editId ? st.cargas.findIndex((c) => c.id === editId) : -1;
+    const orig = i >= 0 ? st.cargas[i] : null;
+    if (orig) st.cargas[i] = tmp; else st.cargas.push(tmp);
+    DSL.store.version++;
     const a = DSL.analisis().get('__sim');
-    st.cargas.pop(); DSL.store.version++;
+    if (orig) st.cargas[i] = orig; else st.cargas.pop();
+    DSL.store.version++;
     return a;
   };
 

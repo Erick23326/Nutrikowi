@@ -9,6 +9,7 @@
     { id: 'unidades', t: 'Unidades', corto: 'Unidades', icon: 'truck', sing: 'unidad', agregar: 'Agregar unidad' },
     { id: 'guardias', t: 'Guardias', corto: 'Guardias', icon: 'user-check', sing: 'guardia', agregar: 'Agregar guardia' },
     { id: 'insumos', t: 'Insumos y reglas', corto: 'Insumos', icon: 'sliders-horizontal' },
+    { id: 'listas', t: 'Causas y dictámenes', corto: 'Listas', icon: 'list-checks' },
   ];
 
   const V = { tab: 'procedencias', filtro: 'activos', q: '', form: null, err: '' };
@@ -145,18 +146,32 @@
     render(main, params) {
       if (params && params.get('t') && TABS.some((t) => t.id === params.get('t')) && params.get('t') !== V.tab) { V.tab = params.get('t'); V.form = null; V.err = ''; }
       const tab = TABS.find((t) => t.id === V.tab);
-      const cuenta = (t) => t.id === 'insumos' ? MP.PRODUCTOS.length : MP.cat.lista(t.id).filter((e) => e.activo).length;
-      const porRevisar = (t) => t.id === 'insumos' ? MP.PRODUCTOS.filter((p) => p.nuevo && !p.precio).length : MP.cat.lista(t.id).filter((e) => e.nuevo).length;
+      const cuenta = (t) => t.id === 'insumos' ? MP.PRODUCTOS.length : t.id === 'listas' ? MP.CAUSAS.length + MP.DICTAMENES.length + MP.PROPIEDADES.length : MP.cat.lista(t.id).filter((e) => e.activo).length;
+      const porRevisar = (t) => t.id === 'listas' ? 0 : t.id === 'insumos' ? MP.PRODUCTOS.filter((p) => p.nuevo && !p.precio).length : MP.cat.lista(t.id).filter((e) => e.nuevo).length;
       main.innerHTML = `
       <section class="pag">
         <div class="pag__head"><div><h1>Catálogos</h1><p class="lead">Aquí das de alta bodegas, proveedores, choferes, unidades, guardias e insumos. El almacén elige de estas listas al registrar una recepción.</p></div></div>
-        <nav class="cat__tabs" aria-label="Catálogos">${TABS.map((t) => { const r = porRevisar(t); return `<a href="#/catalogos?t=${t.id}" class="cat__tab${t.id === V.tab ? ' is-on' : ''}"${t.id === V.tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t}</span><span class="cat__tn">${cuenta(t)} ${t.id === 'insumos' ? 'insumos' : 'activos'}</span></span>${r ? `<b class="tab__n" title="Por revisar">${r}</b>` : ''}</a>`; }).join('')}</nav>
+        <nav class="cat__tabs" aria-label="Catálogos">${TABS.map((t) => { const r = porRevisar(t); return `<a href="#/catalogos?t=${t.id}" class="cat__tab${t.id === V.tab ? ' is-on' : ''}"${t.id === V.tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t}</span><span class="cat__tn">${cuenta(t)} ${t.id === 'insumos' ? 'insumos' : t.id === 'listas' ? 'opciones' : 'activos'}</span></span>${r ? `<b class="tab__n" title="Por revisar">${r}</b>` : ''}</a>`; }).join('')}</nav>
         <div id="cat-body"></div>
       </section>`;
       const on = main.querySelector('.cat__tab.is-on'), nav = main.querySelector('.cat__tabs');
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
       const body = main.querySelector('#cat-body');
       if (V.tab === 'insumos') { MP.views.ajustes.render(body, null, true); MP.icons(main); return; }
+      if (V.tab === 'listas') {
+        const rs = MP.store.state.recepciones;
+        const sec = [
+          ['causas', 'Causas de una diferencia', 'causa', (e) => rs.filter((x) => x.revision && x.revision.causa === e.id).length, []],
+          ['dictamenes', 'Dictámenes', 'dictamen', (e) => rs.filter((x) => x.revision && x.revision.dictamen === e.id).length, [{ k: 'tono', t: 'Color', opciones: [['ok', 'Verde (sin problema)'], ['warn', 'Ámbar (reclamo)'], ['danger', 'Rojo (castigo)'], ['info', 'Azul (seguimiento)'], ['muted', 'Gris (otro)']], fmt: (e) => MP.chip(e.tono || 'muted', e.nombre) }]],
+          ['propiedades', 'Propiedad de la mercancía', 'opción de propiedad', (e) => rs.filter((x) => x.propiedad === e.id).length, []],
+        ];
+        body.innerHTML = `<p class="lead cat__lead">Las opciones que se eligen al registrar y al revisar una recepción. Agrega las que necesites; las que des de baja dejan de aparecer pero lo guardado se conserva.</p>${sec.map(([k, t]) => `<section class="bloque"><h3>${t}</h3><div data-lst="${k}"></div></section>`).join('')}`;
+        sec.forEach(([k, , uno, usos, extra]) => MP.editorLista(body.querySelector(`[data-lst=${k}]`), {
+          items: () => MP.store.state.listas[k], uno, usos, extra,
+          alta: (d) => MP.store.listaAlta(k, d), editar: (id, d) => MP.store.listaEditar(k, id, d), activar: (id, on) => MP.store.listaActivar(k, id, on),
+        }));
+        MP.icons(main); return;
+      }
 
       body.innerHTML = `
         <div class="cat__bar">

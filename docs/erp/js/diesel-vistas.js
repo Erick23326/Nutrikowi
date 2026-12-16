@@ -18,7 +18,7 @@
       ${lista.map((c) => { const a = DSL.a(c) || {}; const u = DSL.unidad(c.unidad); const med = DSL.medidor(u); const malF = a.alertas && a.alertas.some((x) => x.codigo === 'fleje'); return `<tr data-carga="${esc(c.id)}" tabindex="0">
         <td class="num">${f.dt(c.fecha)}</td>
         ${o.sinUnidad ? '' : `<th scope="row"><span class="ent">${icoU(u)}<span><b class="mono">${esc(u.id)}</b> <small class="muted">${esc(u.desc)}</small></span></span></th>`}
-        <td class="mono"><span class="${malF ? 'v-danger' : 'muted'}">${esc(c.flejeAnt || '—')}</span> → ${esc(c.fleje)}</td>
+        <td class="mono fl-cel"><span class="${malF ? 'v-danger' : 'muted'}">${esc(DSL.flejesTxt(c.flejesAnt))}</span> → ${esc(DSL.flejesTxt(c.flejes))}</td>
         <td>${esc(DSL.act(c.actividad).nombre)}</td>
         <td class="r num"><b>${f.n(c.litros)}</b></td>
         <td class="r num">${f.n(c.km)} ${med}</td>
@@ -52,7 +52,7 @@
       let lista = st.cargas.filter((c) => c.fecha >= desde && (!BF.unidad || c.unidad === BF.unidad));
       const conAlerta = lista.filter((c) => DSL.a(c).nivel >= 2).length;
       if (BF.solo) lista = lista.filter((c) => DSL.a(c).nivel >= 2);
-      if (q) lista = lista.filter((c) => MP.norm([c.id, c.fleje, c.flejeAnt, c.chofer, c.responsable, c.obs, c.unidad].join(' ')).includes(q));
+      if (q) lista = lista.filter((c) => MP.norm([c.id, ...(c.flejes || []), ...(c.flejesAnt || []), c.chofer, c.responsable, c.obs, c.unidad].join(' ')).includes(q));
       lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
       const s = DSL.resumen(lista);
       main.innerHTML = `
@@ -122,7 +122,7 @@
                 <div><span>Litros del mes</span><b class="num">${f.n(d.mes.litros)}</b><i class="ucard__bar" style="--p:${(d.mes.litros / totalMes) * 100}%"></i><small>${f.n((d.mes.litros / totalMes) * 100)} % de la flotilla · ${f.money(d.mes.costo)}</small></div>
                 <div><span>Rendimiento 30 días</span><b class="num">${DSL.rendCorto(d.r30.eff, d.med)} <small>${DSL.rendUnidad(d.med)}</small></b>${spark(d.effs.map((e) => (e ? (d.med === 'km' ? e : 1 / e) : null)), d.normal ? (d.med === 'km' ? d.normal : 1 / d.normal) : null)}<small>normal ${DSL.rend(d.normal, d.med)} · ${desvTxt(d.desv)}</small></div>
               </div>
-              <footer class="ucard__f"><span>${MP.icon('tag')}<span class="mono">${d.ult ? esc(d.ult.fleje) : 'sin fleje'}</span></span><span>${MP.icon('gauge')}<span class="mono">${d.ult ? `${f.n(d.ult.km)} ${d.med}` : '—'}</span></span><span>${MP.icon('user-round')}${esc(d.u.chofer || 'Sin chofer asignado')}</span></footer>
+              <footer class="ucard__f"><span>${MP.icon('tag')}<span class="mono">${d.ult ? esc(DSL.flejesTxt(d.ult.flejes)) : 'sin fleje'}</span></span><span>${MP.icon('gauge')}<span class="mono">${d.ult ? `${f.n(d.ult.km)} ${d.med}` : '—'}</span></span><span>${MP.icon('user-round')}${esc(d.u.chofer || 'Sin chofer asignado')}</span></footer>
             </button>
             <div class="ucard__acc"><button type="button" class="link" data-editar="${esc(d.u.id)}">${MP.icon('pencil')}Editar</button>${d.u.activo ? `<button type="button" class="link" data-baja-u="${esc(d.u.id)}">${MP.icon('circle-slash')}Dar de baja</button>` : `<button type="button" class="link" data-alta-u="${esc(d.u.id)}">${MP.icon('rotate-ccw')}Reactivar</button>`}</div>
           </article>`).join('')}</div>` : MP.empty('truck', UF.baja ? 'Ninguna unidad dada de baja' : 'Sin unidades', UF.baja ? 'Las unidades que des de baja aparecen aquí.' : 'Agrega la primera con el botón de arriba.')}
@@ -162,7 +162,7 @@
       <div class="campos campos--3">
         <label class="campo"><span>Número económico</span><input name="id" id="uf-id" class="mono upper" maxlength="10" value="${esc(u.id || '')}" placeholder="U-12"${u.id ? ' disabled' : ''}></label>
         <label class="campo"><span>Marca y modelo</span><input name="desc" maxlength="40" value="${esc(u.desc || '')}" placeholder="Kenworth T370 2023"></label>
-        <label class="campo"><span>Tipo</span><select name="tipo">${DSL.TIPOS.map((t) => `<option value="${t.id}"${u.tipo === t.id ? ' selected' : ''}>${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
+        <label class="campo"><span>Tipo</span><select name="tipo">${DSL.TIPOS.filter((t) => t.activo !== false || t.id === u.tipo).map((t) => `<option value="${t.id}"${u.tipo === t.id ? ' selected' : ''}>${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
         <label class="campo"><span>Placas <em>si tiene</em></span><input name="placas" class="mono upper" maxlength="12" value="${esc(u.placas || '')}"></label>
         <label class="campo"><span>Capacidad del tanque</span><div class="unidad"><input name="tanque" class="mono" type="number" min="0" max="2000" value="${u.tanque || ''}"><b>L</b></div></label>
         <label class="campo"><span>Chofer asignado</span><input name="chofer" maxlength="60" value="${esc(u.chofer || '')}"></label>
@@ -199,7 +199,7 @@
         <div class="ficha__ilus"><span class="ficha__ico">${MP.icon(DSL.tipo(u.tipo).icon)}</span></div>
         <div class="ficha__tit"><span class="muted small">${DSL.tipo(u.tipo).nombre}${u.placas ? ` · placas ${esc(u.placas)}` : ''} · tanque ${f.n(u.tanque)} L</span>
           <h2 id="sheet-title"><span class="mono">${esc(u.id)}</span> ${esc(u.desc)}</h2>
-          <div class="det__chips">${MP.chip('muted', `Chofer asignado: ${u.chofer || '—'}`, 'user-round')}${ult ? MP.chip('muted', `Fleje actual ${ult.fleje}`, 'tag') : ''}${u.activo ? '' : MP.chip('muted', 'Dada de baja', 'circle-slash')}</div></div>
+          <div class="det__chips">${MP.chip('muted', `Chofer asignado: ${u.chofer || '—'}`, 'user-round')}${ult ? MP.chip('muted', `${ult.flejes.length > 1 ? 'Flejes actuales' : 'Fleje actual'} ${DSL.flejesTxt(ult.flejes)}`, 'tag') : ''}${u.activo ? '' : MP.chip('muted', 'Dada de baja', 'circle-slash')}</div></div>
         <button class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button>
       </header>
       <p class="ficha__lectura">${lectura}</p>
@@ -256,7 +256,10 @@
     if (!c) return;
     const a = DSL.a(c), u = DSL.unidad(c.unidad), med = DSL.medidor(u);
     const prev = a.prev;
-    const okF = !prev || DSL.normFleje(prev.fleje) === DSL.normFleje(c.flejeAnt);
+    const N = (l) => (l || []).map(DSL.normFleje).sort().join('|');
+    const okF = !prev || N(prev.flejes) === N(c.flejesAnt);
+    const lst = (l, mal) => (l && l.length ? l.map((x) => `<b class="mono${mal && mal(x) ? ' v-danger' : ''}">${esc(x)}</b>`).join('') : '<b class="mono">—</b>');
+    const dej = (prev && prev.flejes || []).map(DSL.normFleje), enc = (c.flejesAnt || []).map(DSL.normFleje);
     MP.openSheet(`
       <header class="ficha__head">
         <div class="ficha__ilus"><span class="ficha__ico">${MP.icon('fuel')}</span></div>
@@ -267,11 +270,11 @@
       </header>
       <section class="bloque"><h3>Cadena de flejes</h3>
         <ol class="cadena">
-          <li class="cadena__it"><span class="muted small">Se dejó en la carga anterior${prev ? ` (${f.dateS(prev.fecha)})` : ''}</span><b class="mono">${prev ? esc(prev.fleje) : '—'}</b></li>
+          <li class="cadena__it"><span class="muted small">Se dejó en la carga anterior${prev ? ` (${f.dateS(prev.fecha)})` : ''}</span>${lst(prev && prev.flejes, (x) => prev && !enc.includes(DSL.normFleje(x)))}</li>
           <li class="cadena__op ${okF ? 'is-ok' : 'is-mal'}">${MP.icon(okF ? 'equal' : 'equal-not')}</li>
-          <li class="cadena__it ${okF ? '' : 'is-mal'}"><span class="muted small">Se encontró al cargar</span><b class="mono">${esc(c.flejeAnt || '—')}</b></li>
+          <li class="cadena__it ${okF ? '' : 'is-mal'}"><span class="muted small">Se encontró al cargar</span>${lst(c.flejesAnt, (x) => prev && !dej.includes(DSL.normFleje(x)))}</li>
           <li class="cadena__op">${MP.icon('arrow-right')}</li>
-          <li class="cadena__it is-new"><span class="muted small">Se colocó</span><b class="mono">${esc(c.fleje)}</b></li>
+          <li class="cadena__it is-new"><span class="muted small">Se colocó</span>${lst(c.flejes)}</li>
         </ol></section>
       <div class="lectura lectura--ficha">
         <div><span>Lectura</span><b class="num">${f.n(c.km)} ${med}</b><small>anterior ${prev ? f.n(prev.km) : '—'}</small></div>
@@ -287,7 +290,9 @@
         <div><dt>Unidad</dt><dd>${esc(u.id)} · ${esc(u.desc)}</dd></div>
       </dl>
       <form class="bloque" id="f-obs"><label class="campo"><span>Observaciones</span><textarea name="obs" rows="3" maxlength="400">${esc(c.obs || '')}</textarea></label>
-        <div class="cap__acc"><button class="btn btn--ghost" type="submit">${MP.icon('save')}Guardar observaciones</button></div></form>`, (root) => {
+        <div class="cap__acc"><button class="btn btn--ghost" type="button" data-editar-carga="${esc(c.id)}">${MP.icon('pencil')}Corregir carga</button><button class="btn btn--ghost" type="submit">${MP.icon('save')}Guardar observaciones</button></div></form>
+      ${c.modificado ? `<p class="muted small">Corregida el ${f.dt(c.modificado)}.</p>` : ''}`, (root) => {
+      root.querySelector('[data-editar-carga]').addEventListener('click', () => DSL.editarCarga(c.id));
       root.querySelector('#f-obs').addEventListener('submit', (e) => { e.preventDefault(); c.obs = e.target.elements.obs.value.trim(); DSL.store.save(); MP.toast('Observaciones guardadas', c.id); MP.refresh(); });
     });
   };

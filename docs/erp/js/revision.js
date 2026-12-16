@@ -141,10 +141,10 @@
           ${rev ? `<p class="muted small">Revisada por ${esc(rev.por)} el ${f.dt(rev.fecha)}. Puedes corregirla.</p>` : ''}
           <div class="campos campos--2">
             <label class="campo"><span>Causa probable</span>
-              <select name="causa">${MP.CAUSAS.map((k) => `<option value="${k.id}"${(rev ? rev.causa : causaSug) === k.id ? ' selected' : ''}>${esc(k.nombre)}${!rev && k.id === causaSug ? ' · sugerida' : ''}</option>`).join('')}</select>
+              <select name="causa">${MP.CAUSAS.filter((k) => k.activo !== false || (rev ? rev.causa : causaSug) === k.id).map((k) => `<option value="${k.id}"${(rev ? rev.causa : causaSug) === k.id ? ' selected' : ''}>${esc(k.nombre)}${!rev && k.id === causaSug ? ' · sugerida' : ''}</option>`).join('')}</select>
             </label>
             <div class="campo"><span id="lbl-dic">Decisión</span>
-              <div class="dics" role="radiogroup" aria-labelledby="lbl-dic">${MP.DICTAMENES.map((k) => `<label class="dic dic--${k.tono}"><input type="radio" name="dictamen" value="${k.id}"${(rev ? rev.dictamen : dicSug) === k.id ? ' checked' : ''}><span>${esc(k.nombre)}</span></label>`).join('')}</div>
+              <div class="dics" role="radiogroup" aria-labelledby="lbl-dic">${MP.DICTAMENES.filter((k) => k.activo !== false || (rev && rev.dictamen === k.id)).map((k) => `<label class="dic dic--${k.tono}"><input type="radio" name="dictamen" value="${k.id}"${(rev ? rev.dictamen : dicSug) === k.id ? ' checked' : ''}><span>${esc(k.nombre)}</span></label>`).join('')}</div>
             </div>
           </div>
           <label class="campo"><span>Observaciones</span>

@@ -192,16 +192,21 @@ El ERP tiene módulos; arriba se cambia entre ellos. El almacenista solo ve Mate
 
 ### Módulo Flejes y diésel (solo Jefe de Seguridad Industrial)
 
-- **Registrar carga**: fecha, fleje anterior, fleje nuevo, unidad (con alta de unidad nueva),
-  actividad, litros, chofer, kilometraje u horómetro, observaciones y responsable. En vivo
-  revisa que el fleje encontrado sea el que se dejó en la carga anterior, que el nuevo no se haya
+- **Registrar carga**: fecha, flejes anteriores, flejes nuevos (los que hagan falta por carga),
+  unidad (con alta de unidad nueva), actividad (con alta de actividad nueva), litros, chofer,
+  kilometraje u horómetro, observaciones y responsable. En vivo revisa que los flejes encontrados
+  sean los que se dejaron en la carga anterior (falta o sobra alguno), que los nuevos no se hayan
   usado, el recorrido desde la última carga y el rendimiento contra lo normal de la unidad.
-- **Bitácora de cargas** con la cadena de flejes de cada carga y sus alertas.
+- **Bitácora de cargas** con la cadena de flejes de cada carga y sus alertas. Cualquier carga se
+  puede corregir o borrar desde su ficha.
 - **Unidades**: registro individual de cada unidad (litros del mes, rendimiento de 30 días,
   último fleje y lectura) con ficha completa, alta, edición y baja.
 - **Reportes semanal y mensual**: litros y costo por unidad, rendimiento contra su normal,
   diésel de más, flejes que no cuadran, tendencia de 12 periodos, litros por actividad y por
   chofer, comparando contra el periodo anterior.
+- **Catálogos**: actividades, choferes y operadores, responsables y tipos de unidad (con su forma
+  de medir, km u horas); alta, corrección y baja de cada opción. Corregir el nombre de un chofer
+  corrige su historial. También el precio del litro y los porcentajes de las alertas.
 
 Cálculo: recorrido = lectura actual − lectura de la carga anterior. Rendimiento = recorrido ÷
 litros (km/L; montacargas y cargadores en L/h). Lo normal de cada unidad es la mediana de sus
@@ -224,7 +229,9 @@ cargas anteriores; abajo de 15 % es alerta y abajo de 30 % es grave.
   tolerancias, precios y reglas de revisión. Alta, edición, baja y reactivación; nada se borra.
   Corregir un nombre corrige su historial. Lo que el almacén captura y no existe se da de alta
   como "Nuevo por revisar"; el jefe lo aprueba o lo une con el registro correcto. Usar a alguien
-  dado de baja se marca en la revisión.
+  dado de baja se marca en la revisión. La pestaña "Causas y dictámenes" deja agregar, corregir o
+  dar de baja las causas de una diferencia, los dictámenes (con su color) y las opciones de
+  propiedad de la mercancía.
 
 Cálculo: diferencia = recibido − enviado. Castigo = faltante por encima de la tolerancia del
 producto × precio por tonelada.

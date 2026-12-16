@@ -12,7 +12,7 @@
   // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
   const MODULOS = [
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
-    { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big']], inicio: () => 'diesel' },
+    { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
   ];
   const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
 

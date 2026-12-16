@@ -68,6 +68,8 @@
 
   const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
   const BASE_PROC = MP.PROCEDENCIAS.map((p) => ({ ...p }));
+  const BASE_LISTAS = { causas: MP.CAUSAS.map((x) => ({ ...x })), dictamenes: MP.DICTAMENES.map((x) => ({ ...x })), propiedades: MP.PROPIEDADES.map((x) => ({ ...x })) };
+  const listasBase = () => JSON.parse(JSON.stringify(BASE_LISTAS));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -332,12 +334,12 @@
   MP.store = {
     state: null,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); return; } } catch (e) { /* datos dañados: se regeneran */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); if (!s.listas) s.listas = listasBase(); return; } } catch (e) { /* datos dañados: se regeneran */ }
       this.reset();
     },
     reset() {
       const recepciones = generar();
-      this.state = { recepciones, catalogos: construirCatalogos(recepciones), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      this.state = { recepciones, catalogos: construirCatalogos(recepciones), listas: listasBase(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
@@ -349,6 +351,8 @@
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
       // Las procedencias viven en el catálogo del jefe; MP.PROCEDENCIAS apunta a esos mismos objetos
       if (this.state.catalogos) MP.PROCEDENCIAS.splice(0, MP.PROCEDENCIAS.length, ...this.state.catalogos.procedencias);
+      // Causas, dictámenes y propiedad: listas editables por el jefe
+      if (this.state.listas) [['causas', MP.CAUSAS], ['dictamenes', MP.DICTAMENES], ['propiedades', MP.PROPIEDADES]].forEach(([k, arr]) => arr.splice(0, arr.length, ...this.state.listas[k]));
     },
     // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
     agregarInsumo(nombre, tipo, quien) {
@@ -364,6 +368,25 @@
       this.save();
       return { prod: MP.prod(id) };
     },
+    // Operaciones de las listas simples (causas, dictámenes, propiedad)
+    listaAlta(k, d) {
+      const n = String(d.nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre.' };
+      const l = this.state.listas[k];
+      if (l.some((x) => MP.norm(x.nombre) === MP.norm(n))) return { error: `“${n}” ya existe.` };
+      const item = { ...d, id: MP.norm(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4), nombre: n, activo: true };
+      l.push(item); this.save();
+      return { item };
+    },
+    listaEditar(k, id, d) {
+      const l = this.state.listas[k], e = l.find((x) => x.id === id);
+      const n = String(d.nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre.' };
+      if (l.some((x) => x !== e && MP.norm(x.nombre) === MP.norm(n))) return { error: `Ya existe “${n}”.` };
+      Object.assign(e, d, { nombre: n }); this.save();
+      return { item: e };
+    },
+    listaActivar(k, id, on) { const e = this.state.listas[k].find((x) => x.id === id); e.activo = on; this.save(); return e; },
     nextId() {
       const max = this.state.recepciones.reduce((m, x) => Math.max(m, +x.id.split('-')[1] || 0), 0);
       return `MP-${max + 1}`;

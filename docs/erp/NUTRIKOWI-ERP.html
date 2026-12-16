@@ -593,7 +593,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 @media (max-width: 720px) { .campo--guardia { max-width: none; } .seg--tipo { flex-wrap: wrap; } .seg--tipo .seg__op { flex: 1 1 45%; } }
 
 /* ---------- Catálogos ---------- */
-.cat__tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.cat__tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-bottom: 20px; }
 .cat__tab { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); text-decoration: none; color: var(--ink-2); transition: border-color .15s, background .15s, box-shadow .15s; }
 .cat__tab:hover { border-color: var(--line-2); color: var(--ink); }
 .cat__tab > svg.lucide { width: 20px; height: 20px; flex: none; color: var(--ink-3); }
@@ -633,7 +633,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .cat-hint--nuevo { color: var(--info); }
 .cat-hint--baja { color: var(--warn); }
 .cat-hint:empty { display: none; }
-@media (max-width: 1020px) { .cat__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 @media (max-width: 720px) {
   .cat__tabs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 16px; padding: 0 16px; }
   .cat__tab { flex: none; }
@@ -723,6 +723,32 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .main { padding: 0; }
   .filtros { position: static; }
 }
+
+/* ---------- Varios flejes y listas editables ---------- */
+.grupo__ayuda { font-size: 13.5px; color: var(--ink-2); margin-top: -6px; }
+.mini-add { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-2); background: var(--surface-2); border-radius: 4px; padding: 5px 9px; font-size: 13px; font-weight: 600; color: var(--ink-2); flex: none; }
+.mini-add:hover { background: var(--surface-3); color: var(--ink); }
+.mini-add svg.lucide { width: 14px; height: 14px; }
+.tags input { min-width: 110px; }
+.tag--ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
+.tag--mal { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
+.tag--neutro { background: var(--surface-3); color: var(--ink); border-color: var(--line-2); }
+.tag > svg.lucide { width: 13px; height: 13px; }
+.alta--fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.btn--peligro { color: var(--danger); border-color: var(--danger-line); margin-right: auto; }
+.btn--peligro:hover { background: var(--danger-bg); border-color: var(--danger); }
+.fl-cel { white-space: normal !important; min-width: 190px; }
+.cadena__it b + b { margin-top: 2px; }
+.lst__alta { display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin-bottom: 12px; }
+.lst__alta .lst__err { grid-column: 1 / -1; }
+.lst__alta .lst__err:empty { display: none; }
+.lst__ed { display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 12px; align-items: end; padding: 4px 0; }
+.lst__ed > small { grid-column: 1 / -1; }
+.lst__ed > small:empty { display: none; }
+.lst__edacc { display: flex; gap: 8px; justify-content: flex-end; }
+.tabla--cat tr.is-ed td { background: var(--brand-50); white-space: normal; }
+.lst__alta input, .lst__alta select, .lst__ed input, .lst__ed select { min-height: 40px; font-size: 14.5px; }
+@media (max-width: 720px) { .lst__alta, .lst__ed, .alta--fila { grid-template-columns: 1fr; } .btn--peligro { margin-right: 0; } }
 
 </style>
 </head>
@@ -861,6 +887,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
   const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
   const BASE_PROC = MP.PROCEDENCIAS.map((p) => ({ ...p }));
+  const BASE_LISTAS = { causas: MP.CAUSAS.map((x) => ({ ...x })), dictamenes: MP.DICTAMENES.map((x) => ({ ...x })), propiedades: MP.PROPIEDADES.map((x) => ({ ...x })) };
+  const listasBase = () => JSON.parse(JSON.stringify(BASE_LISTAS));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -1125,12 +1153,12 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   MP.store = {
     state: null,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); return; } } catch (e) { /* datos dañados: se regeneran */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); if (!s.listas) s.listas = listasBase(); return; } } catch (e) { /* datos dañados: se regeneran */ }
       this.reset();
     },
     reset() {
       const recepciones = generar();
-      this.state = { recepciones, catalogos: construirCatalogos(recepciones), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      this.state = { recepciones, catalogos: construirCatalogos(recepciones), listas: listasBase(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
@@ -1142,6 +1170,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
       // Las procedencias viven en el catálogo del jefe; MP.PROCEDENCIAS apunta a esos mismos objetos
       if (this.state.catalogos) MP.PROCEDENCIAS.splice(0, MP.PROCEDENCIAS.length, ...this.state.catalogos.procedencias);
+      // Causas, dictámenes y propiedad: listas editables por el jefe
+      if (this.state.listas) [['causas', MP.CAUSAS], ['dictamenes', MP.DICTAMENES], ['propiedades', MP.PROPIEDADES]].forEach(([k, arr]) => arr.splice(0, arr.length, ...this.state.listas[k]));
     },
     // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
     agregarInsumo(nombre, tipo, quien) {
@@ -1157,6 +1187,25 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       this.save();
       return { prod: MP.prod(id) };
     },
+    // Operaciones de las listas simples (causas, dictámenes, propiedad)
+    listaAlta(k, d) {
+      const n = String(d.nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre.' };
+      const l = this.state.listas[k];
+      if (l.some((x) => MP.norm(x.nombre) === MP.norm(n))) return { error: `“${n}” ya existe.` };
+      const item = { ...d, id: MP.norm(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4), nombre: n, activo: true };
+      l.push(item); this.save();
+      return { item };
+    },
+    listaEditar(k, id, d) {
+      const l = this.state.listas[k], e = l.find((x) => x.id === id);
+      const n = String(d.nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre.' };
+      if (l.some((x) => x !== e && MP.norm(x.nombre) === MP.norm(n))) return { error: `Ya existe “${n}”.` };
+      Object.assign(e, d, { nombre: n }); this.save();
+      return { item: e };
+    },
+    listaActivar(k, id, on) { const e = this.state.listas[k].find((x) => x.id === id); e.activo = on; this.save(); return e; },
     nextId() {
       const max = this.state.recepciones.reduce((m, x) => Math.max(m, +x.id.split('-')[1] || 0), 0);
       return `MP-${max + 1}`;
@@ -1757,6 +1806,71 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
 </script>
   <script>
+/* Editor genérico de listas (actividades, causas, dictámenes…): agregar, renombrar, dar de baja y reactivar.
+   Nada se borra porque los registros guardados apuntan a estas opciones. */
+(function () {
+  const MP = window.MP, esc = MP.esc;
+
+  // cfg: { items, uno, usos(e), extra:[{k,t,opciones:[[v,t]]|null,tipo,fmt}], alta(d), editar(id,d), activar(id,on), nota }
+  MP.editorLista = function (cont, cfg) {
+    let editando = null, err = '', errEd = '';
+    const extra = cfg.extra || [];
+    const control = (x, v, pre) => x.opciones
+      ? `<select name="${pre}${x.k}" aria-label="${esc(x.t)}">${x.opciones.map(([o, t]) => `<option value="${esc(o)}"${String(v) === String(o) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+      : `<input name="${pre}${x.k}" type="${x.tipo || 'text'}" ${x.tipo === 'number' ? 'step="any" min="0"' : 'maxlength="40"'} value="${esc(v == null ? '' : v)}" aria-label="${esc(x.t)}">`;
+    const leer = (form, pre) => { const d = { nombre: form.elements[pre + 'nombre'].value }; extra.forEach((x) => { const v = form.elements[pre + x.k].value; d[x.k] = x.tipo === 'number' ? +v || 0 : v; }); return d; };
+
+    function pintar() {
+      const items = cfg.items();
+      const filas = [...items].sort((a, b) => (a.activo === false) - (b.activo === false));
+      cont.innerHTML = `
+        <form class="lst__alta" data-f="alta">
+          <label class="campo"><span>Agregar ${esc(cfg.uno)}</span><input name="a-nombre" maxlength="60" placeholder="Nombre"></label>
+          ${extra.map((x) => `<label class="campo"><span>${esc(x.t)}</span>${control(x, x.opciones ? x.opciones[0][0] : '', 'a-')}</label>`).join('')}
+          <div class="campo"><span aria-hidden="true">&nbsp;</span><button class="btn btn--primary" type="submit">${MP.icon('plus')}Agregar</button></div>
+          <small class="err lst__err">${esc(err)}</small>
+        </form>
+        <div class="tabla-wrap tabla-wrap--auto"><table class="tabla tabla--cat"><thead><tr><th scope="col">Nombre</th>${extra.map((x) => `<th scope="col">${esc(x.t)}</th>`).join('')}<th scope="col" class="r">En uso</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody>${filas.map((e) => editando === e.id ? `<tr class="is-ed"><td colspan="${extra.length + 3}"><form class="lst__ed" data-f="ed">
+            <label class="campo"><span>Nombre</span><input name="e-nombre" maxlength="60" value="${esc(e.nombre)}"></label>
+            ${extra.map((x) => `<label class="campo"><span>${esc(x.t)}</span>${control(x, e[x.k], 'e-')}</label>`).join('')}
+            <div class="lst__edacc"><button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button><button type="submit" class="btn btn--primary btn--sm">${MP.icon('save')}Guardar</button></div>
+            <small class="err">${esc(errEd)}</small>${cfg.nota && cfg.usos(e) ? `<small class="muted">${esc(cfg.nota(cfg.usos(e)))}</small>` : ''}</form></td></tr>`
+          : `<tr class="${e.activo === false ? 'is-baja' : ''}"><th scope="row">${esc(e.nombre)} ${e.activo === false ? MP.chip('muted', 'Dado de baja', 'circle-slash') : ''}</th>
+            ${extra.map((x) => `<td>${x.fmt ? x.fmt(e) : esc((x.opciones && (x.opciones.find(([o]) => String(o) === String(e[x.k])) || [])[1]) || e[x.k] || '—')}</td>`).join('')}
+            <td class="r num">${MP.f.n(cfg.usos(e))}</td>
+            <td class="cat__accw"><div class="cat__acc"><button type="button" class="btn btn--sm btn--ghost" data-ed="${esc(e.id)}">${MP.icon('pencil')}<span class="cat__lbl">Editar</span></button>
+              ${e.activo === false ? `<button type="button" class="btn btn--sm btn--ghost" data-on="${esc(e.id)}">${MP.icon('rotate-ccw')}<span class="cat__lbl">Reactivar</span></button>` : `<button type="button" class="btn btn--sm btn--ghost" data-off="${esc(e.id)}">${MP.icon('circle-slash')}<span class="cat__lbl">Dar de baja</span></button>`}</div></td></tr>`).join('')}</tbody></table></div>`;
+      MP.icons(cont);
+      const fa = cont.querySelector('[data-f=alta]');
+      fa.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const r = cfg.alta(leer(fa, 'a-'));
+        if (r.error) { err = r.error; pintar(); cont.querySelector('[name=a-nombre]').focus(); return; }
+        err = ''; MP.toast(`“${r.item.nombre}” agregado`, 'Ya aparece en las opciones.'); pintar(); cont.querySelector('[name=a-nombre]').focus();
+      });
+      const fe = cont.querySelector('[data-f=ed]');
+      if (fe) {
+        fe.querySelector('[name=e-nombre]').focus();
+        fe.querySelector('[data-cancel]').addEventListener('click', () => { editando = null; errEd = ''; pintar(); });
+        fe.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const r = cfg.editar(editando, leer(fe, 'e-'));
+          if (r.error) { errEd = r.error; pintar(); return; }
+          editando = null; errEd = '';
+          MP.toast('Cambios guardados', r.corregidas ? `También se corrigió en ${MP.f.n(r.corregidas)} registro${r.corregidas === 1 ? '' : 's'}.` : `${r.item.nombre} actualizado.`); pintar();
+        });
+      }
+      cont.querySelectorAll('[data-ed]').forEach((b) => b.addEventListener('click', () => { editando = b.dataset.ed; errEd = ''; pintar(); }));
+      cont.querySelectorAll('[data-off]').forEach((b) => b.addEventListener('click', () => { const e = cfg.activar(b.dataset.off, false); MP.toast(`${e.nombre} dado de baja`, 'Ya no aparece en las opciones; lo guardado se conserva.', 'info'); pintar(); }));
+      cont.querySelectorAll('[data-on]').forEach((b) => b.addEventListener('click', () => { const e = cfg.activar(b.dataset.on, true); MP.toast(`${e.nombre} reactivado`, 'Vuelve a aparecer en las opciones.'); pintar(); }));
+    }
+    pintar();
+  };
+})();
+
+</script>
+  <script>
 /* Vista del almacenista: registrar recepción y consultar sus registros. */
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
@@ -1820,7 +1934,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 </label>
                 <div class="campo"><span id="lbl-prop">Propiedad de la mercancía</span>
                   <div class="seg" role="radiogroup" aria-labelledby="lbl-prop">
-                    ${MP.PROPIEDADES.map((p) => `<label class="seg__op"><input type="radio" name="propiedad" value="${p.id}"${p.id === 'propia' ? ' checked' : ''}><span>${esc(p.nombre.replace(/ \(.*\)/, ''))}</span></label>`).join('')}
+                    ${MP.PROPIEDADES.filter((p) => p.activo !== false).map((p) => `<label class="seg__op"><input type="radio" name="propiedad" value="${p.id}"${p.id === 'propia' ? ' checked' : ''}><span>${esc(p.nombre.replace(/ \(.*\)/, ''))}</span></label>`).join('')}
                   </div>
                 </div>
               </div>
@@ -2262,10 +2376,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           ${rev ? `<p class="muted small">Revisada por ${esc(rev.por)} el ${f.dt(rev.fecha)}. Puedes corregirla.</p>` : ''}
           <div class="campos campos--2">
             <label class="campo"><span>Causa probable</span>
-              <select name="causa">${MP.CAUSAS.map((k) => `<option value="${k.id}"${(rev ? rev.causa : causaSug) === k.id ? ' selected' : ''}>${esc(k.nombre)}${!rev && k.id === causaSug ? ' · sugerida' : ''}</option>`).join('')}</select>
+              <select name="causa">${MP.CAUSAS.filter((k) => k.activo !== false || (rev ? rev.causa : causaSug) === k.id).map((k) => `<option value="${k.id}"${(rev ? rev.causa : causaSug) === k.id ? ' selected' : ''}>${esc(k.nombre)}${!rev && k.id === causaSug ? ' · sugerida' : ''}</option>`).join('')}</select>
             </label>
             <div class="campo"><span id="lbl-dic">Decisión</span>
-              <div class="dics" role="radiogroup" aria-labelledby="lbl-dic">${MP.DICTAMENES.map((k) => `<label class="dic dic--${k.tono}"><input type="radio" name="dictamen" value="${k.id}"${(rev ? rev.dictamen : dicSug) === k.id ? ' checked' : ''}><span>${esc(k.nombre)}</span></label>`).join('')}</div>
+              <div class="dics" role="radiogroup" aria-labelledby="lbl-dic">${MP.DICTAMENES.filter((k) => k.activo !== false || (rev && rev.dictamen === k.id)).map((k) => `<label class="dic dic--${k.tono}"><input type="radio" name="dictamen" value="${k.id}"${(rev ? rev.dictamen : dicSug) === k.id ? ' checked' : ''}><span>${esc(k.nombre)}</span></label>`).join('')}</div>
             </div>
           </div>
           <label class="campo"><span>Observaciones</span>
@@ -2723,6 +2837,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     { id: 'unidades', t: 'Unidades', corto: 'Unidades', icon: 'truck', sing: 'unidad', agregar: 'Agregar unidad' },
     { id: 'guardias', t: 'Guardias', corto: 'Guardias', icon: 'user-check', sing: 'guardia', agregar: 'Agregar guardia' },
     { id: 'insumos', t: 'Insumos y reglas', corto: 'Insumos', icon: 'sliders-horizontal' },
+    { id: 'listas', t: 'Causas y dictámenes', corto: 'Listas', icon: 'list-checks' },
   ];
 
   const V = { tab: 'procedencias', filtro: 'activos', q: '', form: null, err: '' };
@@ -2859,18 +2974,32 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     render(main, params) {
       if (params && params.get('t') && TABS.some((t) => t.id === params.get('t')) && params.get('t') !== V.tab) { V.tab = params.get('t'); V.form = null; V.err = ''; }
       const tab = TABS.find((t) => t.id === V.tab);
-      const cuenta = (t) => t.id === 'insumos' ? MP.PRODUCTOS.length : MP.cat.lista(t.id).filter((e) => e.activo).length;
-      const porRevisar = (t) => t.id === 'insumos' ? MP.PRODUCTOS.filter((p) => p.nuevo && !p.precio).length : MP.cat.lista(t.id).filter((e) => e.nuevo).length;
+      const cuenta = (t) => t.id === 'insumos' ? MP.PRODUCTOS.length : t.id === 'listas' ? MP.CAUSAS.length + MP.DICTAMENES.length + MP.PROPIEDADES.length : MP.cat.lista(t.id).filter((e) => e.activo).length;
+      const porRevisar = (t) => t.id === 'listas' ? 0 : t.id === 'insumos' ? MP.PRODUCTOS.filter((p) => p.nuevo && !p.precio).length : MP.cat.lista(t.id).filter((e) => e.nuevo).length;
       main.innerHTML = `
       <section class="pag">
         <div class="pag__head"><div><h1>Catálogos</h1><p class="lead">Aquí das de alta bodegas, proveedores, choferes, unidades, guardias e insumos. El almacén elige de estas listas al registrar una recepción.</p></div></div>
-        <nav class="cat__tabs" aria-label="Catálogos">${TABS.map((t) => { const r = porRevisar(t); return `<a href="#/catalogos?t=${t.id}" class="cat__tab${t.id === V.tab ? ' is-on' : ''}"${t.id === V.tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t}</span><span class="cat__tn">${cuenta(t)} ${t.id === 'insumos' ? 'insumos' : 'activos'}</span></span>${r ? `<b class="tab__n" title="Por revisar">${r}</b>` : ''}</a>`; }).join('')}</nav>
+        <nav class="cat__tabs" aria-label="Catálogos">${TABS.map((t) => { const r = porRevisar(t); return `<a href="#/catalogos?t=${t.id}" class="cat__tab${t.id === V.tab ? ' is-on' : ''}"${t.id === V.tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t}</span><span class="cat__tn">${cuenta(t)} ${t.id === 'insumos' ? 'insumos' : t.id === 'listas' ? 'opciones' : 'activos'}</span></span>${r ? `<b class="tab__n" title="Por revisar">${r}</b>` : ''}</a>`; }).join('')}</nav>
         <div id="cat-body"></div>
       </section>`;
       const on = main.querySelector('.cat__tab.is-on'), nav = main.querySelector('.cat__tabs');
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
       const body = main.querySelector('#cat-body');
       if (V.tab === 'insumos') { MP.views.ajustes.render(body, null, true); MP.icons(main); return; }
+      if (V.tab === 'listas') {
+        const rs = MP.store.state.recepciones;
+        const sec = [
+          ['causas', 'Causas de una diferencia', 'causa', (e) => rs.filter((x) => x.revision && x.revision.causa === e.id).length, []],
+          ['dictamenes', 'Dictámenes', 'dictamen', (e) => rs.filter((x) => x.revision && x.revision.dictamen === e.id).length, [{ k: 'tono', t: 'Color', opciones: [['ok', 'Verde (sin problema)'], ['warn', 'Ámbar (reclamo)'], ['danger', 'Rojo (castigo)'], ['info', 'Azul (seguimiento)'], ['muted', 'Gris (otro)']], fmt: (e) => MP.chip(e.tono || 'muted', e.nombre) }]],
+          ['propiedades', 'Propiedad de la mercancía', 'opción de propiedad', (e) => rs.filter((x) => x.propiedad === e.id).length, []],
+        ];
+        body.innerHTML = `<p class="lead cat__lead">Las opciones que se eligen al registrar y al revisar una recepción. Agrega las que necesites; las que des de baja dejan de aparecer pero lo guardado se conserva.</p>${sec.map(([k, t]) => `<section class="bloque"><h3>${t}</h3><div data-lst="${k}"></div></section>`).join('')}`;
+        sec.forEach(([k, , uno, usos, extra]) => MP.editorLista(body.querySelector(`[data-lst=${k}]`), {
+          items: () => MP.store.state.listas[k], uno, usos, extra,
+          alta: (d) => MP.store.listaAlta(k, d), editar: (id, d) => MP.store.listaEditar(k, id, d), activar: (id, on) => MP.store.listaActivar(k, id, on),
+        }));
+        MP.icons(main); return;
+      }
 
       body.innerHTML = `
         <div class="cat__bar">
@@ -2944,7 +3073,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   // ------------------------------------------------------------------
   // Catálogos
   // ------------------------------------------------------------------
-  DSL.TIPOS = [
+  const BASE_TIPOS = [
     { id: 'tracto', nombre: 'Tractocamión', icon: 'truck', medidor: 'km' },
     { id: 'torton', nombre: 'Torton', icon: 'truck', medidor: 'km' },
     { id: 'rabon', nombre: 'Rabón', icon: 'truck', medidor: 'km' },
@@ -2953,9 +3082,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     { id: 'cargador', nombre: 'Cargador frontal', icon: 'tractor', medidor: 'h' },
     { id: 'otro', nombre: 'Otro equipo', icon: 'container', medidor: 'h' },
   ];
-  DSL.tipo = (id) => DSL.TIPOS.find((t) => t.id === id) || DSL.TIPOS[0];
+  DSL.TIPOS = BASE_TIPOS;
+  DSL.ICONOS = ['truck', 'car-front', 'bus', 'forklift', 'tractor', 'container', 'caravan', 'zap', 'cog'];
+  DSL.tipo = (id) => DSL.TIPOS.find((t) => t.id === id) || BASE_TIPOS.find((t) => t.id === id) || BASE_TIPOS[BASE_TIPOS.length - 1];
 
-  DSL.ACTIVIDADES = [
+  const BASE_ACT = [
     { id: 'ruta-mp', nombre: 'Ruta de materia prima' },
     { id: 'reparto', nombre: 'Reparto de alimento' },
     { id: 'traslado', nombre: 'Traslado entre bodegas' },
@@ -2964,9 +3095,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     { id: 'servicio', nombre: 'Servicio y supervisión' },
     { id: 'taller', nombre: 'Prueba después de taller' },
   ];
+  DSL.ACTIVIDADES = BASE_ACT;
   DSL.act = (id) => DSL.ACTIVIDADES.find((a) => a.id === id) || { id, nombre: id || 'Sin actividad' };
 
-  DSL.RESPONSABLES = ['Patricia Ruelas', 'Ignacio Tirado', 'Jefe de Seguridad Industrial'];
+  const BASE_RESP = ['Patricia Ruelas', 'Ignacio Tirado', 'Jefe de Seguridad Industrial'];
+  DSL.RESPONSABLES = BASE_RESP;
   DSL.AJUSTES_BASE = { precioLitro: 24.9, alertaRend: 15, graveRend: 30, horasSeguidas: 12 };
 
   // eff = recorrido / litros (km/L o h/L). Se muestra km/L o L/h.
@@ -3024,7 +3157,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         if (uso > 0 && (uso + gasto > u.tanque * 0.92 || uso >= u.tanque * between(0.5, 0.72))) {
           const h = Math.floor(between(5, 9));
           const fecha = new Date(dia); fecha.setHours(h, Math.floor(r() * 60));
-          cargas.push({ unidad: u.id, fecha: MP.iso(fecha), litros: Math.round(uso * (1 + (r() - 0.5) * 0.02)), km: Math.round(lect * 10) / 10, chofer, actividad: pick(u.acts), responsable: r() < 0.55 ? DSL.RESPONSABLES[0] : DSL.RESPONSABLES[1], obs: '' });
+          cargas.push({ unidad: u.id, fecha: MP.iso(fecha), litros: Math.round(uso * (1 + (r() - 0.5) * 0.02)), km: Math.round(lect * 10) / 10, chofer, actividad: pick(u.acts), responsable: r() < 0.55 ? BASE_RESP[0] : BASE_RESP[1], obs: '' });
           uso = 0;
         }
         lect += t.medidor === 'km' ? Math.round(avance) : Math.round(avance * 10) / 10;
@@ -3033,28 +3166,30 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     });
 
     cargas.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-    // Flejes: un rollo con folios consecutivos; cada carga rompe el anterior y coloca uno nuevo
+    // Flejes: un rollo con folios consecutivos; cada carga rompe los anteriores y coloca nuevos.
+    // Los tractocamiones llevan dos tanques: dos flejes por carga.
     let folio = 18240;
+    const nf = (uid) => (UNIDADES.find((u) => u.id === uid).tipo === 'tracto' ? 2 : 1);
+    const nuevos = (uid) => Array.from({ length: nf(uid) }, () => { folio += r() < 0.06 ? 2 : 1; return 'F-0' + folio; });
     const ultimo = {};
-    UNIDADES.forEach((u) => (ultimo[u.id] = 'F-0' + (folio++)));
+    UNIDADES.forEach((u) => (ultimo[u.id] = nuevos(u.id)));
     cargas.forEach((c, i) => {
       c.id = 'DSL-' + (1001 + i);
-      c.flejeAnt = ultimo[c.unidad];
-      folio += r() < 0.06 ? 2 : 1; // a veces se daña uno del rollo
-      c.fleje = 'F-0' + folio;
-      ultimo[c.unidad] = c.fleje;
+      c.flejesAnt = [...ultimo[c.unidad]];
+      c.flejes = nuevos(c.unidad);
+      ultimo[c.unidad] = c.flejes;
       c.creado = c.fecha;
     });
 
     const enVentana = (u, a, b) => cargas.filter((c) => c.unidad === u && c.fecha >= MP.iso(haceDias(a)) && c.fecha < MP.iso(haceDias(b)));
     // 1. U-03: el fleje que encontraron no es el que se dejó en la carga anterior
     const c3 = enVentana('U-03', 12, 8)[0];
-    if (c3) { c3.flejeAnt = 'F-017' + String(Math.floor(r() * 900) + 100); c3.obs = 'El fleje se veía con marcas de pinza.'; }
+    if (c3) { c3.flejesAnt[0] = 'F-017' + String(Math.floor(r() * 900) + 100); c3.obs = 'Un fleje se veía con marcas de pinza.'; }
     // 2. U-06: se usó otra vez un fleje que ya estaba en otra unidad
     const c6 = enVentana('U-06', 44, 38)[0];
     if (c6) {
       const otro = cargas.find((c) => c.unidad === 'U-04' && c.fecha < c6.fecha && c.fecha > MP.iso(haceDias(70)));
-      if (otro) { const nxt = cargas.find((c) => c.unidad === 'U-06' && c.fecha > c6.fecha); c6.fleje = otro.fleje; if (nxt) nxt.flejeAnt = c6.fleje; }
+      if (otro) { const nxt = cargas.find((c) => c.unidad === 'U-06' && c.fecha > c6.fecha); c6.flejes = [otro.flejes[0]]; if (nxt) nxt.flejesAnt = [...c6.flejes]; }
     }
     // 3. U-11: kilometraje capturado con un dígito de menos
     const c11 = enVentana('U-11', 58, 50)[0];
@@ -3067,9 +3202,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     if (c2) {
       const i = cargas.indexOf(c2);
       const f2 = new Date(c2.fecha); f2.setHours(f2.getHours() + 4);
-      const extra = { ...c2, id: 'DSL-X', fecha: MP.iso(f2), creado: MP.iso(f2), litros: 140, km: c2.km + 38, flejeAnt: c2.fleje, fleje: 'F-0' + (++folio), obs: '' };
+      const extra = { ...c2, id: 'DSL-X', fecha: MP.iso(f2), creado: MP.iso(f2), litros: 140, km: c2.km + 38, flejesAnt: [...c2.flejes], flejes: ['F-0' + (++folio), 'F-0' + (++folio)], obs: '' };
       const sig = cargas.find((c, j) => j > i && c.unidad === 'U-02');
-      if (sig) sig.flejeAnt = extra.fleje;
+      if (sig) sig.flejesAnt = [...extra.flejes];
       cargas.splice(i + 1, 0, extra);
       cargas.forEach((c, k) => (c.id = 'DSL-' + (1001 + k)));
     }
@@ -3088,20 +3223,108 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   DSL.store = {
     state: null, version: 0,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cargas) && (s.editado || s.generado === DIA())) { this.state = s; this.version++; return; } } catch (e) { /* se regenera */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cargas) && (s.editado || s.generado === DIA())) { this.state = s; migrar(s); this.version++; this.aplicar(); return; } } catch (e) { /* se regenera */ }
       this.reset();
     },
     reset() {
       this.state = { cargas: generar(), unidades: unidadesBase(), ajustes: { ...DSL.AJUSTES_BASE }, generado: DIA(), editado: false };
+      migrar(this.state);
       this.save(false);
+    },
+    // Las listas editables viven en el estado; DSL.TIPOS, DSL.ACTIVIDADES y DSL.RESPONSABLES apuntan a ellas
+    aplicar() {
+      const st = this.state;
+      DSL.TIPOS = st.tipos; DSL.ACTIVIDADES = st.listas.actividades;
+      DSL.RESPONSABLES = st.listas.responsables.filter((x) => x.activo).map((x) => x.nombre);
     },
     save(editado = true) {
       if (editado) this.state.editado = true;
+      this.aplicar();
       this.version++;
       try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* lleno o bloqueado */ }
     },
     nextId() { const m = this.state.cargas.reduce((a, c) => Math.max(a, +c.id.split('-')[1] || 0), 1000); return 'DSL-' + (m + 1); },
   };
+
+  // Datos guardados con versiones anteriores: un solo fleje por carga y listas fijas
+  function migrar(st) {
+    st.cargas.forEach((c) => {
+      if (!Array.isArray(c.flejes)) c.flejes = c.fleje ? [c.fleje] : [];
+      if (!Array.isArray(c.flejesAnt)) c.flejesAnt = c.flejeAnt ? [c.flejeAnt] : [];
+      delete c.fleje; delete c.flejeAnt;
+    });
+    if (!st.tipos) st.tipos = BASE_TIPOS.map((t) => ({ ...t, activo: true }));
+    st.listas = st.listas || {};
+    if (!st.listas.actividades) st.listas.actividades = BASE_ACT.map((a) => ({ ...a, activo: true }));
+    if (!st.listas.responsables) st.listas.responsables = [...new Set([...BASE_RESP, ...st.cargas.map((c) => c.responsable)])].filter(Boolean).map((n, i) => ({ id: 'r' + i, nombre: n, activo: true }));
+    if (!st.listas.choferes) st.listas.choferes = [...new Set([...st.unidades.map((u) => u.chofer), ...st.cargas.map((c) => c.chofer)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es')).map((n, i) => ({ id: 'c' + i, nombre: n, activo: true }));
+    st.ajustes = { ...DSL.AJUSTES_BASE, ...(st.ajustes || {}) };
+  }
+
+  // Agrega a una lista lo que se escribió y no existía (choferes, responsables)
+  DSL.asegurar = function (lista, nombre) {
+    const n = String(nombre || '').trim().replace(/\s+/g, ' ');
+    if (!n) return;
+    const l = DSL.store.state.listas[lista];
+    const e = l.find((x) => MP.norm(x.nombre) === MP.norm(n));
+    if (e) { if (!e.activo) e.activo = true; return; }
+    l.push({ id: lista[0] + Date.now().toString(36) + l.length, nombre: n, activo: true, alta: MP.iso(new Date()) });
+  };
+
+  // Listas editables: actividades, choferes, responsables y tipos de unidad
+  DSL.LISTAS = {
+    actividades: { t: 'Actividades', uno: 'actividad', icon: 'route', campo: 'actividad', porId: true },
+    choferes: { t: 'Choferes y operadores', uno: 'chofer u operador', icon: 'user-round', campo: 'chofer' },
+    responsables: { t: 'Responsables de carga', uno: 'responsable', icon: 'user-check', campo: 'responsable' },
+    tipos: { t: 'Tipos de unidad', uno: 'tipo de unidad', icon: 'truck', porId: true },
+  };
+  DSL.lista = (k) => (k === 'tipos' ? DSL.store.state.tipos : DSL.store.state.listas[k]);
+  DSL.usos = function (k, e) {
+    const st = DSL.store.state;
+    if (k === 'tipos') return st.unidades.filter((u) => u.tipo === e.id).length;
+    const C = DSL.LISTAS[k];
+    return st.cargas.filter((c) => (C.porId ? c[C.campo] === e.id : MP.norm(c[C.campo]) === MP.norm(e.nombre))).length + (k === 'choferes' ? st.unidades.filter((u) => MP.norm(u.chofer) === MP.norm(e.nombre)).length : 0);
+  };
+  const limpio = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+  DSL.listaAlta = function (k, d) {
+    const nombre = limpio(d.nombre);
+    if (!nombre) return { error: 'Escribe el nombre.' };
+    const l = DSL.lista(k);
+    const ya = l.find((x) => MP.norm(x.nombre) === MP.norm(nombre));
+    if (ya) return { error: `“${ya.nombre}” ya existe${ya.activo === false ? ' (dado de baja: puedes reactivarlo)' : ''}.` };
+    const id = MP.norm(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4);
+    const item = { ...d, id, nombre, activo: true, alta: MP.iso(new Date()) };
+    if (k === 'tipos') { item.medidor = d.medidor === 'h' ? 'h' : 'km'; item.icon = d.icon || 'truck'; }
+    l.push(item);
+    DSL.store.save();
+    return { item };
+  };
+  // Renombrar un chofer o responsable corrige también las cargas que lo usan
+  DSL.listaEditar = function (k, id, d) {
+    const l = DSL.lista(k), e = l.find((x) => x.id === id);
+    const nombre = limpio(d.nombre);
+    if (!nombre) return { error: 'Escribe el nombre.' };
+    if (l.some((x) => x !== e && MP.norm(x.nombre) === MP.norm(nombre))) return { error: `Ya existe “${nombre}”.` };
+    let corregidas = 0;
+    const C = DSL.LISTAS[k];
+    if (!C.porId && nombre !== e.nombre) {
+      DSL.store.state.cargas.forEach((c) => { if (MP.norm(c[C.campo]) === MP.norm(e.nombre)) { c[C.campo] = nombre; corregidas++; } });
+      if (k === 'choferes') DSL.store.state.unidades.forEach((u) => { if (MP.norm(u.chofer) === MP.norm(e.nombre)) u.chofer = nombre; });
+    }
+    Object.assign(e, d, { nombre });
+    if (k === 'tipos') e.medidor = d.medidor === 'h' ? 'h' : 'km';
+    DSL.store.save();
+    return { item: e, corregidas };
+  };
+  DSL.listaActivar = function (k, id, on) {
+    const e = DSL.lista(k).find((x) => x.id === id);
+    e.activo = on; if (on) delete e.baja; else e.baja = MP.iso(new Date());
+    DSL.store.save();
+    return e;
+  };
+
+  DSL.flejesTxt = (a) => (a && a.length ? a.join(', ') : '—');
+  DSL.partirFlejes = (t) => String(t || '').toUpperCase().split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
 
   DSL.unidad = (id) => DSL.store.state.unidades.find((u) => u.id === id) || { id, desc: id, tipo: 'otro', tanque: 0 };
   DSL.medidor = (u) => DSL.tipo((typeof u === 'string' ? DSL.unidad(u) : u).tipo).medidor;
@@ -3129,7 +3352,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const st = DSL.store.state, aj = st.ajustes;
     const map = new Map();
     const porFleje = new Map();
-    st.cargas.forEach((c) => { const k = DSL.normFleje(c.fleje); if (!k) return; if (!porFleje.has(k)) porFleje.set(k, []); porFleje.get(k).push(c); });
+    st.cargas.forEach((c) => (c.flejes || []).forEach((fl) => { const k = DSL.normFleje(fl); if (!k) return; if (!porFleje.has(k)) porFleje.set(k, []); porFleje.get(k).push(c); }));
     const porUnidad = new Map();
     st.cargas.forEach((c) => { if (!porUnidad.has(c.unidad)) porUnidad.set(c.unidad, []); porUnidad.get(c.unidad).push(c); });
 
@@ -3142,13 +3365,22 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       lista.forEach((c) => {
         const a = { c, u, med, prev, recorrido: null, eff: null, ref: null, desv: null, exceso: 0, alertas: [] };
         const add = (nivel, codigo, titulo, detalle) => a.alertas.push({ nivel, codigo, titulo, detalle });
-        // Flejes
+        // Flejes: los encontrados deben ser exactamente los que dejó la carga anterior
+        const N = (l) => (l || []).map(DSL.normFleje).filter(Boolean);
+        const enc = N(c.flejesAnt), nue = N(c.flejes);
         if (prev) {
-          if (DSL.normFleje(c.flejeAnt) !== DSL.normFleje(prev.fleje)) add(3, 'fleje', 'El fleje anterior no coincide', `La carga anterior (${prev.id}, ${MP.f.dateS(prev.fecha)}) dejó el fleje ${prev.fleje}, pero se encontró el ${c.flejeAnt || 'sin número'}. El tanque se abrió sin registro.`);
+          const dej = N(prev.flejes);
+          const extra = (c.flejesAnt || []).filter((x) => !dej.includes(DSL.normFleje(x)));
+          const falta = (prev.flejes || []).filter((x) => !enc.includes(DSL.normFleje(x)));
+          if (extra.length || falta.length) add(3, 'fleje', dej.length > 1 ? 'Los flejes anteriores no coinciden' : 'El fleje anterior no coincide', `La carga anterior (${prev.id}, ${MP.f.dateS(prev.fecha)}) dejó ${DSL.flejesTxt(prev.flejes)}.${falta.length ? ` No se encontró: ${falta.join(', ')}.` : ''}${extra.length ? ` Se encontró uno que no estaba registrado: ${extra.join(', ')}.` : ''} El tanque se abrió sin registro.`);
         }
-        if (c.fleje && DSL.normFleje(c.fleje) === DSL.normFleje(c.flejeAnt)) add(2, 'fleje-igual', 'El fleje nuevo es igual al anterior', 'Cada carga debe romper el fleje y colocar uno nuevo con otro número.');
-        const dup = (porFleje.get(DSL.normFleje(c.fleje)) || []).filter((o) => o !== c);
-        if (dup.length) add(3, 'fleje-dup', `El fleje ${c.fleje} ya se había usado`, `También aparece en ${dup.map((o) => `${o.id} (${o.unidad}, ${MP.f.dateS(o.fecha)})`).join(', ')}. Un fleje es de un solo uso.`);
+        const igual = nue.filter((x) => enc.includes(x));
+        if (igual.length) add(2, 'fleje-igual', 'Un fleje nuevo es igual a uno anterior', 'Cada carga debe romper los flejes y colocar nuevos con otro número.');
+        (c.flejes || []).forEach((fl) => {
+          const dup = (porFleje.get(DSL.normFleje(fl)) || []).filter((o) => o !== c);
+          if (dup.length) add(3, 'fleje-dup', `El fleje ${fl} ya se había usado`, `También aparece en ${dup.map((o) => `${o.id} (${o.unidad}, ${MP.f.dateS(o.fecha)})`).join(', ')}. Un fleje es de un solo uso.`);
+        });
+        if (nue.length !== new Set(nue).size) add(2, 'fleje-igual', 'Un fleje nuevo está repetido en la misma carga', 'Revisa los números capturados.');
         // Capacidad
         if (u.tanque && c.litros > u.tanque * 1.03) add(3, 'tanque', `Cargó más de lo que cabe: ${MP.f.n(c.litros)} L`, `El tanque de la ${u.id} es de ${MP.f.n(u.tanque)} L. Revisar si se llenaron bidones u otro equipo.`);
         // Recorrido y rendimiento
@@ -3186,12 +3418,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   DSL.a = (c) => DSL.analisis().get(c.id);
 
   // Para la vista previa de una carga que todavía no se guarda
-  DSL.simular = function (borrador) {
+  DSL.simular = function (borrador, editId) {
     const st = DSL.store.state;
     const tmp = { ...borrador, id: '__sim' };
-    st.cargas.push(tmp); DSL.store.version++;
+    const i = editId ? st.cargas.findIndex((c) => c.id === editId) : -1;
+    const orig = i >= 0 ? st.cargas[i] : null;
+    if (orig) st.cargas[i] = tmp; else st.cargas.push(tmp);
+    DSL.store.version++;
     const a = DSL.analisis().get('__sim');
-    st.cargas.pop(); DSL.store.version++;
+    if (orig) st.cargas[i] = orig; else st.cargas.pop();
+    DSL.store.version++;
     return a;
   };
 
@@ -3310,13 +3546,26 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     </svg>`;
   };
 
-  const borrador = () => ({ unidad: '', chofer: '', actividad: '', flejeAnt: '', fleje: '', fecha: '', litros: '', km: '', obs: '', responsable: 'Jefe de Seguridad Industrial' });
+  const borrador = () => ({ unidad: '', chofer: '', actividad: '', flejesAnt: [], flejes: [], fecha: '', litros: '', km: '', obs: '', responsable: 'Jefe de Seguridad Industrial' });
   let B = borrador();
-  let altaAbierta = false;
+  let editId = null; // carga que se está corrigiendo
+  let altaAbierta = false, actAbierta = false;
+  // Abre el formulario con una carga ya guardada para corregirla
+  DSL.editarCarga = function (id) {
+    const c = DSL.store.state.cargas.find((x) => x.id === id);
+    if (!c) return;
+    editId = id;
+    B = { unidad: c.unidad, chofer: c.chofer, actividad: c.actividad, flejesAnt: [...(c.flejesAnt || [])], flejes: [...(c.flejes || [])], fecha: c.fecha, litros: String(c.litros), km: String(c.km), obs: c.obs || '', responsable: c.responsable || '' };
+    MP.closeSheet();
+    if (location.hash === '#/diesel') MP.refresh(); else location.hash = '#/diesel';
+  };
   const num = (v) => { const n = parseFloat(String(v || '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
 
+  // Carga anterior a la que se captura (o a la que se edita)
   function ultimaDe(uid) {
-    return DSL.store.state.cargas.filter((c) => c.unidad === uid).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0] || null;
+    const ed = editId && DSL.store.state.cargas.find((c) => c.id === editId);
+    const ref = ed ? (B.fecha || ed.fecha) : null;
+    return DSL.store.state.cargas.filter((c) => c.unidad === uid && c.id !== editId && (!ref || c.fecha < ref)).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0] || null;
   }
 
   MP.views.diesel = {
@@ -3328,8 +3577,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       main.innerHTML = `
       <section class="cap">
         <div class="cap__head">
-          <div><h1>Registrar carga de diésel</h1>
-          <p class="lead">Anota el fleje que encontraste, el nuevo que colocas y la lectura del tablero. El rendimiento y las alertas se calculan solos con el historial de la unidad.</p></div>
+          <div><h1>${editId ? `Corregir carga <span class="mono">${esc(editId)}</span>` : 'Registrar carga de diésel'}</h1>
+          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda. Las alertas y el rendimiento se vuelven a calcular con el historial.' : 'Anota los flejes que encontraste, los nuevos que colocas y la lectura del tablero. El rendimiento y las alertas se calculan solos con el historial de la unidad.'}</p></div>
           <div class="cap__hoy"><span class="num">${f.n(hoy.reduce((s, c) => s + c.litros, 0))}</span><span>litros cargados hoy en ${hoy.length} carga${hoy.length === 1 ? '' : 's'}</span></div>
         </div>
         <div class="cap__grid">
@@ -3354,7 +3603,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <div class="campos campos--3">
                   <label class="campo"><span>Número económico</span><input id="au-id" class="mono upper" maxlength="10" placeholder="U-12"></label>
                   <label class="campo"><span>Marca y modelo</span><input id="au-desc" maxlength="40" placeholder="Kenworth T370 2023"></label>
-                  <label class="campo"><span>Tipo</span><select id="au-tipo">${DSL.TIPOS.map((t) => `<option value="${t.id}">${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
+                  <label class="campo"><span>Tipo</span><select id="au-tipo">${DSL.TIPOS.filter((t) => t.activo !== false).map((t) => `<option value="${t.id}">${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
                   <label class="campo"><span>Placas <em>si tiene</em></span><input id="au-placas" class="mono upper" maxlength="12" placeholder="SN-00-000"></label>
                   <label class="campo"><span>Capacidad del tanque</span><div class="unidad"><input id="au-tanque" class="mono" type="number" min="0" max="2000" placeholder="380"><b>L</b></div></label>
                   <label class="campo"><span>Chofer asignado</span><input id="au-chofer" maxlength="60" placeholder="Opcional"></label>
@@ -3363,24 +3612,30 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <div class="alta__acc"><button type="button" class="btn btn--ghost" id="au-cancel">Cancelar</button><button type="button" class="btn btn--primary" id="au-ok">${MP.icon('plus')}Dar de alta y usar</button></div>
               </div>
               <label class="campo"><span>Actividad</span>
-                <select name="actividad" required><option value="">¿En qué se va a usar?</option>${DSL.ACTIVIDADES.map((a) => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('')}</select>
+                <select name="actividad" required><option value="">¿En qué se va a usar?</option>${DSL.ACTIVIDADES.filter((a) => a.activo !== false || a.id === B.actividad).map((a) => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('')}</select>
                 <small class="err" data-err="actividad"></small>
+                <button type="button" class="link prod-add" id="btn-act" aria-expanded="${actAbierta}">${MP.icon('plus')}Otra actividad</button>
               </label>
+              <div class="alta alta--fila" id="alta-act"${actAbierta ? '' : ' hidden'}>
+                <label class="campo"><span>Nueva actividad</span><input id="act-nombre" maxlength="40" placeholder="Por ejemplo: Recolección de envases"><small class="err" id="act-err"></small></label>
+                <div class="alta__acc"><button type="button" class="btn btn--ghost" id="act-cancel">Cancelar</button><button type="button" class="btn btn--primary" id="act-ok">${MP.icon('plus')}Agregar y usar</button></div>
+              </div>
             </fieldset>
 
             <fieldset class="grupo">
               <legend><span class="grupo__n">2</span>Flejes del tanque</legend>
+              <p class="grupo__ayuda">Puedes poner los que hagan falta (por ejemplo, uno por tanque o tapa). Escribe el número y presiona Enter o “Agregar”.</p>
               <div class="campos campos--2">
-                <label class="campo"><span># Fleje anterior <em>el que encontraste puesto</em></span>
-                  <input name="flejeAnt" class="mono upper" maxlength="14" placeholder="F-018950" required>
+                <div class="campo"><span id="lbl-fa"># Flejes anteriores <em>los que encontraste puestos</em></span>
+                  <div class="tags" data-tags="flejesAnt"><div class="tags__list"></div><input class="mono upper" maxlength="200" placeholder="F-018950" aria-labelledby="lbl-fa"><button type="button" class="mini-add">${MP.icon('plus')}Agregar</button></div>
                   <small class="fleje-chk" id="chk-ant" aria-live="polite"></small>
-                  <small class="err" data-err="flejeAnt"></small>
-                </label>
-                <label class="campo"><span># Fleje nuevo <em>el que colocas</em></span>
-                  <input name="fleje" class="mono upper" maxlength="14" placeholder="F-018951" required>
+                  <small class="err" data-err="flejesAnt"></small>
+                </div>
+                <div class="campo"><span id="lbl-fn"># Flejes nuevos <em>los que colocas</em></span>
+                  <div class="tags" data-tags="flejes"><div class="tags__list"></div><input class="mono upper" maxlength="200" placeholder="F-018951" aria-labelledby="lbl-fn"><button type="button" class="mini-add">${MP.icon('plus')}Agregar</button></div>
                   <small class="fleje-chk" id="chk-new" aria-live="polite"></small>
-                  <small class="err" data-err="fleje"></small>
-                </label>
+                  <small class="err" data-err="flejes"></small>
+                </div>
               </div>
             </fieldset>
 
@@ -3414,8 +3669,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             </fieldset>
 
             <div class="cap__acc">
-              <button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>
-              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('check')}Guardar carga</button>
+              ${editId ? `<button type="button" class="btn btn--ghost btn--peligro" id="btn-borrar">${MP.icon('trash-2')}Borrar carga</button><button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('x')}Cancelar</button>` : `<button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>`}
+              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('check')}${editId ? 'Guardar cambios' : 'Guardar carga'}</button>
             </div>
           </form>
           <aside class="bascula bomba" id="bomba" aria-live="polite" aria-label="Revisión en vivo"></aside>
@@ -3434,16 +3689,48 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   function montar(main) {
     const form = main.querySelector('#f-dsl');
     const val = (n) => form.elements[n];
-    const CAMPOS = ['unidad', 'chofer', 'actividad', 'flejeAnt', 'fleje', 'fecha', 'litros', 'km', 'obs', 'responsable'];
+    const CAMPOS = ['unidad', 'chofer', 'actividad', 'fecha', 'litros', 'km', 'obs', 'responsable'];
     CAMPOS.forEach((k) => (val(k).value = B[k]));
 
     const st = DSL.store.state;
     MP.sugerir(val('chofer'), () => {
-      const c = new Map(); st.cargas.forEach((x) => x.chofer && c.set(x.chofer, (c.get(x.chofer) || 0) + (x.unidad === B.unidad ? 50 : 1)));
-      st.unidades.forEach((u) => u.chofer && c.set(u.chofer, (c.get(u.chofer) || 0) + (u.id === B.unidad ? 100 : 0)));
-      return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t, sub: t === DSL.unidad(B.unidad).chofer ? 'Asignado a esta unidad' : '' }));
+      const c = new Map(); st.listas.choferes.filter((x) => x.activo).forEach((x) => c.set(x.nombre, 0));
+      st.cargas.forEach((x) => c.has(x.chofer) && c.set(x.chofer, c.get(x.chofer) + (x.unidad === B.unidad ? 50 : 1)));
+      const asig = DSL.unidad(B.unidad).chofer; if (c.has(asig)) c.set(asig, c.get(asig) + 1e4);
+      return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t, sub: t === asig ? 'Asignado a esta unidad' : '' }));
     });
-    MP.sugerir(val('responsable'), () => [...new Set([...DSL.RESPONSABLES, ...st.cargas.map((x) => x.responsable)])].filter(Boolean).map((t) => ({ t })));
+    MP.sugerir(val('responsable'), () => DSL.RESPONSABLES.map((t) => ({ t })));
+
+    // Flejes: varias etiquetas por campo
+    main.querySelectorAll('[data-tags]').forEach((box) => {
+      const k = box.dataset.tags, inp = box.querySelector('input');
+      const agregar = () => {
+        const nuevos = DSL.partirFlejes(inp.value);
+        nuevos.forEach((x) => { if (!B[k].some((y) => DSL.normFleje(y) === DSL.normFleje(x))) B[k].push(x); });
+        inp.value = ''; sync();
+      };
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (inp.value.trim()) agregar(); }
+        else if (e.key === 'Backspace' && !inp.value && B[k].length) { B[k].pop(); sync(); }
+      });
+      inp.addEventListener('blur', () => { if (inp.value.trim()) agregar(); });
+      box.querySelector('.mini-add').addEventListener('click', () => { agregar(); inp.focus(); });
+      box.addEventListener('click', (e) => { const b = e.target.closest('[data-quitar]'); if (b) { B[k].splice(+b.dataset.quitar, 1); sync(); inp.focus(); } else if (e.target === box) inp.focus(); });
+    });
+
+    // Actividad nueva sin salir de la captura
+    const altaAct = main.querySelector('#alta-act'), btnAct = main.querySelector('#btn-act');
+    const abrirAct = (on) => { actAbierta = on; altaAct.hidden = !on; btnAct.setAttribute('aria-expanded', on); if (on) main.querySelector('#act-nombre').focus(); };
+    btnAct.addEventListener('click', () => abrirAct(!actAbierta));
+    main.querySelector('#act-cancel').addEventListener('click', () => abrirAct(false));
+    const okAct = () => {
+      const res = DSL.listaAlta('actividades', { nombre: main.querySelector('#act-nombre').value });
+      if (res.error) { main.querySelector('#act-err').textContent = res.error; return; }
+      sync(); B.actividad = res.item.id; actAbierta = false;
+      MP.toast(`Actividad “${res.item.nombre}” agregada`, 'La puedes editar o dar de baja en Catálogos.'); MP.refresh();
+    };
+    main.querySelector('#act-ok').addEventListener('click', okAct);
+    main.querySelector('#act-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); okAct(); } });
 
     // Alta de unidad
     const alta = main.querySelector('#alta-u'), btnAlta = main.querySelector('#btn-alta-u');
@@ -3460,7 +3747,20 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     });
 
     main.querySelector('#btn-ahora').addEventListener('click', () => { val('fecha').value = MP.iso(new Date()); sync(); });
-    main.querySelector('#btn-limpiar').addEventListener('click', () => { B = borrador(); MP.refresh(); });
+    main.querySelector('#btn-limpiar').addEventListener('click', () => { const ed = editId; B = borrador(); editId = null; if (ed) location.hash = '#/diesel-cargas'; else MP.refresh(); });
+    const btnBorrar = main.querySelector('#btn-borrar');
+    if (btnBorrar) {
+      let armado = null;
+      btnBorrar.addEventListener('click', () => {
+        if (!armado) { btnBorrar.innerHTML = `${MP.icon('trash-2')}Toca otra vez para borrar`; MP.icons(btnBorrar); armado = setTimeout(() => { armado = null; btnBorrar.innerHTML = `${MP.icon('trash-2')}Borrar carga`; MP.icons(btnBorrar); }, 4000); return; }
+        clearTimeout(armado);
+        const i = st.cargas.findIndex((c) => c.id === editId);
+        if (i >= 0) st.cargas.splice(i, 1);
+        DSL.store.save();
+        MP.toast(`Carga ${editId} borrada`, 'Las alertas de las cargas siguientes se recalcularon.', 'info');
+        B = borrador(); editId = null; location.hash = '#/diesel-cargas';
+      });
+    }
     val('unidad').addEventListener('change', () => {
       const u = DSL.unidad(val('unidad').value);
       if (u.chofer && !val('chofer').value) val('chofer').value = u.chofer;
@@ -3476,27 +3776,36 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (!B.unidad) e.unidad = 'Elige la unidad.';
       if (!B.chofer.trim()) e.chofer = 'Escribe quién la maneja u opera.';
       if (!B.actividad) e.actividad = 'Elige la actividad.';
-      if (!B.flejeAnt.trim()) e.flejeAnt = 'Escribe el fleje que encontraste. Si no tenía, escribe SIN FLEJE.';
-      if (!B.fleje.trim()) e.fleje = 'Escribe el número del fleje nuevo.';
+      main.querySelectorAll('[data-tags] input').forEach((i) => { const k = i.closest('[data-tags]').dataset.tags; DSL.partirFlejes(i.value).forEach((x) => B[k].push(x)); i.value = ''; });
+      if (!B.flejesAnt.length) e.flejesAnt = 'Agrega los flejes que encontraste. Si no tenía, escribe SIN-FLEJE.';
+      if (!B.flejes.length) e.flejes = 'Agrega al menos un fleje nuevo.';
       if (!B.fecha) e.fecha = 'Indica cuándo se cargó.';
       if (!(num(B.litros) > 0)) e.litros = 'Escribe los litros cargados.';
       if (!(num(B.km) > 0)) e.km = 'Escribe la lectura del tablero.';
       if (!B.responsable.trim()) e.responsable = 'Escribe quién es responsable de la carga.';
-      form.querySelectorAll('[data-err]').forEach((el) => { const k = el.dataset.err; el.textContent = e[k] || ''; const inp = val(k); if (inp) e[k] ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); });
+      form.querySelectorAll('[data-err]').forEach((el) => { const k = el.dataset.err; el.textContent = e[k] || ''; const inp = val(k) || form.querySelector(`[data-tags=${k}] input`); if (inp) e[k] ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); });
       if (Object.keys(e).length) { (form.querySelector('[aria-invalid=true]') || form).focus(); MP.toast('Faltan datos', `Revisa ${Object.keys(e).length} campo${Object.keys(e).length > 1 ? 's' : ''} marcado${Object.keys(e).length > 1 ? 's' : ''} en rojo.`, 'warn'); return; }
       const c = registro();
-      c.id = DSL.store.nextId(); c.creado = MP.iso(new Date());
-      st.cargas.push(c);
+      const editando = editId;
+      if (editando) {
+        const orig = st.cargas.find((x) => x.id === editando);
+        Object.assign(orig, c, { modificado: MP.iso(new Date()) });
+        c.id = editando;
+      } else {
+        c.id = DSL.store.nextId(); c.creado = MP.iso(new Date());
+        st.cargas.push(c);
+      }
+      DSL.asegurar('choferes', c.chofer); DSL.asegurar('responsables', c.responsable);
       DSL.store.save();
       const a = DSL.a(c);
       const graves = a.alertas.filter((x) => x.nivel >= 2);
-      MP.toast(`Carga ${c.id} guardada`, graves.length ? `${graves.length} alerta${graves.length > 1 ? 's' : ''}: ${graves.map((x) => x.titulo.toLowerCase()).join('; ')}.` : `${f.n(c.litros)} L a la ${c.unidad}${a.eff ? `, rendimiento ${DSL.rend(a.eff, a.med)}` : ''}.`, graves.some((x) => x.nivel >= 3) ? 'warn' : 'ok');
-      B = borrador(); B.responsable = c.responsable;
-      MP.refresh(); MP.updateTabs();
+      MP.toast(`Carga ${c.id} ${editando ? 'corregida' : 'guardada'}`, graves.length ? `${graves.length} alerta${graves.length > 1 ? 's' : ''}: ${graves.map((x) => x.titulo.toLowerCase()).join('; ')}.` : `${f.n(c.litros)} L a la ${c.unidad}${a.eff ? `, rendimiento ${DSL.rend(a.eff, a.med)}` : ''}.`, graves.some((x) => x.nivel >= 3) ? 'warn' : 'ok');
+      B = borrador(); B.responsable = c.responsable; editId = null;
+      if (editando) location.hash = '#/diesel-cargas'; else { MP.refresh(); MP.updateTabs(); }
     });
 
     function registro() {
-      return { unidad: B.unidad, chofer: B.chofer.trim().replace(/\s+/g, ' '), actividad: B.actividad, flejeAnt: B.flejeAnt.trim().toUpperCase(), fleje: B.fleje.trim().toUpperCase(), fecha: B.fecha, litros: Math.round(num(B.litros) * 10) / 10, km: num(B.km), obs: B.obs.trim(), responsable: B.responsable.trim() };
+      return { unidad: B.unidad, chofer: B.chofer.trim().replace(/\s+/g, ' '), actividad: B.actividad, flejesAnt: [...B.flejesAnt], flejes: [...B.flejes], fecha: B.fecha, litros: Math.round(num(B.litros) * 10) / 10, km: num(B.km), obs: B.obs.trim(), responsable: B.responsable.trim() };
     }
 
     function sync() {
@@ -3508,25 +3817,35 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       main.querySelector('#u-km').textContent = med === 'km' ? 'km' : 'h';
       main.querySelector('#hint-km').innerHTML = ult ? `Última lectura: <b class="mono">${f.n(ult.km)} ${med}</b> el ${f.dateS(ult.fecha)}` : u ? 'Primera carga de la unidad: sirve de punto de partida.' : 'Lo que marca el tablero.';
       main.querySelector('#hint-litros').innerHTML = u && u.tanque ? `Tanque de <b class="mono">${f.n(u.tanque)} L</b>` : 'Lo que marcó la bomba.';
-      // Fleje anterior contra el último registrado
+      // Flejes encontrados contra los que dejó la carga anterior; nuevos contra todo lo usado
+      const N = DSL.normFleje;
+      const dej = ult ? (ult.flejes || []) : [];
+      const usadoEn = (x) => st.cargas.find((c) => c.id !== editId && (c.flejes || []).some((y) => N(y) === N(x)));
+      const tag = (k, x, i, ok, titulo) => `<span class="tag tag--${ok}" title="${esc(titulo)}">${MP.icon(ok === 'ok' ? 'circle-check' : ok === 'mal' ? 'octagon-alert' : 'tag')}<span class="mono">${esc(x)}</span><button type="button" data-quitar="${i}" aria-label="Quitar ${esc(x)}">${MP.icon('x')}</button></span>`;
+      const boxA = main.querySelector('[data-tags=flejesAnt] .tags__list'), boxN = main.querySelector('[data-tags=flejes] .tags__list');
+      boxA.innerHTML = B.flejesAnt.map((x, i) => { const ok = !ult ? 'neutro' : dej.some((y) => N(y) === N(x)) ? 'ok' : 'mal'; return tag('flejesAnt', x, i, ok, ok === 'ok' ? 'Coincide con lo registrado' : ok === 'mal' ? 'No estaba registrado' : ''); }).join('');
+      boxN.innerHTML = B.flejes.map((x, i) => { const u2 = usadoEn(x); const rep = B.flejesAnt.some((y) => N(y) === N(x)); return tag('flejes', x, i, u2 || rep ? 'mal' : 'ok', u2 ? `Ya se usó en ${u2.id}` : rep ? 'Es igual a uno anterior' : 'Folio nuevo'); }).join('');
+      MP.icons(boxA); MP.icons(boxN);
       const chA = main.querySelector('#chk-ant'), chN = main.querySelector('#chk-new');
       let hA = '', cA = '';
       if (ult) {
-        if (!B.flejeAnt.trim()) { hA = `${MP.icon('tag')}<span>Último registrado: <b class="mono">${esc(ult.fleje)}</b>. Escribe el que encontraste sin copiarlo.</span>`; cA = 'info'; }
-        else if (DSL.normFleje(B.flejeAnt) === DSL.normFleje(ult.fleje)) { hA = `${MP.icon('circle-check')}<span>Coincide con el que se dejó el ${f.dateS(ult.fecha)}.</span>`; cA = 'ok'; }
-        else { hA = `${MP.icon('octagon-alert')}<span>No coincide: el ${f.dateS(ult.fecha)} se dejó el <b class="mono">${esc(ult.fleje)}</b>.</span>`; cA = 'danger'; }
+        const falta = dej.filter((y) => !B.flejesAnt.some((x) => N(x) === N(y)));
+        const extra = B.flejesAnt.filter((x) => !dej.some((y) => N(y) === N(x)));
+        if (!B.flejesAnt.length) { hA = `${MP.icon('tag')}<span>Registrados el ${f.dateS(ult.fecha)}: <b class="mono">${esc(DSL.flejesTxt(dej))}</b> (${dej.length}). Escribe los que encontraste sin copiarlos.</span>`; cA = 'info'; }
+        else if (!falta.length && !extra.length) { hA = `${MP.icon('circle-check')}<span>${dej.length > 1 ? `Los ${dej.length} coinciden` : 'Coincide'} con lo que se dejó el ${f.dateS(ult.fecha)}.</span>`; cA = 'ok'; }
+        else { hA = `${MP.icon('octagon-alert')}<span>No cuadra con lo del ${f.dateS(ult.fecha)} (${esc(DSL.flejesTxt(dej))}).${falta.length ? ` Falta: <b class="mono">${esc(falta.join(', '))}</b>.` : ''}${extra.length ? ` No registrado: <b class="mono">${esc(extra.join(', '))}</b>.` : ''}</span>`; cA = 'danger'; }
       } else if (u) { hA = `${MP.icon('info')}<span>La unidad no tiene cargas previas para comparar.</span>`; cA = 'info'; }
       chA.className = `fleje-chk${cA ? ' fleje-chk--' + cA : ''}`; chA.innerHTML = hA;
       let hN = '', cN = '';
-      if (B.fleje.trim()) {
-        const usado = st.cargas.find((c) => DSL.normFleje(c.fleje) === DSL.normFleje(B.fleje));
-        if (usado) { hN = `${MP.icon('octagon-alert')}<span>Ya se usó en ${esc(usado.id)} (${esc(usado.unidad)}, ${f.dateS(usado.fecha)}).</span>`; cN = 'danger'; }
-        else if (DSL.normFleje(B.fleje) === DSL.normFleje(B.flejeAnt)) { hN = `${MP.icon('triangle-alert')}<span>Es el mismo número que el anterior.</span>`; cN = 'warn'; }
-        else { hN = `${MP.icon('circle-check')}<span>Folio nuevo, no se había usado.</span>`; cN = 'ok'; }
+      if (B.flejes.length) {
+        const malos = B.flejes.filter((x) => usadoEn(x) || B.flejesAnt.some((y) => N(y) === N(x)));
+        if (malos.length) { hN = `${MP.icon('octagon-alert')}<span>${malos.map((x) => { const u2 = usadoEn(x); return u2 ? `${esc(x)} ya se usó en ${esc(u2.id)} (${esc(u2.unidad)}, ${f.dateS(u2.fecha)})` : `${esc(x)} es igual a uno anterior`; }).join('; ')}.</span>`; cN = 'danger'; }
+        else { hN = `${MP.icon('circle-check')}<span>${B.flejes.length > 1 ? `${B.flejes.length} folios nuevos` : 'Folio nuevo'}, no se habían usado.${dej.length && B.flejes.length !== dej.length ? ` Antes llevaba ${dej.length}.` : ''}</span>`; cN = dej.length && B.flejes.length !== dej.length ? 'warn' : 'ok'; }
       }
       chN.className = `fleje-chk${cN ? ' fleje-chk--' + cN : ''}`; chN.innerHTML = hN;
       MP.icons(chA); MP.icons(chN);
-      form.querySelectorAll('[aria-invalid=true]').forEach((el) => { if (B[el.name]) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${el.name}]`); if (m) m.textContent = ''; } });
+      form.querySelectorAll('[data-tags] input[aria-invalid=true]').forEach((el) => { const k = el.closest('[data-tags]').dataset.tags; if (B[k].length) { el.removeAttribute('aria-invalid'); form.querySelector(`[data-err=${k}]`).textContent = ''; } });
+      form.querySelectorAll('[aria-invalid=true]').forEach((el) => { if (el.name && B[el.name]) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${el.name}]`); if (m) m.textContent = ''; } });
       pintar(main.querySelector('#bomba'), registro(), u, ult);
     }
     sync();
@@ -3540,7 +3859,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     }
     const med = DSL.medidor(u);
     const listo = r.litros > 0 && r.km > 0 && r.fecha;
-    const a = listo ? DSL.simular(r) : null;
+    const a = listo ? DSL.simular(r, editId) : null;
     const normal = DSL.normal(u.id);
     const alertas = a ? a.alertas : [];
     const nivel = alertas.reduce((m, x) => Math.max(m, x.nivel), 0);
@@ -3548,7 +3867,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const desv = a && a.desv != null ? a.desv : null;
     const cls = desv == null ? '' : desv <= -DSL.store.state.ajustes.graveRend ? 'is-grave' : desv <= -DSL.store.state.ajustes.alertaRend ? 'is-fuera' : 'is-ok';
     el.innerHTML = `
-      <div class="bascula__vis">${DSL.svgTanque({ litros: r.litros, tanque: u.tanque, fleje: r.fleje, estado })}
+      <div class="bascula__vis">${DSL.svgTanque({ litros: r.litros, tanque: u.tanque, fleje: r.flejes.length > 1 ? `${r.flejes[0]} +${r.flejes.length - 1}` : r.flejes[0] || '', estado })}
         <p class="bascula__cap"><b>${esc(u.id)}</b> · ${esc(u.desc)} · ${DSL.tipo(u.tipo).nombre}</p></div>
       <div class="display" role="group" aria-label="Lectura">
         <div class="display__row"><span>${med === 'km' ? 'Recorrido' : 'Horas trabajadas'} desde la última carga</span><b class="num">${a && a.recorrido != null ? `${f.n(a.recorrido)} ${med}` : '—'}</b></div>
@@ -3556,7 +3875,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         <div class="display__dif ${cls}">
           <span>Rendimiento de esta carga</span>
           <b class="num">${a && a.eff ? DSL.rend(a.eff, med) : '—'}</b>
-          <em class="num">${desv != null ? `${desv >= 0 ? '+' : '−'}${f.n(Math.abs(desv))} % vs. normal` : ''}</em>
+          <em class="num">${desv != null ? `${Math.abs(desv) < 0.5 ? 'igual a lo' : (desv >= 0 ? '+' : '−') + f.n(Math.abs(desv)) + ' % vs.'} normal` : ''}</em>
         </div>
       </div>
       ${listo ? (a.exceso > 1 ? `<div class="veredicto veredicto--${estado === 'danger' ? 'danger' : 'warn'}">${MP.icon('fuel')}<div><strong>${f.n(a.exceso)} L más de lo esperado</strong><p>Para ${f.n(a.recorrido)} ${med} lo normal son unos ${f.n(r.litros - a.exceso)} L. A ${f.money(DSL.store.state.ajustes.precioLitro)} el litro son ${f.money(a.exceso * DSL.store.state.ajustes.precioLitro)}.</p></div></div>`
@@ -3592,7 +3911,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       ${lista.map((c) => { const a = DSL.a(c) || {}; const u = DSL.unidad(c.unidad); const med = DSL.medidor(u); const malF = a.alertas && a.alertas.some((x) => x.codigo === 'fleje'); return `<tr data-carga="${esc(c.id)}" tabindex="0">
         <td class="num">${f.dt(c.fecha)}</td>
         ${o.sinUnidad ? '' : `<th scope="row"><span class="ent">${icoU(u)}<span><b class="mono">${esc(u.id)}</b> <small class="muted">${esc(u.desc)}</small></span></span></th>`}
-        <td class="mono"><span class="${malF ? 'v-danger' : 'muted'}">${esc(c.flejeAnt || '—')}</span> → ${esc(c.fleje)}</td>
+        <td class="mono fl-cel"><span class="${malF ? 'v-danger' : 'muted'}">${esc(DSL.flejesTxt(c.flejesAnt))}</span> → ${esc(DSL.flejesTxt(c.flejes))}</td>
         <td>${esc(DSL.act(c.actividad).nombre)}</td>
         <td class="r num"><b>${f.n(c.litros)}</b></td>
         <td class="r num">${f.n(c.km)} ${med}</td>
@@ -3626,7 +3945,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       let lista = st.cargas.filter((c) => c.fecha >= desde && (!BF.unidad || c.unidad === BF.unidad));
       const conAlerta = lista.filter((c) => DSL.a(c).nivel >= 2).length;
       if (BF.solo) lista = lista.filter((c) => DSL.a(c).nivel >= 2);
-      if (q) lista = lista.filter((c) => MP.norm([c.id, c.fleje, c.flejeAnt, c.chofer, c.responsable, c.obs, c.unidad].join(' ')).includes(q));
+      if (q) lista = lista.filter((c) => MP.norm([c.id, ...(c.flejes || []), ...(c.flejesAnt || []), c.chofer, c.responsable, c.obs, c.unidad].join(' ')).includes(q));
       lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
       const s = DSL.resumen(lista);
       main.innerHTML = `
@@ -3696,7 +4015,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <div><span>Litros del mes</span><b class="num">${f.n(d.mes.litros)}</b><i class="ucard__bar" style="--p:${(d.mes.litros / totalMes) * 100}%"></i><small>${f.n((d.mes.litros / totalMes) * 100)} % de la flotilla · ${f.money(d.mes.costo)}</small></div>
                 <div><span>Rendimiento 30 días</span><b class="num">${DSL.rendCorto(d.r30.eff, d.med)} <small>${DSL.rendUnidad(d.med)}</small></b>${spark(d.effs.map((e) => (e ? (d.med === 'km' ? e : 1 / e) : null)), d.normal ? (d.med === 'km' ? d.normal : 1 / d.normal) : null)}<small>normal ${DSL.rend(d.normal, d.med)} · ${desvTxt(d.desv)}</small></div>
               </div>
-              <footer class="ucard__f"><span>${MP.icon('tag')}<span class="mono">${d.ult ? esc(d.ult.fleje) : 'sin fleje'}</span></span><span>${MP.icon('gauge')}<span class="mono">${d.ult ? `${f.n(d.ult.km)} ${d.med}` : '—'}</span></span><span>${MP.icon('user-round')}${esc(d.u.chofer || 'Sin chofer asignado')}</span></footer>
+              <footer class="ucard__f"><span>${MP.icon('tag')}<span class="mono">${d.ult ? esc(DSL.flejesTxt(d.ult.flejes)) : 'sin fleje'}</span></span><span>${MP.icon('gauge')}<span class="mono">${d.ult ? `${f.n(d.ult.km)} ${d.med}` : '—'}</span></span><span>${MP.icon('user-round')}${esc(d.u.chofer || 'Sin chofer asignado')}</span></footer>
             </button>
             <div class="ucard__acc"><button type="button" class="link" data-editar="${esc(d.u.id)}">${MP.icon('pencil')}Editar</button>${d.u.activo ? `<button type="button" class="link" data-baja-u="${esc(d.u.id)}">${MP.icon('circle-slash')}Dar de baja</button>` : `<button type="button" class="link" data-alta-u="${esc(d.u.id)}">${MP.icon('rotate-ccw')}Reactivar</button>`}</div>
           </article>`).join('')}</div>` : MP.empty('truck', UF.baja ? 'Ninguna unidad dada de baja' : 'Sin unidades', UF.baja ? 'Las unidades que des de baja aparecen aquí.' : 'Agrega la primera con el botón de arriba.')}
@@ -3736,7 +4055,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       <div class="campos campos--3">
         <label class="campo"><span>Número económico</span><input name="id" id="uf-id" class="mono upper" maxlength="10" value="${esc(u.id || '')}" placeholder="U-12"${u.id ? ' disabled' : ''}></label>
         <label class="campo"><span>Marca y modelo</span><input name="desc" maxlength="40" value="${esc(u.desc || '')}" placeholder="Kenworth T370 2023"></label>
-        <label class="campo"><span>Tipo</span><select name="tipo">${DSL.TIPOS.map((t) => `<option value="${t.id}"${u.tipo === t.id ? ' selected' : ''}>${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
+        <label class="campo"><span>Tipo</span><select name="tipo">${DSL.TIPOS.filter((t) => t.activo !== false || t.id === u.tipo).map((t) => `<option value="${t.id}"${u.tipo === t.id ? ' selected' : ''}>${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
         <label class="campo"><span>Placas <em>si tiene</em></span><input name="placas" class="mono upper" maxlength="12" value="${esc(u.placas || '')}"></label>
         <label class="campo"><span>Capacidad del tanque</span><div class="unidad"><input name="tanque" class="mono" type="number" min="0" max="2000" value="${u.tanque || ''}"><b>L</b></div></label>
         <label class="campo"><span>Chofer asignado</span><input name="chofer" maxlength="60" value="${esc(u.chofer || '')}"></label>
@@ -3773,7 +4092,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         <div class="ficha__ilus"><span class="ficha__ico">${MP.icon(DSL.tipo(u.tipo).icon)}</span></div>
         <div class="ficha__tit"><span class="muted small">${DSL.tipo(u.tipo).nombre}${u.placas ? ` · placas ${esc(u.placas)}` : ''} · tanque ${f.n(u.tanque)} L</span>
           <h2 id="sheet-title"><span class="mono">${esc(u.id)}</span> ${esc(u.desc)}</h2>
-          <div class="det__chips">${MP.chip('muted', `Chofer asignado: ${u.chofer || '—'}`, 'user-round')}${ult ? MP.chip('muted', `Fleje actual ${ult.fleje}`, 'tag') : ''}${u.activo ? '' : MP.chip('muted', 'Dada de baja', 'circle-slash')}</div></div>
+          <div class="det__chips">${MP.chip('muted', `Chofer asignado: ${u.chofer || '—'}`, 'user-round')}${ult ? MP.chip('muted', `${ult.flejes.length > 1 ? 'Flejes actuales' : 'Fleje actual'} ${DSL.flejesTxt(ult.flejes)}`, 'tag') : ''}${u.activo ? '' : MP.chip('muted', 'Dada de baja', 'circle-slash')}</div></div>
         <button class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button>
       </header>
       <p class="ficha__lectura">${lectura}</p>
@@ -3830,7 +4149,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     if (!c) return;
     const a = DSL.a(c), u = DSL.unidad(c.unidad), med = DSL.medidor(u);
     const prev = a.prev;
-    const okF = !prev || DSL.normFleje(prev.fleje) === DSL.normFleje(c.flejeAnt);
+    const N = (l) => (l || []).map(DSL.normFleje).sort().join('|');
+    const okF = !prev || N(prev.flejes) === N(c.flejesAnt);
+    const lst = (l, mal) => (l && l.length ? l.map((x) => `<b class="mono${mal && mal(x) ? ' v-danger' : ''}">${esc(x)}</b>`).join('') : '<b class="mono">—</b>');
+    const dej = (prev && prev.flejes || []).map(DSL.normFleje), enc = (c.flejesAnt || []).map(DSL.normFleje);
     MP.openSheet(`
       <header class="ficha__head">
         <div class="ficha__ilus"><span class="ficha__ico">${MP.icon('fuel')}</span></div>
@@ -3841,11 +4163,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       </header>
       <section class="bloque"><h3>Cadena de flejes</h3>
         <ol class="cadena">
-          <li class="cadena__it"><span class="muted small">Se dejó en la carga anterior${prev ? ` (${f.dateS(prev.fecha)})` : ''}</span><b class="mono">${prev ? esc(prev.fleje) : '—'}</b></li>
+          <li class="cadena__it"><span class="muted small">Se dejó en la carga anterior${prev ? ` (${f.dateS(prev.fecha)})` : ''}</span>${lst(prev && prev.flejes, (x) => prev && !enc.includes(DSL.normFleje(x)))}</li>
           <li class="cadena__op ${okF ? 'is-ok' : 'is-mal'}">${MP.icon(okF ? 'equal' : 'equal-not')}</li>
-          <li class="cadena__it ${okF ? '' : 'is-mal'}"><span class="muted small">Se encontró al cargar</span><b class="mono">${esc(c.flejeAnt || '—')}</b></li>
+          <li class="cadena__it ${okF ? '' : 'is-mal'}"><span class="muted small">Se encontró al cargar</span>${lst(c.flejesAnt, (x) => prev && !dej.includes(DSL.normFleje(x)))}</li>
           <li class="cadena__op">${MP.icon('arrow-right')}</li>
-          <li class="cadena__it is-new"><span class="muted small">Se colocó</span><b class="mono">${esc(c.fleje)}</b></li>
+          <li class="cadena__it is-new"><span class="muted small">Se colocó</span>${lst(c.flejes)}</li>
         </ol></section>
       <div class="lectura lectura--ficha">
         <div><span>Lectura</span><b class="num">${f.n(c.km)} ${med}</b><small>anterior ${prev ? f.n(prev.km) : '—'}</small></div>
@@ -3861,7 +4183,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         <div><dt>Unidad</dt><dd>${esc(u.id)} · ${esc(u.desc)}</dd></div>
       </dl>
       <form class="bloque" id="f-obs"><label class="campo"><span>Observaciones</span><textarea name="obs" rows="3" maxlength="400">${esc(c.obs || '')}</textarea></label>
-        <div class="cap__acc"><button class="btn btn--ghost" type="submit">${MP.icon('save')}Guardar observaciones</button></div></form>`, (root) => {
+        <div class="cap__acc"><button class="btn btn--ghost" type="button" data-editar-carga="${esc(c.id)}">${MP.icon('pencil')}Corregir carga</button><button class="btn btn--ghost" type="submit">${MP.icon('save')}Guardar observaciones</button></div></form>
+      ${c.modificado ? `<p class="muted small">Corregida el ${f.dt(c.modificado)}.</p>` : ''}`, (root) => {
+      root.querySelector('[data-editar-carga]').addEventListener('click', () => DSL.editarCarga(c.id));
       root.querySelector('#f-obs').addEventListener('submit', (e) => { e.preventDefault(); c.obs = e.target.elements.obs.value.trim(); DSL.store.save(); MP.toast('Observaciones guardadas', c.id); MP.refresh(); });
     });
   };
@@ -3970,6 +4294,89 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
 </script>
   <script>
+/* ERP · Flejes y diésel: catálogos editables (actividades, choferes, responsables, tipos de unidad) y ajustes. */
+(function () {
+  const MP = window.MP, DSL = MP.DSL, f = MP.f, esc = MP.esc;
+  const TABS = [
+    { id: 'actividades', icon: 'route' },
+    { id: 'choferes', icon: 'user-round' },
+    { id: 'responsables', icon: 'user-check' },
+    { id: 'tipos', icon: 'truck' },
+    { id: 'ajustes', icon: 'sliders-horizontal', t: 'Precio y alertas' },
+  ];
+  let tab = 'actividades';
+
+  MP.views['diesel-catalogos'] = {
+    titulo: 'Catálogos de diésel',
+    render(main, params) {
+      if (params && params.get('t') && TABS.some((t) => t.id === params.get('t'))) tab = params.get('t');
+      const st = DSL.store.state;
+      const cuenta = (t) => (t.id === 'ajustes' ? `${f.money(st.ajustes.precioLitro)}/L` : `${DSL.lista(t.id).filter((x) => x.activo !== false).length} activos`);
+      main.innerHTML = `
+      <section class="pag">
+        <div class="pag__head"><div><h1>Catálogos</h1><p class="lead">Todas las opciones del módulo se pueden agregar, corregir o dar de baja. Las unidades se administran en su propia pestaña.</p></div></div>
+        <nav class="cat__tabs" aria-label="Catálogos de diésel">${TABS.map((t) => `<a href="#/diesel-catalogos?t=${t.id}" class="cat__tab${t.id === tab ? ' is-on' : ''}"${t.id === tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t || DSL.LISTAS[t.id].t}</span><span class="cat__tn">${cuenta(t)}</span></span></a>`).join('')}</nav>
+        <div id="dc-body"></div>
+      </section>`;
+      MP.icons(main);
+      const body = main.querySelector('#dc-body');
+      if (tab === 'ajustes') return ajustes(body);
+      const C = DSL.LISTAS[tab];
+      const extra = tab === 'tipos' ? [
+        { k: 'medidor', t: 'Se mide por', opciones: [['km', 'Kilómetros (km/L)'], ['h', 'Horas de trabajo (L/h)']] },
+        { k: 'icon', t: 'Ícono', opciones: DSL.ICONOS.map((i) => [i, i]), fmt: (e) => `<span class="cat__ico">${MP.icon(e.icon || 'truck')}</span>` },
+      ] : [];
+      const notas = {
+        choferes: 'Se agregan solos cuando escribes un nombre nuevo al registrar una carga.',
+        responsables: 'Se agregan solos cuando escribes un nombre nuevo al registrar una carga.',
+        actividades: 'También puedes agregar una desde la captura con “Otra actividad”.',
+        tipos: 'El tipo define si la unidad se mide por kilómetros o por horas de trabajo.',
+      };
+      body.innerHTML = `<p class="muted small cat__nota">${MP.icon('info')}${notas[tab]}</p><div id="dc-lista"></div>`;
+      MP.icons(body);
+      MP.editorLista(body.querySelector('#dc-lista'), {
+        items: () => DSL.lista(tab), uno: C.uno, extra,
+        usos: (e) => DSL.usos(tab, e),
+        alta: (d) => DSL.listaAlta(tab, d),
+        editar: (id, d) => DSL.listaEditar(tab, id, d),
+        activar: (id, on) => DSL.listaActivar(tab, id, on),
+        nota: C.porId ? null : (n) => `Si cambias el nombre se corrige en sus ${f.n(n)} registros.`,
+      });
+    },
+  };
+
+  function ajustes(body) {
+    const aj = DSL.store.state.ajustes;
+    body.innerHTML = `
+      <form class="aj" id="f-daj">
+        <div class="bloque"><h3>Precio del diésel</h3>
+          <div class="campos campos--3"><label class="campo"><span>Precio por litro</span><div class="unidad unidad--pre"><b>$</b><input class="mono" name="precioLitro" type="number" step="0.01" min="0" value="${aj.precioLitro}"></div><small class="hint">Se usa para el costo de cada carga y del diésel de más.</small></label></div></div>
+        <div class="bloque"><h3>Cuándo avisar</h3>
+          <div class="campos campos--3">
+            <label class="campo"><span>Alerta si rinde menos de lo normal por</span><div class="unidad"><input class="mono" name="alertaRend" type="number" min="1" max="90" value="${aj.alertaRend}"><b>%</b></div></label>
+            <label class="campo"><span>Grave si rinde menos por</span><div class="unidad"><input class="mono" name="graveRend" type="number" min="2" max="95" value="${aj.graveRend}"><b>%</b></div></label>
+            <label class="campo"><span>Carga repetida si es antes de</span><div class="unidad"><input class="mono" name="horasSeguidas" type="number" min="1" max="72" value="${aj.horasSeguidas}"><b>horas</b></div></label>
+          </div></div>
+        <small class="err" id="daj-err"></small>
+        <div class="cap__acc"><button class="btn btn--primary" type="submit">${MP.icon('save')}Guardar cambios</button></div>
+      </form>`;
+    MP.icons(body);
+    const form = body.querySelector('#f-daj');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (k) => +form.elements[k].value;
+      if (!(v('precioLitro') > 0)) { body.querySelector('#daj-err').textContent = 'Escribe el precio por litro.'; return; }
+      if (v('graveRend') <= v('alertaRend')) { body.querySelector('#daj-err').textContent = 'El porcentaje grave debe ser mayor que el de alerta.'; return; }
+      Object.assign(aj, { precioLitro: v('precioLitro'), alertaRend: v('alertaRend'), graveRend: v('graveRend'), horasSeguidas: v('horasSeguidas') });
+      DSL.store.save();
+      MP.toast('Cambios guardados', 'Las alertas y los reportes ya usan los nuevos valores.');
+      MP.refresh();
+    });
+  }
+})();
+
+</script>
+  <script>
 /* Arranque: rol activo, pestañas, ruteo y ajustes. */
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
@@ -3984,7 +4391,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
   const MODULOS = [
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
-    { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big']], inicio: () => 'diesel' },
+    { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
   ];
   const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
 

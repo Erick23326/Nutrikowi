@@ -32,13 +32,26 @@
     </svg>`;
   };
 
-  const borrador = () => ({ unidad: '', chofer: '', actividad: '', flejeAnt: '', fleje: '', fecha: '', litros: '', km: '', obs: '', responsable: 'Jefe de Seguridad Industrial' });
+  const borrador = () => ({ unidad: '', chofer: '', actividad: '', flejesAnt: [], flejes: [], fecha: '', litros: '', km: '', obs: '', responsable: 'Jefe de Seguridad Industrial' });
   let B = borrador();
-  let altaAbierta = false;
+  let editId = null; // carga que se está corrigiendo
+  let altaAbierta = false, actAbierta = false;
+  // Abre el formulario con una carga ya guardada para corregirla
+  DSL.editarCarga = function (id) {
+    const c = DSL.store.state.cargas.find((x) => x.id === id);
+    if (!c) return;
+    editId = id;
+    B = { unidad: c.unidad, chofer: c.chofer, actividad: c.actividad, flejesAnt: [...(c.flejesAnt || [])], flejes: [...(c.flejes || [])], fecha: c.fecha, litros: String(c.litros), km: String(c.km), obs: c.obs || '', responsable: c.responsable || '' };
+    MP.closeSheet();
+    if (location.hash === '#/diesel') MP.refresh(); else location.hash = '#/diesel';
+  };
   const num = (v) => { const n = parseFloat(String(v || '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
 
+  // Carga anterior a la que se captura (o a la que se edita)
   function ultimaDe(uid) {
-    return DSL.store.state.cargas.filter((c) => c.unidad === uid).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0] || null;
+    const ed = editId && DSL.store.state.cargas.find((c) => c.id === editId);
+    const ref = ed ? (B.fecha || ed.fecha) : null;
+    return DSL.store.state.cargas.filter((c) => c.unidad === uid && c.id !== editId && (!ref || c.fecha < ref)).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0] || null;
   }
 
   MP.views.diesel = {
@@ -50,8 +63,8 @@
       main.innerHTML = `
       <section class="cap">
         <div class="cap__head">
-          <div><h1>Registrar carga de diésel</h1>
-          <p class="lead">Anota el fleje que encontraste, el nuevo que colocas y la lectura del tablero. El rendimiento y las alertas se calculan solos con el historial de la unidad.</p></div>
+          <div><h1>${editId ? `Corregir carga <span class="mono">${esc(editId)}</span>` : 'Registrar carga de diésel'}</h1>
+          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda. Las alertas y el rendimiento se vuelven a calcular con el historial.' : 'Anota los flejes que encontraste, los nuevos que colocas y la lectura del tablero. El rendimiento y las alertas se calculan solos con el historial de la unidad.'}</p></div>
           <div class="cap__hoy"><span class="num">${f.n(hoy.reduce((s, c) => s + c.litros, 0))}</span><span>litros cargados hoy en ${hoy.length} carga${hoy.length === 1 ? '' : 's'}</span></div>
         </div>
         <div class="cap__grid">
@@ -76,7 +89,7 @@
                 <div class="campos campos--3">
                   <label class="campo"><span>Número económico</span><input id="au-id" class="mono upper" maxlength="10" placeholder="U-12"></label>
                   <label class="campo"><span>Marca y modelo</span><input id="au-desc" maxlength="40" placeholder="Kenworth T370 2023"></label>
-                  <label class="campo"><span>Tipo</span><select id="au-tipo">${DSL.TIPOS.map((t) => `<option value="${t.id}">${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
+                  <label class="campo"><span>Tipo</span><select id="au-tipo">${DSL.TIPOS.filter((t) => t.activo !== false).map((t) => `<option value="${t.id}">${t.nombre}${t.medidor === 'h' ? ' (horómetro)' : ''}</option>`).join('')}</select></label>
                   <label class="campo"><span>Placas <em>si tiene</em></span><input id="au-placas" class="mono upper" maxlength="12" placeholder="SN-00-000"></label>
                   <label class="campo"><span>Capacidad del tanque</span><div class="unidad"><input id="au-tanque" class="mono" type="number" min="0" max="2000" placeholder="380"><b>L</b></div></label>
                   <label class="campo"><span>Chofer asignado</span><input id="au-chofer" maxlength="60" placeholder="Opcional"></label>
@@ -85,24 +98,30 @@
                 <div class="alta__acc"><button type="button" class="btn btn--ghost" id="au-cancel">Cancelar</button><button type="button" class="btn btn--primary" id="au-ok">${MP.icon('plus')}Dar de alta y usar</button></div>
               </div>
               <label class="campo"><span>Actividad</span>
-                <select name="actividad" required><option value="">¿En qué se va a usar?</option>${DSL.ACTIVIDADES.map((a) => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('')}</select>
+                <select name="actividad" required><option value="">¿En qué se va a usar?</option>${DSL.ACTIVIDADES.filter((a) => a.activo !== false || a.id === B.actividad).map((a) => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('')}</select>
                 <small class="err" data-err="actividad"></small>
+                <button type="button" class="link prod-add" id="btn-act" aria-expanded="${actAbierta}">${MP.icon('plus')}Otra actividad</button>
               </label>
+              <div class="alta alta--fila" id="alta-act"${actAbierta ? '' : ' hidden'}>
+                <label class="campo"><span>Nueva actividad</span><input id="act-nombre" maxlength="40" placeholder="Por ejemplo: Recolección de envases"><small class="err" id="act-err"></small></label>
+                <div class="alta__acc"><button type="button" class="btn btn--ghost" id="act-cancel">Cancelar</button><button type="button" class="btn btn--primary" id="act-ok">${MP.icon('plus')}Agregar y usar</button></div>
+              </div>
             </fieldset>
 
             <fieldset class="grupo">
               <legend><span class="grupo__n">2</span>Flejes del tanque</legend>
+              <p class="grupo__ayuda">Puedes poner los que hagan falta (por ejemplo, uno por tanque o tapa). Escribe el número y presiona Enter o “Agregar”.</p>
               <div class="campos campos--2">
-                <label class="campo"><span># Fleje anterior <em>el que encontraste puesto</em></span>
-                  <input name="flejeAnt" class="mono upper" maxlength="14" placeholder="F-018950" required>
+                <div class="campo"><span id="lbl-fa"># Flejes anteriores <em>los que encontraste puestos</em></span>
+                  <div class="tags" data-tags="flejesAnt"><div class="tags__list"></div><input class="mono upper" maxlength="200" placeholder="F-018950" aria-labelledby="lbl-fa"><button type="button" class="mini-add">${MP.icon('plus')}Agregar</button></div>
                   <small class="fleje-chk" id="chk-ant" aria-live="polite"></small>
-                  <small class="err" data-err="flejeAnt"></small>
-                </label>
-                <label class="campo"><span># Fleje nuevo <em>el que colocas</em></span>
-                  <input name="fleje" class="mono upper" maxlength="14" placeholder="F-018951" required>
+                  <small class="err" data-err="flejesAnt"></small>
+                </div>
+                <div class="campo"><span id="lbl-fn"># Flejes nuevos <em>los que colocas</em></span>
+                  <div class="tags" data-tags="flejes"><div class="tags__list"></div><input class="mono upper" maxlength="200" placeholder="F-018951" aria-labelledby="lbl-fn"><button type="button" class="mini-add">${MP.icon('plus')}Agregar</button></div>
                   <small class="fleje-chk" id="chk-new" aria-live="polite"></small>
-                  <small class="err" data-err="fleje"></small>
-                </label>
+                  <small class="err" data-err="flejes"></small>
+                </div>
               </div>
             </fieldset>
 
@@ -136,8 +155,8 @@
             </fieldset>
 
             <div class="cap__acc">
-              <button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>
-              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('check')}Guardar carga</button>
+              ${editId ? `<button type="button" class="btn btn--ghost btn--peligro" id="btn-borrar">${MP.icon('trash-2')}Borrar carga</button><button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('x')}Cancelar</button>` : `<button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>`}
+              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('check')}${editId ? 'Guardar cambios' : 'Guardar carga'}</button>
             </div>
           </form>
           <aside class="bascula bomba" id="bomba" aria-live="polite" aria-label="Revisión en vivo"></aside>
@@ -156,16 +175,48 @@
   function montar(main) {
     const form = main.querySelector('#f-dsl');
     const val = (n) => form.elements[n];
-    const CAMPOS = ['unidad', 'chofer', 'actividad', 'flejeAnt', 'fleje', 'fecha', 'litros', 'km', 'obs', 'responsable'];
+    const CAMPOS = ['unidad', 'chofer', 'actividad', 'fecha', 'litros', 'km', 'obs', 'responsable'];
     CAMPOS.forEach((k) => (val(k).value = B[k]));
 
     const st = DSL.store.state;
     MP.sugerir(val('chofer'), () => {
-      const c = new Map(); st.cargas.forEach((x) => x.chofer && c.set(x.chofer, (c.get(x.chofer) || 0) + (x.unidad === B.unidad ? 50 : 1)));
-      st.unidades.forEach((u) => u.chofer && c.set(u.chofer, (c.get(u.chofer) || 0) + (u.id === B.unidad ? 100 : 0)));
-      return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t, sub: t === DSL.unidad(B.unidad).chofer ? 'Asignado a esta unidad' : '' }));
+      const c = new Map(); st.listas.choferes.filter((x) => x.activo).forEach((x) => c.set(x.nombre, 0));
+      st.cargas.forEach((x) => c.has(x.chofer) && c.set(x.chofer, c.get(x.chofer) + (x.unidad === B.unidad ? 50 : 1)));
+      const asig = DSL.unidad(B.unidad).chofer; if (c.has(asig)) c.set(asig, c.get(asig) + 1e4);
+      return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t, sub: t === asig ? 'Asignado a esta unidad' : '' }));
     });
-    MP.sugerir(val('responsable'), () => [...new Set([...DSL.RESPONSABLES, ...st.cargas.map((x) => x.responsable)])].filter(Boolean).map((t) => ({ t })));
+    MP.sugerir(val('responsable'), () => DSL.RESPONSABLES.map((t) => ({ t })));
+
+    // Flejes: varias etiquetas por campo
+    main.querySelectorAll('[data-tags]').forEach((box) => {
+      const k = box.dataset.tags, inp = box.querySelector('input');
+      const agregar = () => {
+        const nuevos = DSL.partirFlejes(inp.value);
+        nuevos.forEach((x) => { if (!B[k].some((y) => DSL.normFleje(y) === DSL.normFleje(x))) B[k].push(x); });
+        inp.value = ''; sync();
+      };
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (inp.value.trim()) agregar(); }
+        else if (e.key === 'Backspace' && !inp.value && B[k].length) { B[k].pop(); sync(); }
+      });
+      inp.addEventListener('blur', () => { if (inp.value.trim()) agregar(); });
+      box.querySelector('.mini-add').addEventListener('click', () => { agregar(); inp.focus(); });
+      box.addEventListener('click', (e) => { const b = e.target.closest('[data-quitar]'); if (b) { B[k].splice(+b.dataset.quitar, 1); sync(); inp.focus(); } else if (e.target === box) inp.focus(); });
+    });
+
+    // Actividad nueva sin salir de la captura
+    const altaAct = main.querySelector('#alta-act'), btnAct = main.querySelector('#btn-act');
+    const abrirAct = (on) => { actAbierta = on; altaAct.hidden = !on; btnAct.setAttribute('aria-expanded', on); if (on) main.querySelector('#act-nombre').focus(); };
+    btnAct.addEventListener('click', () => abrirAct(!actAbierta));
+    main.querySelector('#act-cancel').addEventListener('click', () => abrirAct(false));
+    const okAct = () => {
+      const res = DSL.listaAlta('actividades', { nombre: main.querySelector('#act-nombre').value });
+      if (res.error) { main.querySelector('#act-err').textContent = res.error; return; }
+      sync(); B.actividad = res.item.id; actAbierta = false;
+      MP.toast(`Actividad “${res.item.nombre}” agregada`, 'La puedes editar o dar de baja en Catálogos.'); MP.refresh();
+    };
+    main.querySelector('#act-ok').addEventListener('click', okAct);
+    main.querySelector('#act-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); okAct(); } });
 
     // Alta de unidad
     const alta = main.querySelector('#alta-u'), btnAlta = main.querySelector('#btn-alta-u');
@@ -182,7 +233,20 @@
     });
 
     main.querySelector('#btn-ahora').addEventListener('click', () => { val('fecha').value = MP.iso(new Date()); sync(); });
-    main.querySelector('#btn-limpiar').addEventListener('click', () => { B = borrador(); MP.refresh(); });
+    main.querySelector('#btn-limpiar').addEventListener('click', () => { const ed = editId; B = borrador(); editId = null; if (ed) location.hash = '#/diesel-cargas'; else MP.refresh(); });
+    const btnBorrar = main.querySelector('#btn-borrar');
+    if (btnBorrar) {
+      let armado = null;
+      btnBorrar.addEventListener('click', () => {
+        if (!armado) { btnBorrar.innerHTML = `${MP.icon('trash-2')}Toca otra vez para borrar`; MP.icons(btnBorrar); armado = setTimeout(() => { armado = null; btnBorrar.innerHTML = `${MP.icon('trash-2')}Borrar carga`; MP.icons(btnBorrar); }, 4000); return; }
+        clearTimeout(armado);
+        const i = st.cargas.findIndex((c) => c.id === editId);
+        if (i >= 0) st.cargas.splice(i, 1);
+        DSL.store.save();
+        MP.toast(`Carga ${editId} borrada`, 'Las alertas de las cargas siguientes se recalcularon.', 'info');
+        B = borrador(); editId = null; location.hash = '#/diesel-cargas';
+      });
+    }
     val('unidad').addEventListener('change', () => {
       const u = DSL.unidad(val('unidad').value);
       if (u.chofer && !val('chofer').value) val('chofer').value = u.chofer;
@@ -198,27 +262,36 @@
       if (!B.unidad) e.unidad = 'Elige la unidad.';
       if (!B.chofer.trim()) e.chofer = 'Escribe quién la maneja u opera.';
       if (!B.actividad) e.actividad = 'Elige la actividad.';
-      if (!B.flejeAnt.trim()) e.flejeAnt = 'Escribe el fleje que encontraste. Si no tenía, escribe SIN FLEJE.';
-      if (!B.fleje.trim()) e.fleje = 'Escribe el número del fleje nuevo.';
+      main.querySelectorAll('[data-tags] input').forEach((i) => { const k = i.closest('[data-tags]').dataset.tags; DSL.partirFlejes(i.value).forEach((x) => B[k].push(x)); i.value = ''; });
+      if (!B.flejesAnt.length) e.flejesAnt = 'Agrega los flejes que encontraste. Si no tenía, escribe SIN-FLEJE.';
+      if (!B.flejes.length) e.flejes = 'Agrega al menos un fleje nuevo.';
       if (!B.fecha) e.fecha = 'Indica cuándo se cargó.';
       if (!(num(B.litros) > 0)) e.litros = 'Escribe los litros cargados.';
       if (!(num(B.km) > 0)) e.km = 'Escribe la lectura del tablero.';
       if (!B.responsable.trim()) e.responsable = 'Escribe quién es responsable de la carga.';
-      form.querySelectorAll('[data-err]').forEach((el) => { const k = el.dataset.err; el.textContent = e[k] || ''; const inp = val(k); if (inp) e[k] ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); });
+      form.querySelectorAll('[data-err]').forEach((el) => { const k = el.dataset.err; el.textContent = e[k] || ''; const inp = val(k) || form.querySelector(`[data-tags=${k}] input`); if (inp) e[k] ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); });
       if (Object.keys(e).length) { (form.querySelector('[aria-invalid=true]') || form).focus(); MP.toast('Faltan datos', `Revisa ${Object.keys(e).length} campo${Object.keys(e).length > 1 ? 's' : ''} marcado${Object.keys(e).length > 1 ? 's' : ''} en rojo.`, 'warn'); return; }
       const c = registro();
-      c.id = DSL.store.nextId(); c.creado = MP.iso(new Date());
-      st.cargas.push(c);
+      const editando = editId;
+      if (editando) {
+        const orig = st.cargas.find((x) => x.id === editando);
+        Object.assign(orig, c, { modificado: MP.iso(new Date()) });
+        c.id = editando;
+      } else {
+        c.id = DSL.store.nextId(); c.creado = MP.iso(new Date());
+        st.cargas.push(c);
+      }
+      DSL.asegurar('choferes', c.chofer); DSL.asegurar('responsables', c.responsable);
       DSL.store.save();
       const a = DSL.a(c);
       const graves = a.alertas.filter((x) => x.nivel >= 2);
-      MP.toast(`Carga ${c.id} guardada`, graves.length ? `${graves.length} alerta${graves.length > 1 ? 's' : ''}: ${graves.map((x) => x.titulo.toLowerCase()).join('; ')}.` : `${f.n(c.litros)} L a la ${c.unidad}${a.eff ? `, rendimiento ${DSL.rend(a.eff, a.med)}` : ''}.`, graves.some((x) => x.nivel >= 3) ? 'warn' : 'ok');
-      B = borrador(); B.responsable = c.responsable;
-      MP.refresh(); MP.updateTabs();
+      MP.toast(`Carga ${c.id} ${editando ? 'corregida' : 'guardada'}`, graves.length ? `${graves.length} alerta${graves.length > 1 ? 's' : ''}: ${graves.map((x) => x.titulo.toLowerCase()).join('; ')}.` : `${f.n(c.litros)} L a la ${c.unidad}${a.eff ? `, rendimiento ${DSL.rend(a.eff, a.med)}` : ''}.`, graves.some((x) => x.nivel >= 3) ? 'warn' : 'ok');
+      B = borrador(); B.responsable = c.responsable; editId = null;
+      if (editando) location.hash = '#/diesel-cargas'; else { MP.refresh(); MP.updateTabs(); }
     });
 
     function registro() {
-      return { unidad: B.unidad, chofer: B.chofer.trim().replace(/\s+/g, ' '), actividad: B.actividad, flejeAnt: B.flejeAnt.trim().toUpperCase(), fleje: B.fleje.trim().toUpperCase(), fecha: B.fecha, litros: Math.round(num(B.litros) * 10) / 10, km: num(B.km), obs: B.obs.trim(), responsable: B.responsable.trim() };
+      return { unidad: B.unidad, chofer: B.chofer.trim().replace(/\s+/g, ' '), actividad: B.actividad, flejesAnt: [...B.flejesAnt], flejes: [...B.flejes], fecha: B.fecha, litros: Math.round(num(B.litros) * 10) / 10, km: num(B.km), obs: B.obs.trim(), responsable: B.responsable.trim() };
     }
 
     function sync() {
@@ -230,25 +303,35 @@
       main.querySelector('#u-km').textContent = med === 'km' ? 'km' : 'h';
       main.querySelector('#hint-km').innerHTML = ult ? `Última lectura: <b class="mono">${f.n(ult.km)} ${med}</b> el ${f.dateS(ult.fecha)}` : u ? 'Primera carga de la unidad: sirve de punto de partida.' : 'Lo que marca el tablero.';
       main.querySelector('#hint-litros').innerHTML = u && u.tanque ? `Tanque de <b class="mono">${f.n(u.tanque)} L</b>` : 'Lo que marcó la bomba.';
-      // Fleje anterior contra el último registrado
+      // Flejes encontrados contra los que dejó la carga anterior; nuevos contra todo lo usado
+      const N = DSL.normFleje;
+      const dej = ult ? (ult.flejes || []) : [];
+      const usadoEn = (x) => st.cargas.find((c) => c.id !== editId && (c.flejes || []).some((y) => N(y) === N(x)));
+      const tag = (k, x, i, ok, titulo) => `<span class="tag tag--${ok}" title="${esc(titulo)}">${MP.icon(ok === 'ok' ? 'circle-check' : ok === 'mal' ? 'octagon-alert' : 'tag')}<span class="mono">${esc(x)}</span><button type="button" data-quitar="${i}" aria-label="Quitar ${esc(x)}">${MP.icon('x')}</button></span>`;
+      const boxA = main.querySelector('[data-tags=flejesAnt] .tags__list'), boxN = main.querySelector('[data-tags=flejes] .tags__list');
+      boxA.innerHTML = B.flejesAnt.map((x, i) => { const ok = !ult ? 'neutro' : dej.some((y) => N(y) === N(x)) ? 'ok' : 'mal'; return tag('flejesAnt', x, i, ok, ok === 'ok' ? 'Coincide con lo registrado' : ok === 'mal' ? 'No estaba registrado' : ''); }).join('');
+      boxN.innerHTML = B.flejes.map((x, i) => { const u2 = usadoEn(x); const rep = B.flejesAnt.some((y) => N(y) === N(x)); return tag('flejes', x, i, u2 || rep ? 'mal' : 'ok', u2 ? `Ya se usó en ${u2.id}` : rep ? 'Es igual a uno anterior' : 'Folio nuevo'); }).join('');
+      MP.icons(boxA); MP.icons(boxN);
       const chA = main.querySelector('#chk-ant'), chN = main.querySelector('#chk-new');
       let hA = '', cA = '';
       if (ult) {
-        if (!B.flejeAnt.trim()) { hA = `${MP.icon('tag')}<span>Último registrado: <b class="mono">${esc(ult.fleje)}</b>. Escribe el que encontraste sin copiarlo.</span>`; cA = 'info'; }
-        else if (DSL.normFleje(B.flejeAnt) === DSL.normFleje(ult.fleje)) { hA = `${MP.icon('circle-check')}<span>Coincide con el que se dejó el ${f.dateS(ult.fecha)}.</span>`; cA = 'ok'; }
-        else { hA = `${MP.icon('octagon-alert')}<span>No coincide: el ${f.dateS(ult.fecha)} se dejó el <b class="mono">${esc(ult.fleje)}</b>.</span>`; cA = 'danger'; }
+        const falta = dej.filter((y) => !B.flejesAnt.some((x) => N(x) === N(y)));
+        const extra = B.flejesAnt.filter((x) => !dej.some((y) => N(y) === N(x)));
+        if (!B.flejesAnt.length) { hA = `${MP.icon('tag')}<span>Registrados el ${f.dateS(ult.fecha)}: <b class="mono">${esc(DSL.flejesTxt(dej))}</b> (${dej.length}). Escribe los que encontraste sin copiarlos.</span>`; cA = 'info'; }
+        else if (!falta.length && !extra.length) { hA = `${MP.icon('circle-check')}<span>${dej.length > 1 ? `Los ${dej.length} coinciden` : 'Coincide'} con lo que se dejó el ${f.dateS(ult.fecha)}.</span>`; cA = 'ok'; }
+        else { hA = `${MP.icon('octagon-alert')}<span>No cuadra con lo del ${f.dateS(ult.fecha)} (${esc(DSL.flejesTxt(dej))}).${falta.length ? ` Falta: <b class="mono">${esc(falta.join(', '))}</b>.` : ''}${extra.length ? ` No registrado: <b class="mono">${esc(extra.join(', '))}</b>.` : ''}</span>`; cA = 'danger'; }
       } else if (u) { hA = `${MP.icon('info')}<span>La unidad no tiene cargas previas para comparar.</span>`; cA = 'info'; }
       chA.className = `fleje-chk${cA ? ' fleje-chk--' + cA : ''}`; chA.innerHTML = hA;
       let hN = '', cN = '';
-      if (B.fleje.trim()) {
-        const usado = st.cargas.find((c) => DSL.normFleje(c.fleje) === DSL.normFleje(B.fleje));
-        if (usado) { hN = `${MP.icon('octagon-alert')}<span>Ya se usó en ${esc(usado.id)} (${esc(usado.unidad)}, ${f.dateS(usado.fecha)}).</span>`; cN = 'danger'; }
-        else if (DSL.normFleje(B.fleje) === DSL.normFleje(B.flejeAnt)) { hN = `${MP.icon('triangle-alert')}<span>Es el mismo número que el anterior.</span>`; cN = 'warn'; }
-        else { hN = `${MP.icon('circle-check')}<span>Folio nuevo, no se había usado.</span>`; cN = 'ok'; }
+      if (B.flejes.length) {
+        const malos = B.flejes.filter((x) => usadoEn(x) || B.flejesAnt.some((y) => N(y) === N(x)));
+        if (malos.length) { hN = `${MP.icon('octagon-alert')}<span>${malos.map((x) => { const u2 = usadoEn(x); return u2 ? `${esc(x)} ya se usó en ${esc(u2.id)} (${esc(u2.unidad)}, ${f.dateS(u2.fecha)})` : `${esc(x)} es igual a uno anterior`; }).join('; ')}.</span>`; cN = 'danger'; }
+        else { hN = `${MP.icon('circle-check')}<span>${B.flejes.length > 1 ? `${B.flejes.length} folios nuevos` : 'Folio nuevo'}, no se habían usado.${dej.length && B.flejes.length !== dej.length ? ` Antes llevaba ${dej.length}.` : ''}</span>`; cN = dej.length && B.flejes.length !== dej.length ? 'warn' : 'ok'; }
       }
       chN.className = `fleje-chk${cN ? ' fleje-chk--' + cN : ''}`; chN.innerHTML = hN;
       MP.icons(chA); MP.icons(chN);
-      form.querySelectorAll('[aria-invalid=true]').forEach((el) => { if (B[el.name]) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${el.name}]`); if (m) m.textContent = ''; } });
+      form.querySelectorAll('[data-tags] input[aria-invalid=true]').forEach((el) => { const k = el.closest('[data-tags]').dataset.tags; if (B[k].length) { el.removeAttribute('aria-invalid'); form.querySelector(`[data-err=${k}]`).textContent = ''; } });
+      form.querySelectorAll('[aria-invalid=true]').forEach((el) => { if (el.name && B[el.name]) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${el.name}]`); if (m) m.textContent = ''; } });
       pintar(main.querySelector('#bomba'), registro(), u, ult);
     }
     sync();
@@ -262,7 +345,7 @@
     }
     const med = DSL.medidor(u);
     const listo = r.litros > 0 && r.km > 0 && r.fecha;
-    const a = listo ? DSL.simular(r) : null;
+    const a = listo ? DSL.simular(r, editId) : null;
     const normal = DSL.normal(u.id);
     const alertas = a ? a.alertas : [];
     const nivel = alertas.reduce((m, x) => Math.max(m, x.nivel), 0);
@@ -270,7 +353,7 @@
     const desv = a && a.desv != null ? a.desv : null;
     const cls = desv == null ? '' : desv <= -DSL.store.state.ajustes.graveRend ? 'is-grave' : desv <= -DSL.store.state.ajustes.alertaRend ? 'is-fuera' : 'is-ok';
     el.innerHTML = `
-      <div class="bascula__vis">${DSL.svgTanque({ litros: r.litros, tanque: u.tanque, fleje: r.fleje, estado })}
+      <div class="bascula__vis">${DSL.svgTanque({ litros: r.litros, tanque: u.tanque, fleje: r.flejes.length > 1 ? `${r.flejes[0]} +${r.flejes.length - 1}` : r.flejes[0] || '', estado })}
         <p class="bascula__cap"><b>${esc(u.id)}</b> · ${esc(u.desc)} · ${DSL.tipo(u.tipo).nombre}</p></div>
       <div class="display" role="group" aria-label="Lectura">
         <div class="display__row"><span>${med === 'km' ? 'Recorrido' : 'Horas trabajadas'} desde la última carga</span><b class="num">${a && a.recorrido != null ? `${f.n(a.recorrido)} ${med}` : '—'}</b></div>
@@ -278,7 +361,7 @@
         <div class="display__dif ${cls}">
           <span>Rendimiento de esta carga</span>
           <b class="num">${a && a.eff ? DSL.rend(a.eff, med) : '—'}</b>
-          <em class="num">${desv != null ? `${desv >= 0 ? '+' : '−'}${f.n(Math.abs(desv))} % vs. normal` : ''}</em>
+          <em class="num">${desv != null ? `${Math.abs(desv) < 0.5 ? 'igual a lo' : (desv >= 0 ? '+' : '−') + f.n(Math.abs(desv)) + ' % vs.'} normal` : ''}</em>
         </div>
       </div>
       ${listo ? (a.exceso > 1 ? `<div class="veredicto veredicto--${estado === 'danger' ? 'danger' : 'warn'}">${MP.icon('fuel')}<div><strong>${f.n(a.exceso)} L más de lo esperado</strong><p>Para ${f.n(a.recorrido)} ${med} lo normal son unos ${f.n(r.litros - a.exceso)} L. A ${f.money(DSL.store.state.ajustes.precioLitro)} el litro son ${f.money(a.exceso * DSL.store.state.ajustes.precioLitro)}.</p></div></div>`
