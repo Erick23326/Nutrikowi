@@ -4,6 +4,7 @@
   MP.store.load();
   MP.store.applyProductos();
   MP.DSL.store.load();
+  MP.PAT.store.load();
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
@@ -13,6 +14,7 @@
   const MODULOS = [
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
     { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
+    { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe'], tabs: () => [['patio', 'Registrar hallazgo', 'camera'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']], inicio: () => 'patio-ordenes' },
   ];
   const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
 
@@ -95,7 +97,7 @@
     const mod = moduloDe(actual);
     const mods = MODULOS.filter((m) => m.roles.includes(rol));
     document.querySelector('.brand__mod').textContent = mod.nombre;
-    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };
@@ -107,6 +109,7 @@
     MP.destroyCharts('main');
     const y = window.scrollY;
     MP.views[route].render(main, params);
+    if (moduloDe(route).id === 'patio') MP.PAT.revisarProgramado();
     document.title = `${MP.views[route].titulo} · ${moduloDe(route).nombre} · Nutrikowi ERP`;
     MP.updateTabs();
     if (cambio && !keep) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, y);
@@ -137,7 +140,7 @@
     }
     clearTimeout(armado); armado = null;
     btnReset.innerHTML = `${MP.icon('rotate-ccw')}Restablecer demostración`; MP.icons(btnReset);
-    MP.store.reset(); MP.store.applyProductos(); MP.DSL.store.reset(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
+    MP.store.reset(); MP.store.applyProductos(); MP.DSL.store.reset(); MP.PAT.store.reset(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
   });
 
   window.addEventListener('hashchange', () => { MP.closeSheet(); render(); });

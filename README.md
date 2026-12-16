@@ -181,7 +181,7 @@ guardan en el navegador y se pueden borrar con *Restablecer demostración*.
 
 ---
 
-## Prototipo: ERP Nutrikowi (materias primas, flejes y diésel)
+## Prototipo: ERP Nutrikowi (materias primas, flejes y diésel, supervisión de patio)
 
 Vista previa en `docs/erp/`. **`docs/erp/NUTRIKOWI-ERP.html`** es un solo archivo con todo
 incluido: se abre con doble clic y funciona sin internet. (`index.html` usa Chart.js, Lucide,
@@ -189,6 +189,30 @@ fuentes y logotipo de `docs/plataforma/`.) Con GitHub Pages queda en
 **https://sebas04l.github.io/Nutrikowi/erp/**. Todos los datos son ficticios.
 
 El ERP tiene módulos; arriba se cambia entre ellos. El almacenista solo ve Materias primas.
+
+### Módulo Supervisión de patio (solo Jefe de Seguridad Industrial)
+
+- **Registrar hallazgo**: fotos (cámara del celular, archivo o arrastrar; hasta 6), descripción
+  breve, seguridad industrial o mantenimiento, tipo de hallazgo, área y equipo (con alta en línea),
+  fecha, grado de urgencia (crítica, alta, media, baja), acción correctiva recomendada,
+  responsable (con alta en línea) y fecha compromiso calculada con el plazo de la urgencia. La
+  vista previa avisa si el equipo ya tuvo hallazgos y cuántas órdenes tiene el responsable.
+- **Órdenes de trabajo**: cada hallazgo es una orden. Lista por prioridad (urgencia, vencidas y
+  fecha compromiso) o tablero por estado; filtros por estado, área, responsable y urgencia. La
+  ficha muestra fotos, historial, avances, cierre con foto de evidencia, reapertura, corrección y
+  la orden en PDF con espacio para firmas.
+- **Reportes semanal y mensual**: nuevos, cerrados, cerradas a tiempo, activas y vencidas;
+  lectura automática; tendencia de 12 periodos; hallazgos por área y por tipo; antigüedad de
+  las órdenes activas; equipos que se repiten; desempeño por responsable y evidencia fotográfica.
+- **PDF con un clic**: portada, resumen, gráficas, órdenes activas por prioridad, evidencia
+  fotográfica, desempeño y fotos de antes y después. Cada semana, a la hora que se programe, el
+  reporte de la semana anterior queda listo para descargar.
+- **Catálogos**: áreas, equipos, tipos de hallazgo, responsables, plazos por urgencia y programa
+  del reporte semanal.
+
+Las fotos subidas se reducen a 1280 px y se guardan en el navegador (IndexedDB). Las fotos de la
+demostración son ilustraciones. El PDF se arma en el navegador con jsPDF y html2canvas-pro
+(incluidas en `docs/plataforma/vendor/`, licencia MIT).
 
 ### Módulo Flejes y diésel (solo Jefe de Seguridad Industrial)
 
