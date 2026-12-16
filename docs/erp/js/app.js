@@ -3,11 +3,18 @@
   const MP = window.MP, f = MP.f, esc = MP.esc;
   MP.store.load();
   MP.store.applyProductos();
+  MP.DSL.store.load();
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
     jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
+  // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
+  const MODULOS = [
+    { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
+    { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big']], inicio: () => 'diesel' },
+  ];
+  const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
 
   MP.views.ajustes = {
     titulo: 'Tolerancias y precios',
@@ -77,13 +84,18 @@
     // Abrir una recepción desde otra parte cambia a la vista del jefe
     if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
     if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
+    const mod = MODULOS.find((m) => m.id !== 'mp' && m.tabs(rol).some((t) => t[0] === path));
+    if (mod) return { route: mod.roles.includes(rol) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
     return { route: permitidas.includes(path) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
   }
 
   MP.updateTabs = function () {
     const rol = MP.store.state.rol;
     const pend = MP.store.state.recepciones.filter((x) => x.estado === 'pendiente').length;
-    tabs.innerHTML = `<div class="tabs__in">${ROLES[rol].tabs.map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
+    const mod = moduloDe(actual);
+    const mods = MODULOS.filter((m) => m.roles.includes(rol));
+    document.querySelector('.brand__mod').textContent = mod.nombre;
+    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };
@@ -95,7 +107,7 @@
     MP.destroyCharts('main');
     const y = window.scrollY;
     MP.views[route].render(main, params);
-    document.title = `${MP.views[route].titulo} · Nutrikowi Materias primas`;
+    document.title = `${MP.views[route].titulo} · ${moduloDe(route).nombre} · Nutrikowi ERP`;
     MP.updateTabs();
     if (cambio && !keep) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, y);
     if (params.get('id')) history.replaceState(null, '', `#/${route}`);
@@ -125,10 +137,10 @@
     }
     clearTimeout(armado); armado = null;
     btnReset.innerHTML = `${MP.icon('rotate-ccw')}Restablecer demostración`; MP.icons(btnReset);
-    MP.store.reset(); MP.store.applyProductos(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
+    MP.store.reset(); MP.store.applyProductos(); MP.DSL.store.reset(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
   });
 
-  window.addEventListener('hashchange', () => render());
+  window.addEventListener('hashchange', () => { MP.closeSheet(); render(); });
   document.addEventListener('keydown', (e) => {
     const it = e.target.closest && e.target.closest('.ci');
     if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); it.click(); }

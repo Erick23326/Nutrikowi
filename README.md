@@ -181,12 +181,33 @@ guardan en el navegador y se pueden borrar con *Restablecer demostración*.
 
 ---
 
-## Prototipo: Control de materias primas
+## Prototipo: ERP Nutrikowi (materias primas, flejes y diésel)
 
-Vista previa en `docs/materias-primas/`. **`docs/materias-primas/NUTRIKOWI-materias-primas.html`** es
-un solo archivo con todo incluido: se abre con doble clic y funciona sin internet. (`index.html`
-usa Chart.js, Lucide, fuentes y logotipo de `docs/plataforma/`.) Con GitHub Pages queda en
-**https://sebas04l.github.io/Nutrikowi/materias-primas/**. Todos los datos son ficticios.
+Vista previa en `docs/erp/`. **`docs/erp/NUTRIKOWI-ERP.html`** es un solo archivo con todo
+incluido: se abre con doble clic y funciona sin internet. (`index.html` usa Chart.js, Lucide,
+fuentes y logotipo de `docs/plataforma/`.) Con GitHub Pages queda en
+**https://sebas04l.github.io/Nutrikowi/erp/**. Todos los datos son ficticios.
+
+El ERP tiene módulos; arriba se cambia entre ellos. El almacenista solo ve Materias primas.
+
+### Módulo Flejes y diésel (solo Jefe de Seguridad Industrial)
+
+- **Registrar carga**: fecha, fleje anterior, fleje nuevo, unidad (con alta de unidad nueva),
+  actividad, litros, chofer, kilometraje u horómetro, observaciones y responsable. En vivo
+  revisa que el fleje encontrado sea el que se dejó en la carga anterior, que el nuevo no se haya
+  usado, el recorrido desde la última carga y el rendimiento contra lo normal de la unidad.
+- **Bitácora de cargas** con la cadena de flejes de cada carga y sus alertas.
+- **Unidades**: registro individual de cada unidad (litros del mes, rendimiento de 30 días,
+  último fleje y lectura) con ficha completa, alta, edición y baja.
+- **Reportes semanal y mensual**: litros y costo por unidad, rendimiento contra su normal,
+  diésel de más, flejes que no cuadran, tendencia de 12 periodos, litros por actividad y por
+  chofer, comparando contra el periodo anterior.
+
+Cálculo: recorrido = lectura actual − lectura de la carga anterior. Rendimiento = recorrido ÷
+litros (km/L; montacargas y cargadores en L/h). Lo normal de cada unidad es la mediana de sus
+cargas anteriores; abajo de 15 % es alerta y abajo de 30 % es grave.
+
+### Módulo Materias primas
 
 - **Almacenista**: registra la recepción (llegada, descarga, producto, remisiones, enviado,
   recibido, procedencia, propiedad, placas y chofer). Un visor de báscula calcula en vivo la
