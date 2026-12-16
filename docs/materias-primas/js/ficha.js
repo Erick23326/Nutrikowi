@@ -2,7 +2,7 @@
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
 
-  const DESGLOSE = { chofer: ['procedencia', 'placas'], placas: ['chofer', 'procedencia'], procedencia: ['chofer', 'producto'], producto: ['procedencia', 'chofer'], propiedad: ['procedencia', 'producto'] };
+  const DESGLOSE = { guardia: ['chofer', 'procedencia'], chofer: ['procedencia', 'placas', 'guardia'], placas: ['chofer', 'procedencia'], procedencia: ['chofer', 'producto'], producto: ['procedencia', 'chofer'], propiedad: ['procedencia', 'producto'] };
 
   MP.ficha = function (dim, key) {
     const D = MP.DIMS[dim];
@@ -13,7 +13,7 @@
     const resto = MP.resumen(todas.filter((x) => D.key(x) !== key));
     const rein = MP.esReincidente(s);
     const label = D.label(key);
-    const ilus = dim === 'chofer' ? MP.avatar(key, 'avatar--lg') : dim === 'placas' ? MP.svgCamion({ color: MP.prod(lista[0].producto).color, placas: key, estado: rein ? 'grave' : s.fuera ? 'fuera' : 'ok', carga: 0.9, w: 150 }) : dim === 'producto' ? MP.svgProducto(key, 52) : `<span class="ficha__ico">${MP.icon(D.icon)}</span>`;
+    const ilus = dim === 'chofer' || dim === 'guardia' ? MP.avatar(key, 'avatar--lg') : dim === 'placas' ? MP.svgCamion({ color: MP.prod(lista[0].producto).color, placas: key, estado: rein ? 'grave' : s.fuera ? 'fuera' : 'ok', carga: 0.9, w: 150 }) : dim === 'producto' ? MP.svgProducto(key, 52) : `<span class="ficha__ico">${MP.icon(D.icon)}</span>`;
     const veces = resto.merma < 0 ? s.merma / resto.merma : null;
     const revisadas = lista.filter((x) => x.revision);
     const castigos = revisadas.filter((x) => x.revision.dictamen === 'castigo-transportista').length;

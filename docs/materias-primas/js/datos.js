@@ -54,8 +54,19 @@
     { id: 'corregir', nombre: 'Corregir captura', tono: 'muted' },
   ];
 
+  MP.TIPOS = [
+    { id: 'grano', nombre: 'Grano', tol: 0.25, color: '#D9A441' },
+    { id: 'harina', nombre: 'Harina o pasta', tol: 0.3, color: '#BFA17A' },
+    { id: 'mineral', nombre: 'Mineral o polvo', tol: 0.15, color: '#D9D6CF' },
+    { id: 'liquido', nombre: 'Líquido', tol: 0.1, color: '#C99A2E' },
+  ];
+
+  // Guardias de báscula (ficticios). El turno A pesa con los dos primeros, el B con los otros dos.
+  MP.GUARDIAS = ['Alonso Ibarra', 'Brenda Medina', 'Ciro Valdez', 'Diana Osuna'];
+
   MP.AJUSTES_BASE = { esperaHoras: 24, reincidenciaEventos: 3, reincidenciaDias: 60, capacidadMax: 40, capacidadMin: 8 };
 
+  const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -111,6 +122,7 @@
 
     const out = [];
     let folio = 2610;
+    const r2 = rng(4417); // aparte, para no mover los demás patrones
     const inicio = haceDias(120);
     let dupDone = false;
 
@@ -147,6 +159,10 @@
         // Sobrantes ocasionales (báscula o remisión)
         if (r() < 0.012) pct = between(0.35, 0.8);
 
+        const turnoA = r2() < 0.6;
+        const guardia = turnoA ? MP.GUARDIAS[r2() < 0.5 ? 0 : 1] : MP.GUARDIAS[r2() < 0.55 ? 2 : 3];
+        // Patrón 5: la báscula del turno B con Ciro Valdez da sobrantes más seguido
+        if (guardia === 'Ciro Valdez' && r2() < 0.07) pct = between(0.32, 0.7);
         const recibido = enviado * (1 + pct / 100);
         const pref = prefRem[origen];
         const remisiones = [`${pref}-${folioRem[origen]++}`];
@@ -165,6 +181,7 @@
           placas,
           chofer: ch.n,
           capturo: r() < 0.6 ? 'Almacenista turno A' : 'Almacenista turno B',
+          guardia,
           creado: iso(new Date(descarga.getTime() + 20 * 60000)),
           estado: 'pendiente',
           revision: null,
@@ -216,12 +233,30 @@
       this.reset();
     },
     reset() {
-      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: MP.PRODUCTOS.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
     applyProductos() {
+      // Insumos dados de alta en planta: se suman al catálogo
+      (this.state.productosExtra || []).forEach((x) => { if (!MP.PRODUCTOS.some((p) => p.id === x.id)) MP.PRODUCTOS.push({ ...x }); });
+      MP.PRODUCTOS.splice(0, MP.PRODUCTOS.length, ...MP.PRODUCTOS.filter((p) => BASE_PROD.some((b) => b.id === p.id) || (this.state.productosExtra || []).some((x) => x.id === p.id)));
+      BASE_PROD.forEach((b) => { const p = MP.PRODUCTOS.find((x) => x.id === b.id); if (p && !(this.state.productos || []).some((c) => c.id === b.id)) { p.tol = b.tol; p.precio = b.precio; } });
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
+    },
+    // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
+    agregarInsumo(nombre, tipo, quien) {
+      const n = String(nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre del insumo.' };
+      if (MP.PRODUCTOS.some((p) => MP.norm(p.nombre) === MP.norm(n))) return { error: 'Ese insumo ya existe en la lista.' };
+      const t = MP.TIPOS.find((x) => x.id === tipo) || MP.TIPOS[0];
+      const id = 'x-' + MP.norm(n).replace(/[^a-z0-9]+/g, '-').slice(0, 24) + '-' + Date.now().toString(36).slice(-4);
+      const prod = { id, nombre: n, tol: t.tol, precio: 0, color: t.color, tipo: t.id, nuevo: true, alta: MP.iso(new Date()), por: quien };
+      this.state.productosExtra = this.state.productosExtra || [];
+      this.state.productosExtra.push(prod);
+      this.state.productos.push({ id, tol: t.tol, precio: 0 });
+      this.save();
+      return { prod: MP.prod(id) };
     },
     nextId() {
       const max = this.state.recepciones.reduce((m, x) => Math.max(m, +x.id.split('-')[1] || 0), 0);

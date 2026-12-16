@@ -574,6 +574,24 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .explica { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; color: var(--ink-2); }
 .explica svg.lucide { color: var(--steel); margin-top: 2px; }
 
+/* Alta de insumo y guardia */
+.prod-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border: 1.5px dashed var(--line-2); border-radius: var(--r); background: transparent; color: var(--ink-2); font-weight: 600; font-size: 14px; transition: border-color .15s, background .15s, color .15s; }
+.prod-add:hover { border-color: var(--brand); color: var(--brand-700); background: var(--brand-50); }
+.prod-add[aria-expanded="true"] { border-style: solid; border-color: var(--brand); color: var(--brand-700); background: var(--brand-50); }
+.prod__nuevo { display: block; font-size: 11.5px; font-weight: 600; color: var(--steel); }
+.alta { border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--r-lg); padding: 16px; display: grid; gap: 14px; animation: entra .22s var(--ease-out); }
+.alta__head { display: flex; gap: 12px; align-items: flex-start; }
+.alta__head > svg.lucide { color: var(--brand-600); width: 22px; height: 22px; margin-top: 1px; }
+.alta__head p { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+.alta__acc { display: flex; justify-content: flex-end; gap: 8px; }
+.seg--tipo { display: flex; }
+.seg--tipo .seg__op span { padding: 9px 6px; font-size: 13.5px; }
+.campo--guardia { max-width: calc(50% - 9px); }
+.alta--aj { margin-top: 16px; background: var(--surface-2); }
+.alta-info { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+.tabla--edit .ent .chip { margin-left: 4px; }
+@media (max-width: 720px) { .campo--guardia { max-width: none; } .seg--tipo { flex-wrap: wrap; } .seg--tipo .seg__op { flex: 1 1 45%; } }
+
 </style>
 </head>
 <body>
@@ -697,8 +715,19 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     { id: 'corregir', nombre: 'Corregir captura', tono: 'muted' },
   ];
 
+  MP.TIPOS = [
+    { id: 'grano', nombre: 'Grano', tol: 0.25, color: '#D9A441' },
+    { id: 'harina', nombre: 'Harina o pasta', tol: 0.3, color: '#BFA17A' },
+    { id: 'mineral', nombre: 'Mineral o polvo', tol: 0.15, color: '#D9D6CF' },
+    { id: 'liquido', nombre: 'Líquido', tol: 0.1, color: '#C99A2E' },
+  ];
+
+  // Guardias de báscula (ficticios). El turno A pesa con los dos primeros, el B con los otros dos.
+  MP.GUARDIAS = ['Alonso Ibarra', 'Brenda Medina', 'Ciro Valdez', 'Diana Osuna'];
+
   MP.AJUSTES_BASE = { esperaHoras: 24, reincidenciaEventos: 3, reincidenciaDias: 60, capacidadMax: 40, capacidadMin: 8 };
 
+  const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -754,6 +783,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
     const out = [];
     let folio = 2610;
+    const r2 = rng(4417); // aparte, para no mover los demás patrones
     const inicio = haceDias(120);
     let dupDone = false;
 
@@ -790,6 +820,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         // Sobrantes ocasionales (báscula o remisión)
         if (r() < 0.012) pct = between(0.35, 0.8);
 
+        const turnoA = r2() < 0.6;
+        const guardia = turnoA ? MP.GUARDIAS[r2() < 0.5 ? 0 : 1] : MP.GUARDIAS[r2() < 0.55 ? 2 : 3];
+        // Patrón 5: la báscula del turno B con Ciro Valdez da sobrantes más seguido
+        if (guardia === 'Ciro Valdez' && r2() < 0.07) pct = between(0.32, 0.7);
         const recibido = enviado * (1 + pct / 100);
         const pref = prefRem[origen];
         const remisiones = [`${pref}-${folioRem[origen]++}`];
@@ -808,6 +842,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           placas,
           chofer: ch.n,
           capturo: r() < 0.6 ? 'Almacenista turno A' : 'Almacenista turno B',
+          guardia,
           creado: iso(new Date(descarga.getTime() + 20 * 60000)),
           estado: 'pendiente',
           revision: null,
@@ -859,12 +894,30 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       this.reset();
     },
     reset() {
-      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: MP.PRODUCTOS.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
     applyProductos() {
+      // Insumos dados de alta en planta: se suman al catálogo
+      (this.state.productosExtra || []).forEach((x) => { if (!MP.PRODUCTOS.some((p) => p.id === x.id)) MP.PRODUCTOS.push({ ...x }); });
+      MP.PRODUCTOS.splice(0, MP.PRODUCTOS.length, ...MP.PRODUCTOS.filter((p) => BASE_PROD.some((b) => b.id === p.id) || (this.state.productosExtra || []).some((x) => x.id === p.id)));
+      BASE_PROD.forEach((b) => { const p = MP.PRODUCTOS.find((x) => x.id === b.id); if (p && !(this.state.productos || []).some((c) => c.id === b.id)) { p.tol = b.tol; p.precio = b.precio; } });
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
+    },
+    // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
+    agregarInsumo(nombre, tipo, quien) {
+      const n = String(nombre || '').trim().replace(/\s+/g, ' ');
+      if (!n) return { error: 'Escribe el nombre del insumo.' };
+      if (MP.PRODUCTOS.some((p) => MP.norm(p.nombre) === MP.norm(n))) return { error: 'Ese insumo ya existe en la lista.' };
+      const t = MP.TIPOS.find((x) => x.id === tipo) || MP.TIPOS[0];
+      const id = 'x-' + MP.norm(n).replace(/[^a-z0-9]+/g, '-').slice(0, 24) + '-' + Date.now().toString(36).slice(-4);
+      const prod = { id, nombre: n, tol: t.tol, precio: 0, color: t.color, tipo: t.id, nuevo: true, alta: MP.iso(new Date()), por: quien };
+      this.state.productosExtra = this.state.productosExtra || [];
+      this.state.productosExtra.push(prod);
+      this.state.productos.push({ id, tol: t.tol, precio: 0 });
+      this.save();
+      return { prod: MP.prod(id) };
     },
     nextId() {
       const max = this.state.recepciones.reduce((m, x) => Math.max(m, +x.id.split('-')[1] || 0), 0);
@@ -958,7 +1011,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     if (c.env > 0 && c.rec > 0) {
       if (c.estadoTol === 'grave' || c.estadoTol === 'fuera') {
         add(c.estadoTol === 'grave' ? 3 : 2, 'tolerancia', `Faltante de ${MP.f.kgAbs(c.faltante * 1000)} (${MP.f.pct(c.pct)})`,
-          `La tolerancia para ${c.prod.nombre.toLowerCase()} es ${MP.f.n2(c.prod.tol)} % (${MP.f.kgAbs(c.tolT * 1000)}). Castigo: ${MP.f.kgAbs(c.castigoT * 1000)}, ${MP.f.money(c.castigo$)}.`);
+          `La tolerancia para ${c.prod.nombre.toLowerCase()} es ${MP.f.n2(c.prod.tol)} % (${MP.f.kgAbs(c.tolT * 1000)}). Castigo: ${MP.f.kgAbs(c.castigoT * 1000)}, ${c.prod.precio ? MP.f.money(c.castigo$) : 'monto pendiente: el insumo no tiene precio'}.`);
       } else if (c.estadoTol === 'sobrante') {
         add(2, 'sobrante', `Llegó más de lo enviado: ${MP.f.kg(c.dif * 1000)}`, 'Un sobrante no es ganancia: suele indicar báscula descalibrada o una remisión mal capturada. Verificar ambas.');
       }
@@ -969,6 +1022,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (c.espera < 0) add(3, 'fechas', 'La descarga es anterior a la llegada', 'Corregir las fechas: así no se puede calcular el tiempo de espera.');
       else if (c.espera > aj.esperaHoras) add(1, 'espera', `Esperó ${MP.f.horas(c.espera)} para descargar`, 'Las esperas largas aumentan la merma por humedad y la exposición de la carga.');
     }
+
+    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Tolerancias y precios para poder valorizar el castigo.');
 
     // Remisión duplicada
     (x.remisiones || []).forEach((rem) => {
@@ -1047,6 +1102,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     placas: { t: 'Placas', plural: 'Unidades', key: (x) => x.placas, label: (k) => k, icon: 'truck' },
     procedencia: { t: 'Procedencia', plural: 'Procedencias', key: (x) => x.procedencia, label: (k) => MP.proc(k).nombre, icon: 'warehouse' },
     producto: { t: 'Producto', plural: 'Productos', key: (x) => x.producto, label: (k) => MP.prod(k).nombre, icon: 'wheat' },
+    guardia: { t: 'Guardia que pesó', plural: 'Guardias', key: (x) => x.guardia || 'Sin registrar', label: (k) => k, icon: 'user-check' },
     propiedad: { t: 'Propiedad', plural: 'Propiedad', key: (x) => x.propiedad, label: (k) => MP.prop(k).nombre, icon: 'badge-check' },
   };
 
@@ -1195,6 +1251,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       valor: 0,
     }));
 
+    // 7b. Guardia con sobrantes concentrados (báscula o procedimiento de pesaje)
+    if (total.sobrantes >= 3) MP.agrupar(lista, 'guardia').forEach((g) => {
+      if (g.sobrantes >= 3 && g.sobrantes / total.sobrantes >= 0.5) out.push({
+        nivel: 2, tipo: 'guardia', id: g.key, icon: 'scale',
+        titulo: `${g.key} pesó ${g.sobrantes} de los ${total.sobrantes} sobrantes`,
+        texto: `Pesó ${f.pctAbs((g.n / total.n) * 100)} de las recepciones pero concentra ${f.pctAbs((g.sobrantes / total.sobrantes) * 100)} de los sobrantes. Revisar la calibración de la báscula en su turno y cómo registra el peso (tara, unidad con chofer arriba, lectura antes de estabilizar).`,
+        valor: 0,
+      });
+    });
+
     // 7. Sobrantes
     if (total.sobrantes) out.push({
       nivel: 1, tipo: 'sobrante', id: null, icon: 'scale',
@@ -1291,7 +1357,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     if (c.dif === 0) return `${base} Llegó exactamente lo enviado.`;
     if (c.estadoTol === 'ok') return `${base} ${c.dif < 0 ? `Faltaron ${dif} kg` : `Sobraron ${dif} kg`}: está dentro de lo permitido, no hay castigo.`;
     if (c.estadoTol === 'sobrante') return `${base} Sobraron ${dif} kg, más de lo permitido: hay que revisar la báscula o la remisión.`;
-    return `${base} Faltaron ${dif} kg: ${f.n(Math.round(c.castigoT * 1000))} kg de más, que se cobran como castigo (${f.money(c.castigo$)}).`;
+    return `${base} Faltaron ${dif} kg: ${f.n(Math.round(c.castigoT * 1000))} kg de más, que se cobran como castigo (${p.precio ? f.money(c.castigo$) : 'falta capturar el precio de este insumo para calcular el monto'}).`;
   };
 
   // Glifo de producto: costal, montón de grano, bidón o polvo.
@@ -1445,7 +1511,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
 
-  const borrador = () => ({ placas: '', chofer: '', procedencia: '', propiedad: 'propia', remisiones: [], producto: '', enviado: '', recibido: '', llegada: '', descarga: '' });
+  const borrador = () => ({ placas: '', chofer: '', procedencia: '', propiedad: 'propia', remisiones: [], producto: '', enviado: '', recibido: '', llegada: '', descarga: '', guardia: '' });
+  let altaAbierta = false;
   let B = borrador();
 
   // Interpreta pesos: acepta toneladas (34.52) o kilogramos (34520)
@@ -1518,7 +1585,18 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <fieldset class="grupo">
               <legend><span class="grupo__n">3</span>Producto y pesos</legend>
               <div class="prods" role="radiogroup" aria-label="Producto">
-                ${MP.PRODUCTOS.map((p) => `<label class="prod"><input type="radio" name="producto" value="${p.id}"><span class="prod__in">${MP.svgProducto(p.id, 34)}<span>${esc(p.nombre)}</span></span></label>`).join('')}
+                ${MP.PRODUCTOS.map((p) => `<label class="prod"><input type="radio" name="producto" value="${p.id}"><span class="prod__in">${MP.svgProducto(p.id, 34)}<span>${esc(p.nombre)}${p.nuevo ? '<small class="prod__nuevo">Nuevo</small>' : ''}</span></span></label>`).join('')}
+                <button type="button" class="prod-add" id="btn-alta" aria-expanded="${altaAbierta}" aria-controls="alta">${MP.icon('plus')}<span>Otro insumo</span></button>
+              </div>
+              <div class="alta" id="alta"${altaAbierta ? '' : ' hidden'}>
+                <div class="alta__head">${MP.icon('package-plus')}<div><strong>Agregar un insumo que no está en la lista</strong><p>Se agrega para todos. El Jefe de Seguridad Industrial confirmará su tolerancia y su precio.</p></div></div>
+                <div class="campos campos--2">
+                  <label class="campo"><span>Nombre del insumo</span><input id="alta-nombre" maxlength="40" placeholder="Ej. Melaza de caña"><small class="err" id="alta-err"></small></label>
+                  <div class="campo"><span id="lbl-tipo">Cómo viene</span>
+                    <div class="seg seg--tipo" role="radiogroup" aria-labelledby="lbl-tipo">${MP.TIPOS.map((t, i) => `<label class="seg__op"><input type="radio" name="alta-tipo" value="${t.id}"${i === 0 ? ' checked' : ''}><span>${esc(t.nombre)}</span></label>`).join('')}</div>
+                  </div>
+                </div>
+                <div class="alta__acc"><button type="button" class="btn btn--ghost btn--sm" id="alta-cancel">Cancelar</button><button type="button" class="btn btn--primary btn--sm" id="alta-ok">${MP.icon('plus')}Agregar y elegir</button></div>
               </div>
               <small class="err" data-err="producto"></small>
               <div class="campos campos--2 pesos">
@@ -1533,6 +1611,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                   <small class="err" data-err="recibido"></small>
                 </label>
               </div>
+              <label class="campo campo--guardia"><span>Guardia que pesó <em>en la báscula de planta</em></span>
+                <div class="rel"><input name="guardia" placeholder="Nombre del guardia" required maxlength="60"></div>
+                <small class="err" data-err="guardia"></small>
+              </label>
             </fieldset>
 
             <fieldset class="grupo">
@@ -1569,7 +1651,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const val = (n) => form.elements[n];
 
     // Rellenar con el borrador vigente
-    ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga'].forEach((k) => (val(k).value = B[k]));
+    ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga', 'guardia'].forEach((k) => (val(k).value = B[k]));
     form.querySelectorAll('[name=propiedad]').forEach((r) => (r.checked = r.value === B.propiedad));
     form.querySelectorAll('[name=producto]').forEach((r) => (r.checked = r.value === B.producto));
 
@@ -1582,6 +1664,28 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const choferesConocidos = () => [...new Set(st.recepciones.map((x) => x.chofer))].sort().map((n) => ({ t: n }));
     MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value) { val('chofer').value = s.chofer; sync(); } });
     MP.sugerir(val('chofer'), choferesConocidos);
+    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(x.guardia, (c.get(x.guardia) || 0) + 1)); MP.GUARDIAS.forEach((g) => c.has(g) || c.set(g, 0)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t })); };
+    MP.sugerir(val('guardia'), guardiasConocidos);
+
+    // Alta de insumo
+    const alta = main.querySelector('#alta'), btnAlta = main.querySelector('#btn-alta');
+    const abrirAlta = (on) => { altaAbierta = on; alta.hidden = !on; btnAlta.setAttribute('aria-expanded', on); if (on) main.querySelector('#alta-nombre').focus(); };
+    btnAlta.addEventListener('click', () => abrirAlta(!altaAbierta));
+    main.querySelector('#alta-cancel').addEventListener('click', () => { abrirAlta(false); btnAlta.focus(); });
+    const confirmarAlta = () => {
+      const nombre = main.querySelector('#alta-nombre').value;
+      const tipo = (main.querySelector('[name=alta-tipo]:checked') || {}).value;
+      const res = MP.store.agregarInsumo(nombre, tipo, 'Almacenista turno A');
+      const err = main.querySelector('#alta-err');
+      if (res.error) { err.textContent = res.error; main.querySelector('#alta-nombre').setAttribute('aria-invalid', 'true'); main.querySelector('#alta-nombre').focus(); return; }
+      sync(); B.producto = res.prod.id; altaAbierta = false;
+      MP.views.registrar.render(main);
+      MP.toast(`${res.prod.nombre} agregado`, `Tolerancia provisional de ${MP.f.n2(res.prod.tol)} %. El jefe confirmará tolerancia y precio.`);
+      const r = main.querySelector(`[name=producto][value="${res.prod.id}"]`); if (r) r.focus();
+    };
+    main.querySelector('#alta-ok').addEventListener('click', confirmarAlta);
+    main.querySelector('#alta-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmarAlta(); } });
+    main.querySelector('#alta-nombre').addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); main.querySelector('#alta-err').textContent = ''; e.stopPropagation(); });
 
     // Remisiones como etiquetas
     const remIn = main.querySelector('#rem-in'), remList = main.querySelector('#rem-list');
@@ -1641,7 +1745,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         remisiones: [...B.remisiones], producto: B.producto,
         enviado: peso(B.enviado).t ? Math.round(peso(B.enviado).t * 1000) / 1000 : 0,
         recibido: peso(B.recibido).t ? Math.round(peso(B.recibido).t * 1000) / 1000 : 0,
-        llegada: B.llegada, descarga: B.descarga,
+        llegada: B.llegada, descarga: B.descarga, guardia: B.guardia.trim().replace(/\s+/g, ' '),
       };
     }
 
@@ -1654,6 +1758,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (!B.producto) e.producto = 'Elige el producto.';
       if (!peso(B.enviado).t) e.enviado = 'Escribe el peso de la remisión.';
       if (!peso(B.recibido).t) e.recibido = 'Escribe el peso de la báscula.';
+      if (!B.guardia.trim()) e.guardia = 'Escribe quién pesó la unidad.';
       if (!B.llegada) e.llegada = 'Indica cuándo llegó.';
       if (!B.descarga) e.descarga = 'Indica cuándo se descargó.';
       if (B.llegada && B.descarga && B.descarga < B.llegada) e.descarga = 'La descarga no puede ser antes de la llegada.';
@@ -1661,7 +1766,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     }
 
     function sync() {
-      ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga'].forEach((k) => (B[k] = val(k).value));
+      ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga', 'guardia'].forEach((k) => (B[k] = val(k).value));
       B.propiedad = (form.querySelector('[name=propiedad]:checked') || {}).value || 'propia';
       B.producto = (form.querySelector('[name=producto]:checked') || {}).value || '';
       ['enviado', 'recibido'].forEach((k) => {
@@ -1723,7 +1828,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           return `<li class="reg">
             ${MP.svgProducto(x.producto, 40)}
             <div class="reg__main"><strong>${esc(MP.prod(x.producto).nombre)} <span class="muted">· ${esc(MP.proc(x.procedencia).nombre)}</span></strong>
-              <span class="muted small"><span class="mono">${esc(x.id)}</span> · ${f.dt(x.llegada)} · <span class="mono">${esc(x.placas)}</span> · ${esc(x.chofer)}</span></div>
+              <span class="muted small"><span class="mono">${esc(x.id)}</span> · ${f.dt(x.llegada)} · <span class="mono">${esc(x.placas)}</span> · ${esc(x.chofer)}${x.guardia ? ` · pesó ${esc(x.guardia)}` : ''}</span></div>
             <div class="reg__dif num ${MP.difCls(c)}">${f.kg(c.dif * 1000)}<small>${f.pct(c.pct)}</small></div>
             <div class="reg__st">${x.estado === 'pendiente' ? MP.chip('muted', 'Pendiente de revisión', 'clock') : d ? MP.chip(d.tono, d.nombre) : ''}</div>
           </li>`;
@@ -1752,7 +1857,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const sinH = pend.filter((r) => r.nivel === 0);
 
       let lista = conH.filter((r) => (S.filtro === 'pendientes' ? r.x.estado === 'pendiente' : S.filtro === 'revisadas' ? r.x.estado === 'revisado' : true));
-      if (S.q) { const q = MP.norm(S.q); lista = lista.filter((r) => MP.norm([r.x.id, r.x.chofer, r.x.placas, MP.proc(r.x.procedencia).nombre, MP.prod(r.x.producto).nombre, ...(r.x.remisiones || [])].join(' ')).includes(q)); }
+      if (S.q) { const q = MP.norm(S.q); lista = lista.filter((r) => MP.norm([r.x.id, r.x.chofer, r.x.placas, MP.proc(r.x.procedencia).nombre, MP.prod(r.x.producto).nombre, r.x.guardia, ...(r.x.remisiones || [])].join(' ')).includes(q)); }
       lista.sort((a, b) => (S.orden === 'severidad' ? b.nivel - a.nivel || (a.x.descarga < b.x.descarga ? 1 : -1) : a.x.descarga < b.x.descarga ? 1 : -1));
       lista = lista.slice(0, S.filtro === 'pendientes' ? 999 : 150);
       if (!S.sel || !conH.some((r) => r.x.id === S.sel)) S.sel = (lista[0] && lista[0].x.id) || null;
@@ -1771,7 +1876,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               <div class="seg seg--sm" role="tablist" aria-label="Filtrar">
                 ${[['pendientes', `Pendientes <b>${pend.length}</b>`], ['revisadas', 'Revisadas'], ['todas', 'Todas']].map(([k, t]) => `<button role="tab" type="button" class="seg__b${S.filtro === k ? ' is-on' : ''}" aria-selected="${S.filtro === k}" data-f="${k}">${t}</button>`).join('')}
               </div>
-              <label class="buscar">${MP.icon('search')}<input type="search" id="q" placeholder="Chofer, placas, remisión…" value="${esc(S.q)}" aria-label="Buscar recepción"></label>
+              <label class="buscar">${MP.icon('search')}<input type="search" id="q" placeholder="Chofer, placas, guardia, remisión…" value="${esc(S.q)}" aria-label="Buscar recepción"></label>
               <label class="orden"><span class="sr-only">Ordenar</span><select id="orden"><option value="severidad"${S.orden === 'severidad' ? ' selected' : ''}>Más graves primero</option><option value="fecha"${S.orden === 'fecha' ? ' selected' : ''}>Más recientes primero</option></select></label>
             </div>
             <ul class="cola__list" id="cola" role="listbox" aria-label="Recepciones">
@@ -1842,13 +1947,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <div><span>Enviado</span><b class="num">${f.t(c.env)}</b></div>
           <div><span>Recibido</span><b class="num">${f.t(c.rec)}</b></div>
           <div class="${MP.difCls(c)}"><span>Diferencia</span><b class="num">${f.kg(c.dif * 1000)}</b><small class="num">${f.pct(c.pct)}</small></div>
-          <div class="${c.castigo$ > 0 ? 'v-danger' : ''}"><span>Castigo</span><b class="num">${c.castigo$ > 0 ? f.money(c.castigo$) : '$0'}</b><small class="num">${c.castigoT > 0 ? f.kgAbs(c.castigoT * 1000) + ' sobre tolerancia' : 'sin castigo'}</small></div>
+          <div class="${c.castigo$ > 0 ? 'v-danger' : ''}"><span>Castigo</span><b class="num">${c.castigoT > 0 && !p.precio ? 'Falta precio' : c.castigo$ > 0 ? f.money(c.castigo$) : '$0'}</b><small class="num">${c.castigoT > 0 ? f.kgAbs(c.castigoT * 1000) + ' sobre tolerancia' : 'sin castigo'}</small></div>
         </div>
         <div class="det__med">${MP.svgMedidor({ pct: c.pct, tol: p.tol, env: c.env, w: 520 })}<p class="explica">${MP.icon('info')}${esc(MP.explicaTol(c))}</p></div>
 
         <dl class="datos">
           <div><dt>Chofer</dt><dd><button class="link" data-ficha="chofer" data-k="${esc(x.chofer)}">${MP.avatar(x.chofer, 'avatar--sm')}${esc(x.chofer)}</button></dd></div>
           <div><dt>Placas</dt><dd><button class="link mono" data-ficha="placas" data-k="${esc(x.placas)}">${esc(x.placas)}</button></dd></div>
+          <div><dt>Pesó</dt><dd>${x.guardia ? `<button class="link" data-ficha="guardia" data-k="${esc(x.guardia)}">${esc(x.guardia)}</button>` : '<span class="muted">Sin registrar</span>'}</dd></div>
           <div><dt>Llegada</dt><dd>${f.dt(x.llegada)}</dd></div>
           <div><dt>Descarga</dt><dd>${f.dt(x.descarga)} <span class="muted">(${c.espera != null ? f.horas(c.espera) : '—'} de espera)</span></dd></div>
           <div><dt>Remisiones</dt><dd class="mono">${(x.remisiones || []).map(esc).join(', ')}</dd></div>
@@ -2028,7 +2134,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <li class="hz__it n${h.nivel}">
               <span class="hz__ico">${MP.icon(h.icon)}</span>
               <div class="hz__body"><strong>${esc(h.titulo)}</strong><p>${esc(h.texto)}</p></div>
-              ${h.id && ['chofer', 'placas', 'procedencia'].includes(h.tipo) ? `<button class="btn btn--ghost btn--sm" data-ficha="${h.tipo}" data-k="${esc(h.id)}">Ver ficha${MP.icon('arrow-right')}</button>` : h.tipo === 'recepcion' ? `<a class="btn btn--ghost btn--sm" href="#/revision?id=${esc(h.id)}">Abrir${MP.icon('arrow-right')}</a>` : ''}
+              ${h.id && ['chofer', 'placas', 'procedencia', 'guardia'].includes(h.tipo) ? `<button class="btn btn--ghost btn--sm" data-ficha="${h.tipo}" data-k="${esc(h.id)}">Ver ficha${MP.icon('arrow-right')}</button>` : h.tipo === 'recepcion' ? `<a class="btn btn--ghost btn--sm" href="#/revision?id=${esc(h.id)}">Abrir${MP.icon('arrow-right')}</a>` : ''}
             </li>`).join('')}</ol>` : `<p class="ok-line">${MP.icon('circle-check')}No se detectaron patrones en este periodo: las diferencias están dentro de lo normal.</p>`}
         </section>
 
@@ -2126,7 +2232,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       <tbody>${g.map((r) => {
         const rein = MP.esReincidente(r);
         return `<tr data-k="${esc(r.key)}" tabindex="0" class="${rein ? 'is-rein' : ''}">
-          <th scope="row"><span class="ent">${R.dim === 'chofer' ? MP.avatar(r.key, 'avatar--sm') : R.dim === 'producto' ? MP.svgProducto(r.key, 22) : ''}<span class="${R.dim === 'placas' ? 'mono' : ''}">${esc(r.label)}</span>${rein ? `<span class="tag-rein" title="Reincidente">${MP.icon('repeat')}</span>` : ''}</span></th>
+          <th scope="row"><span class="ent">${R.dim === 'chofer' || R.dim === 'guardia' ? MP.avatar(r.key, 'avatar--sm') : R.dim === 'producto' ? MP.svgProducto(r.key, 22) : ''}<span class="${R.dim === 'placas' ? 'mono' : ''}">${esc(r.label)}</span>${rein ? `<span class="tag-rein" title="Reincidente">${MP.icon('repeat')}</span>` : ''}</span></th>
           <td class="r num">${r.n}</td>
           <td class="r"><span class="barra" style="--p:${r.pctFuera}%"><span class="num">${r.fuera}</span><i></i><small class="num">${f.pctAbs(r.pctFuera)}</small></span></td>
           <td class="r num ${r.merma < -0.25 ? 'v-warn' : ''}">${f.pct(r.merma)}</td>
@@ -2246,7 +2352,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
 
-  const DESGLOSE = { chofer: ['procedencia', 'placas'], placas: ['chofer', 'procedencia'], procedencia: ['chofer', 'producto'], producto: ['procedencia', 'chofer'], propiedad: ['procedencia', 'producto'] };
+  const DESGLOSE = { guardia: ['chofer', 'procedencia'], chofer: ['procedencia', 'placas', 'guardia'], placas: ['chofer', 'procedencia'], procedencia: ['chofer', 'producto'], producto: ['procedencia', 'chofer'], propiedad: ['procedencia', 'producto'] };
 
   MP.ficha = function (dim, key) {
     const D = MP.DIMS[dim];
@@ -2257,7 +2363,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const resto = MP.resumen(todas.filter((x) => D.key(x) !== key));
     const rein = MP.esReincidente(s);
     const label = D.label(key);
-    const ilus = dim === 'chofer' ? MP.avatar(key, 'avatar--lg') : dim === 'placas' ? MP.svgCamion({ color: MP.prod(lista[0].producto).color, placas: key, estado: rein ? 'grave' : s.fuera ? 'fuera' : 'ok', carga: 0.9, w: 150 }) : dim === 'producto' ? MP.svgProducto(key, 52) : `<span class="ficha__ico">${MP.icon(D.icon)}</span>`;
+    const ilus = dim === 'chofer' || dim === 'guardia' ? MP.avatar(key, 'avatar--lg') : dim === 'placas' ? MP.svgCamion({ color: MP.prod(lista[0].producto).color, placas: key, estado: rein ? 'grave' : s.fuera ? 'fuera' : 'ok', carga: 0.9, w: 150 }) : dim === 'producto' ? MP.svgProducto(key, 52) : `<span class="ficha__ico">${MP.icon(D.icon)}</span>`;
     const veces = resto.merma < 0 ? s.merma / resto.merma : null;
     const revisadas = lista.filter((x) => x.revision);
     const castigos = revisadas.filter((x) => x.revision.dictamen === 'castigo-transportista').length;
@@ -2350,10 +2456,17 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <div class="bloque">
             <h3>Por producto</h3>
             <table class="tabla tabla--edit"><thead><tr><th scope="col">Producto</th><th scope="col" class="r">Tolerancia (%)</th><th scope="col" class="r">Precio por tonelada</th><th scope="col" class="r">Tolerancia en una carga de 34 t</th></tr></thead>
-            <tbody>${MP.PRODUCTOS.map((p) => `<tr><th scope="row"><span class="ent">${MP.svgProducto(p.id, 24)}${esc(p.nombre)}</span></th>
+            <tbody>${MP.PRODUCTOS.map((p) => `<tr><th scope="row"><span class="ent">${MP.svgProducto(p.id, 24)}${esc(p.nombre)}${p.nuevo ? (p.precio ? MP.chip('info', 'Nuevo') : MP.chip('warn', 'Nuevo · falta precio', 'triangle-alert')) : ''}</span>${p.nuevo ? `<small class="alta-info">Alta: ${esc(p.por || 'almacén')}, ${MP.f.dateS(p.alta)} · ${esc((MP.TIPOS.find((t) => t.id === p.tipo) || {}).nombre || '')}</small>` : ''}</th>
               <td class="r"><input class="mono r" name="tol-${p.id}" type="number" step="0.01" min="0" max="5" value="${p.tol}" aria-label="Tolerancia de ${esc(p.nombre)}"></td>
               <td class="r"><span class="unidad unidad--pre"><b>$</b><input class="mono r" name="pre-${p.id}" type="number" step="50" min="0" value="${p.precio}" aria-label="Precio por tonelada de ${esc(p.nombre)}"></span></td>
               <td class="r num muted" data-kg="${p.id}">${f.kgAbs(34 * p.tol * 10)}</td></tr>`).join('')}</tbody></table>
+            <div class="alta alta--aj">
+              <div class="campos campos--3">
+                <label class="campo"><span>Agregar insumo</span><input id="aj-nombre" maxlength="40" placeholder="Nombre del insumo"><small class="err" id="aj-err"></small></label>
+                <label class="campo"><span>Cómo viene</span><select id="aj-tipo">${MP.TIPOS.map((t) => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select></label>
+                <div class="campo"><span aria-hidden="true">&nbsp;</span><button type="button" class="btn btn--ghost" id="aj-add">${MP.icon('plus')}Agregar</button></div>
+              </div>
+            </div>
           </div>
           <div class="bloque">
             <h3>Reglas de revisión</h3>
@@ -2368,10 +2481,19 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       </section>`;
       MP.icons(main);
       const form = main.querySelector('#f-aj');
+      const addAj = () => {
+        const res = MP.store.agregarInsumo(main.querySelector('#aj-nombre').value, main.querySelector('#aj-tipo').value, 'Jefe de Seguridad Industrial');
+        if (res.error) { main.querySelector('#aj-err').textContent = res.error; main.querySelector('#aj-nombre').focus(); return; }
+        MP.toast(`${res.prod.nombre} agregado`, 'Escribe su precio por tonelada y guarda los cambios.'); MP.refresh();
+        const inp = document.querySelector(`[name="pre-${res.prod.id}"]`); if (inp) inp.focus();
+      };
+      main.querySelector('#aj-add').addEventListener('click', addAj);
+      main.querySelector('#aj-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addAj(); } });
       form.addEventListener('input', (e) => { const m = e.target.name && e.target.name.match(/^tol-(.+)/); if (m) main.querySelector(`[data-kg="${m[1]}"]`).textContent = f.kgAbs(34 * (+e.target.value || 0) * 10); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         st.productos = MP.PRODUCTOS.map((p) => ({ id: p.id, tol: Math.max(0, +form.elements[`tol-${p.id}`].value || 0), precio: Math.max(0, +form.elements[`pre-${p.id}`].value || 0) }));
+        (st.productosExtra || []).forEach((x) => { const c = st.productos.find((k) => k.id === x.id); if (c) { x.tol = c.tol; x.precio = c.precio; } });
         ['esperaHoras', 'reincidenciaEventos', 'reincidenciaDias'].forEach((k) => (aj[k] = Math.max(1, +form.elements[k].value || MP.AJUSTES_BASE[k])));
         MP.store.save();
         MP.toast('Cambios guardados', 'Los reportes y revisiones ya usan los nuevos valores.');

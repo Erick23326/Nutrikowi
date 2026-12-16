@@ -80,7 +80,7 @@
     if (c.dif === 0) return `${base} Llegó exactamente lo enviado.`;
     if (c.estadoTol === 'ok') return `${base} ${c.dif < 0 ? `Faltaron ${dif} kg` : `Sobraron ${dif} kg`}: está dentro de lo permitido, no hay castigo.`;
     if (c.estadoTol === 'sobrante') return `${base} Sobraron ${dif} kg, más de lo permitido: hay que revisar la báscula o la remisión.`;
-    return `${base} Faltaron ${dif} kg: ${f.n(Math.round(c.castigoT * 1000))} kg de más, que se cobran como castigo (${f.money(c.castigo$)}).`;
+    return `${base} Faltaron ${dif} kg: ${f.n(Math.round(c.castigoT * 1000))} kg de más, que se cobran como castigo (${p.precio ? f.money(c.castigo$) : 'falta capturar el precio de este insumo para calcular el monto'}).`;
   };
 
   // Glifo de producto: costal, montón de grano, bidón o polvo.

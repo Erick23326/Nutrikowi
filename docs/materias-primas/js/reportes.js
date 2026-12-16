@@ -61,7 +61,7 @@
             <li class="hz__it n${h.nivel}">
               <span class="hz__ico">${MP.icon(h.icon)}</span>
               <div class="hz__body"><strong>${esc(h.titulo)}</strong><p>${esc(h.texto)}</p></div>
-              ${h.id && ['chofer', 'placas', 'procedencia'].includes(h.tipo) ? `<button class="btn btn--ghost btn--sm" data-ficha="${h.tipo}" data-k="${esc(h.id)}">Ver ficha${MP.icon('arrow-right')}</button>` : h.tipo === 'recepcion' ? `<a class="btn btn--ghost btn--sm" href="#/revision?id=${esc(h.id)}">Abrir${MP.icon('arrow-right')}</a>` : ''}
+              ${h.id && ['chofer', 'placas', 'procedencia', 'guardia'].includes(h.tipo) ? `<button class="btn btn--ghost btn--sm" data-ficha="${h.tipo}" data-k="${esc(h.id)}">Ver ficha${MP.icon('arrow-right')}</button>` : h.tipo === 'recepcion' ? `<a class="btn btn--ghost btn--sm" href="#/revision?id=${esc(h.id)}">Abrir${MP.icon('arrow-right')}</a>` : ''}
             </li>`).join('')}</ol>` : `<p class="ok-line">${MP.icon('circle-check')}No se detectaron patrones en este periodo: las diferencias están dentro de lo normal.</p>`}
         </section>
 
@@ -159,7 +159,7 @@
       <tbody>${g.map((r) => {
         const rein = MP.esReincidente(r);
         return `<tr data-k="${esc(r.key)}" tabindex="0" class="${rein ? 'is-rein' : ''}">
-          <th scope="row"><span class="ent">${R.dim === 'chofer' ? MP.avatar(r.key, 'avatar--sm') : R.dim === 'producto' ? MP.svgProducto(r.key, 22) : ''}<span class="${R.dim === 'placas' ? 'mono' : ''}">${esc(r.label)}</span>${rein ? `<span class="tag-rein" title="Reincidente">${MP.icon('repeat')}</span>` : ''}</span></th>
+          <th scope="row"><span class="ent">${R.dim === 'chofer' || R.dim === 'guardia' ? MP.avatar(r.key, 'avatar--sm') : R.dim === 'producto' ? MP.svgProducto(r.key, 22) : ''}<span class="${R.dim === 'placas' ? 'mono' : ''}">${esc(r.label)}</span>${rein ? `<span class="tag-rein" title="Reincidente">${MP.icon('repeat')}</span>` : ''}</span></th>
           <td class="r num">${r.n}</td>
           <td class="r"><span class="barra" style="--p:${r.pctFuera}%"><span class="num">${r.fuera}</span><i></i><small class="num">${f.pctAbs(r.pctFuera)}</small></span></td>
           <td class="r num ${r.merma < -0.25 ? 'v-warn' : ''}">${f.pct(r.merma)}</td>

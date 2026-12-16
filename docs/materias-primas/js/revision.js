@@ -14,7 +14,7 @@
       const sinH = pend.filter((r) => r.nivel === 0);
 
       let lista = conH.filter((r) => (S.filtro === 'pendientes' ? r.x.estado === 'pendiente' : S.filtro === 'revisadas' ? r.x.estado === 'revisado' : true));
-      if (S.q) { const q = MP.norm(S.q); lista = lista.filter((r) => MP.norm([r.x.id, r.x.chofer, r.x.placas, MP.proc(r.x.procedencia).nombre, MP.prod(r.x.producto).nombre, ...(r.x.remisiones || [])].join(' ')).includes(q)); }
+      if (S.q) { const q = MP.norm(S.q); lista = lista.filter((r) => MP.norm([r.x.id, r.x.chofer, r.x.placas, MP.proc(r.x.procedencia).nombre, MP.prod(r.x.producto).nombre, r.x.guardia, ...(r.x.remisiones || [])].join(' ')).includes(q)); }
       lista.sort((a, b) => (S.orden === 'severidad' ? b.nivel - a.nivel || (a.x.descarga < b.x.descarga ? 1 : -1) : a.x.descarga < b.x.descarga ? 1 : -1));
       lista = lista.slice(0, S.filtro === 'pendientes' ? 999 : 150);
       if (!S.sel || !conH.some((r) => r.x.id === S.sel)) S.sel = (lista[0] && lista[0].x.id) || null;
@@ -33,7 +33,7 @@
               <div class="seg seg--sm" role="tablist" aria-label="Filtrar">
                 ${[['pendientes', `Pendientes <b>${pend.length}</b>`], ['revisadas', 'Revisadas'], ['todas', 'Todas']].map(([k, t]) => `<button role="tab" type="button" class="seg__b${S.filtro === k ? ' is-on' : ''}" aria-selected="${S.filtro === k}" data-f="${k}">${t}</button>`).join('')}
               </div>
-              <label class="buscar">${MP.icon('search')}<input type="search" id="q" placeholder="Chofer, placas, remisión…" value="${esc(S.q)}" aria-label="Buscar recepción"></label>
+              <label class="buscar">${MP.icon('search')}<input type="search" id="q" placeholder="Chofer, placas, guardia, remisión…" value="${esc(S.q)}" aria-label="Buscar recepción"></label>
               <label class="orden"><span class="sr-only">Ordenar</span><select id="orden"><option value="severidad"${S.orden === 'severidad' ? ' selected' : ''}>Más graves primero</option><option value="fecha"${S.orden === 'fecha' ? ' selected' : ''}>Más recientes primero</option></select></label>
             </div>
             <ul class="cola__list" id="cola" role="listbox" aria-label="Recepciones">
@@ -104,13 +104,14 @@
           <div><span>Enviado</span><b class="num">${f.t(c.env)}</b></div>
           <div><span>Recibido</span><b class="num">${f.t(c.rec)}</b></div>
           <div class="${MP.difCls(c)}"><span>Diferencia</span><b class="num">${f.kg(c.dif * 1000)}</b><small class="num">${f.pct(c.pct)}</small></div>
-          <div class="${c.castigo$ > 0 ? 'v-danger' : ''}"><span>Castigo</span><b class="num">${c.castigo$ > 0 ? f.money(c.castigo$) : '$0'}</b><small class="num">${c.castigoT > 0 ? f.kgAbs(c.castigoT * 1000) + ' sobre tolerancia' : 'sin castigo'}</small></div>
+          <div class="${c.castigo$ > 0 ? 'v-danger' : ''}"><span>Castigo</span><b class="num">${c.castigoT > 0 && !p.precio ? 'Falta precio' : c.castigo$ > 0 ? f.money(c.castigo$) : '$0'}</b><small class="num">${c.castigoT > 0 ? f.kgAbs(c.castigoT * 1000) + ' sobre tolerancia' : 'sin castigo'}</small></div>
         </div>
         <div class="det__med">${MP.svgMedidor({ pct: c.pct, tol: p.tol, env: c.env, w: 520 })}<p class="explica">${MP.icon('info')}${esc(MP.explicaTol(c))}</p></div>
 
         <dl class="datos">
           <div><dt>Chofer</dt><dd><button class="link" data-ficha="chofer" data-k="${esc(x.chofer)}">${MP.avatar(x.chofer, 'avatar--sm')}${esc(x.chofer)}</button></dd></div>
           <div><dt>Placas</dt><dd><button class="link mono" data-ficha="placas" data-k="${esc(x.placas)}">${esc(x.placas)}</button></dd></div>
+          <div><dt>Pesó</dt><dd>${x.guardia ? `<button class="link" data-ficha="guardia" data-k="${esc(x.guardia)}">${esc(x.guardia)}</button>` : '<span class="muted">Sin registrar</span>'}</dd></div>
           <div><dt>Llegada</dt><dd>${f.dt(x.llegada)}</dd></div>
           <div><dt>Descarga</dt><dd>${f.dt(x.descarga)} <span class="muted">(${c.espera != null ? f.horas(c.espera) : '—'} de espera)</span></dd></div>
           <div><dt>Remisiones</dt><dd class="mono">${(x.remisiones || []).map(esc).join(', ')}</dd></div>

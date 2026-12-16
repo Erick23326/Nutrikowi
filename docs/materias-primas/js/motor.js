@@ -81,7 +81,7 @@
     if (c.env > 0 && c.rec > 0) {
       if (c.estadoTol === 'grave' || c.estadoTol === 'fuera') {
         add(c.estadoTol === 'grave' ? 3 : 2, 'tolerancia', `Faltante de ${MP.f.kgAbs(c.faltante * 1000)} (${MP.f.pct(c.pct)})`,
-          `La tolerancia para ${c.prod.nombre.toLowerCase()} es ${MP.f.n2(c.prod.tol)} % (${MP.f.kgAbs(c.tolT * 1000)}). Castigo: ${MP.f.kgAbs(c.castigoT * 1000)}, ${MP.f.money(c.castigo$)}.`);
+          `La tolerancia para ${c.prod.nombre.toLowerCase()} es ${MP.f.n2(c.prod.tol)} % (${MP.f.kgAbs(c.tolT * 1000)}). Castigo: ${MP.f.kgAbs(c.castigoT * 1000)}, ${c.prod.precio ? MP.f.money(c.castigo$) : 'monto pendiente: el insumo no tiene precio'}.`);
       } else if (c.estadoTol === 'sobrante') {
         add(2, 'sobrante', `Llegó más de lo enviado: ${MP.f.kg(c.dif * 1000)}`, 'Un sobrante no es ganancia: suele indicar báscula descalibrada o una remisión mal capturada. Verificar ambas.');
       }
@@ -92,6 +92,8 @@
       if (c.espera < 0) add(3, 'fechas', 'La descarga es anterior a la llegada', 'Corregir las fechas: así no se puede calcular el tiempo de espera.');
       else if (c.espera > aj.esperaHoras) add(1, 'espera', `Esperó ${MP.f.horas(c.espera)} para descargar`, 'Las esperas largas aumentan la merma por humedad y la exposición de la carga.');
     }
+
+    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Tolerancias y precios para poder valorizar el castigo.');
 
     // Remisión duplicada
     (x.remisiones || []).forEach((rem) => {
@@ -170,6 +172,7 @@
     placas: { t: 'Placas', plural: 'Unidades', key: (x) => x.placas, label: (k) => k, icon: 'truck' },
     procedencia: { t: 'Procedencia', plural: 'Procedencias', key: (x) => x.procedencia, label: (k) => MP.proc(k).nombre, icon: 'warehouse' },
     producto: { t: 'Producto', plural: 'Productos', key: (x) => x.producto, label: (k) => MP.prod(k).nombre, icon: 'wheat' },
+    guardia: { t: 'Guardia que pesó', plural: 'Guardias', key: (x) => x.guardia || 'Sin registrar', label: (k) => k, icon: 'user-check' },
     propiedad: { t: 'Propiedad', plural: 'Propiedad', key: (x) => x.propiedad, label: (k) => MP.prop(k).nombre, icon: 'badge-check' },
   };
 
@@ -317,6 +320,16 @@
       texto: `${a.id} (${f.date(a.llegada)}, ${a.chofer}) y ${b.id} (${f.date(b.llegada)}, ${b.chofer}). Puede ser un error de captura o un intento de justificar carga que no llegó.`,
       valor: 0,
     }));
+
+    // 7b. Guardia con sobrantes concentrados (báscula o procedimiento de pesaje)
+    if (total.sobrantes >= 3) MP.agrupar(lista, 'guardia').forEach((g) => {
+      if (g.sobrantes >= 3 && g.sobrantes / total.sobrantes >= 0.5) out.push({
+        nivel: 2, tipo: 'guardia', id: g.key, icon: 'scale',
+        titulo: `${g.key} pesó ${g.sobrantes} de los ${total.sobrantes} sobrantes`,
+        texto: `Pesó ${f.pctAbs((g.n / total.n) * 100)} de las recepciones pero concentra ${f.pctAbs((g.sobrantes / total.sobrantes) * 100)} de los sobrantes. Revisar la calibración de la báscula en su turno y cómo registra el peso (tara, unidad con chofer arriba, lectura antes de estabilizar).`,
+        valor: 0,
+      });
+    });
 
     // 7. Sobrantes
     if (total.sobrantes) out.push({

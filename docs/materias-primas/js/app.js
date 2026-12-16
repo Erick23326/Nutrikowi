@@ -20,10 +20,17 @@
           <div class="bloque">
             <h3>Por producto</h3>
             <table class="tabla tabla--edit"><thead><tr><th scope="col">Producto</th><th scope="col" class="r">Tolerancia (%)</th><th scope="col" class="r">Precio por tonelada</th><th scope="col" class="r">Tolerancia en una carga de 34 t</th></tr></thead>
-            <tbody>${MP.PRODUCTOS.map((p) => `<tr><th scope="row"><span class="ent">${MP.svgProducto(p.id, 24)}${esc(p.nombre)}</span></th>
+            <tbody>${MP.PRODUCTOS.map((p) => `<tr><th scope="row"><span class="ent">${MP.svgProducto(p.id, 24)}${esc(p.nombre)}${p.nuevo ? (p.precio ? MP.chip('info', 'Nuevo') : MP.chip('warn', 'Nuevo · falta precio', 'triangle-alert')) : ''}</span>${p.nuevo ? `<small class="alta-info">Alta: ${esc(p.por || 'almacén')}, ${MP.f.dateS(p.alta)} · ${esc((MP.TIPOS.find((t) => t.id === p.tipo) || {}).nombre || '')}</small>` : ''}</th>
               <td class="r"><input class="mono r" name="tol-${p.id}" type="number" step="0.01" min="0" max="5" value="${p.tol}" aria-label="Tolerancia de ${esc(p.nombre)}"></td>
               <td class="r"><span class="unidad unidad--pre"><b>$</b><input class="mono r" name="pre-${p.id}" type="number" step="50" min="0" value="${p.precio}" aria-label="Precio por tonelada de ${esc(p.nombre)}"></span></td>
               <td class="r num muted" data-kg="${p.id}">${f.kgAbs(34 * p.tol * 10)}</td></tr>`).join('')}</tbody></table>
+            <div class="alta alta--aj">
+              <div class="campos campos--3">
+                <label class="campo"><span>Agregar insumo</span><input id="aj-nombre" maxlength="40" placeholder="Nombre del insumo"><small class="err" id="aj-err"></small></label>
+                <label class="campo"><span>Cómo viene</span><select id="aj-tipo">${MP.TIPOS.map((t) => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select></label>
+                <div class="campo"><span aria-hidden="true">&nbsp;</span><button type="button" class="btn btn--ghost" id="aj-add">${MP.icon('plus')}Agregar</button></div>
+              </div>
+            </div>
           </div>
           <div class="bloque">
             <h3>Reglas de revisión</h3>
@@ -38,10 +45,19 @@
       </section>`;
       MP.icons(main);
       const form = main.querySelector('#f-aj');
+      const addAj = () => {
+        const res = MP.store.agregarInsumo(main.querySelector('#aj-nombre').value, main.querySelector('#aj-tipo').value, 'Jefe de Seguridad Industrial');
+        if (res.error) { main.querySelector('#aj-err').textContent = res.error; main.querySelector('#aj-nombre').focus(); return; }
+        MP.toast(`${res.prod.nombre} agregado`, 'Escribe su precio por tonelada y guarda los cambios.'); MP.refresh();
+        const inp = document.querySelector(`[name="pre-${res.prod.id}"]`); if (inp) inp.focus();
+      };
+      main.querySelector('#aj-add').addEventListener('click', addAj);
+      main.querySelector('#aj-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addAj(); } });
       form.addEventListener('input', (e) => { const m = e.target.name && e.target.name.match(/^tol-(.+)/); if (m) main.querySelector(`[data-kg="${m[1]}"]`).textContent = f.kgAbs(34 * (+e.target.value || 0) * 10); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         st.productos = MP.PRODUCTOS.map((p) => ({ id: p.id, tol: Math.max(0, +form.elements[`tol-${p.id}`].value || 0), precio: Math.max(0, +form.elements[`pre-${p.id}`].value || 0) }));
+        (st.productosExtra || []).forEach((x) => { const c = st.productos.find((k) => k.id === x.id); if (c) { x.tol = c.tol; x.precio = c.precio; } });
         ['esperaHoras', 'reincidenciaEventos', 'reincidenciaDias'].forEach((k) => (aj[k] = Math.max(1, +form.elements[k].value || MP.AJUSTES_BASE[k])));
         MP.store.save();
         MP.toast('Cambios guardados', 'Los reportes y revisiones ya usan los nuevos valores.');

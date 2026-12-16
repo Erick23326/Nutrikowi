@@ -563,3 +563,21 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 /* Explicación en palabras bajo el medidor */
 .explica { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; color: var(--ink-2); }
 .explica svg.lucide { color: var(--steel); margin-top: 2px; }
+
+/* Alta de insumo y guardia */
+.prod-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border: 1.5px dashed var(--line-2); border-radius: var(--r); background: transparent; color: var(--ink-2); font-weight: 600; font-size: 14px; transition: border-color .15s, background .15s, color .15s; }
+.prod-add:hover { border-color: var(--brand); color: var(--brand-700); background: var(--brand-50); }
+.prod-add[aria-expanded="true"] { border-style: solid; border-color: var(--brand); color: var(--brand-700); background: var(--brand-50); }
+.prod__nuevo { display: block; font-size: 11.5px; font-weight: 600; color: var(--steel); }
+.alta { border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--r-lg); padding: 16px; display: grid; gap: 14px; animation: entra .22s var(--ease-out); }
+.alta__head { display: flex; gap: 12px; align-items: flex-start; }
+.alta__head > svg.lucide { color: var(--brand-600); width: 22px; height: 22px; margin-top: 1px; }
+.alta__head p { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+.alta__acc { display: flex; justify-content: flex-end; gap: 8px; }
+.seg--tipo { display: flex; }
+.seg--tipo .seg__op span { padding: 9px 6px; font-size: 13.5px; }
+.campo--guardia { max-width: calc(50% - 9px); }
+.alta--aj { margin-top: 16px; background: var(--surface-2); }
+.alta-info { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+.tabla--edit .ent .chip { margin-left: 4px; }
+@media (max-width: 720px) { .campo--guardia { max-width: none; } .seg--tipo { flex-wrap: wrap; } .seg--tipo .seg__op { flex: 1 1 45%; } }

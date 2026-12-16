@@ -2,7 +2,8 @@
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
 
-  const borrador = () => ({ placas: '', chofer: '', procedencia: '', propiedad: 'propia', remisiones: [], producto: '', enviado: '', recibido: '', llegada: '', descarga: '' });
+  const borrador = () => ({ placas: '', chofer: '', procedencia: '', propiedad: 'propia', remisiones: [], producto: '', enviado: '', recibido: '', llegada: '', descarga: '', guardia: '' });
+  let altaAbierta = false;
   let B = borrador();
 
   // Interpreta pesos: acepta toneladas (34.52) o kilogramos (34520)
@@ -75,7 +76,18 @@
             <fieldset class="grupo">
               <legend><span class="grupo__n">3</span>Producto y pesos</legend>
               <div class="prods" role="radiogroup" aria-label="Producto">
-                ${MP.PRODUCTOS.map((p) => `<label class="prod"><input type="radio" name="producto" value="${p.id}"><span class="prod__in">${MP.svgProducto(p.id, 34)}<span>${esc(p.nombre)}</span></span></label>`).join('')}
+                ${MP.PRODUCTOS.map((p) => `<label class="prod"><input type="radio" name="producto" value="${p.id}"><span class="prod__in">${MP.svgProducto(p.id, 34)}<span>${esc(p.nombre)}${p.nuevo ? '<small class="prod__nuevo">Nuevo</small>' : ''}</span></span></label>`).join('')}
+                <button type="button" class="prod-add" id="btn-alta" aria-expanded="${altaAbierta}" aria-controls="alta">${MP.icon('plus')}<span>Otro insumo</span></button>
+              </div>
+              <div class="alta" id="alta"${altaAbierta ? '' : ' hidden'}>
+                <div class="alta__head">${MP.icon('package-plus')}<div><strong>Agregar un insumo que no está en la lista</strong><p>Se agrega para todos. El Jefe de Seguridad Industrial confirmará su tolerancia y su precio.</p></div></div>
+                <div class="campos campos--2">
+                  <label class="campo"><span>Nombre del insumo</span><input id="alta-nombre" maxlength="40" placeholder="Ej. Melaza de caña"><small class="err" id="alta-err"></small></label>
+                  <div class="campo"><span id="lbl-tipo">Cómo viene</span>
+                    <div class="seg seg--tipo" role="radiogroup" aria-labelledby="lbl-tipo">${MP.TIPOS.map((t, i) => `<label class="seg__op"><input type="radio" name="alta-tipo" value="${t.id}"${i === 0 ? ' checked' : ''}><span>${esc(t.nombre)}</span></label>`).join('')}</div>
+                  </div>
+                </div>
+                <div class="alta__acc"><button type="button" class="btn btn--ghost btn--sm" id="alta-cancel">Cancelar</button><button type="button" class="btn btn--primary btn--sm" id="alta-ok">${MP.icon('plus')}Agregar y elegir</button></div>
               </div>
               <small class="err" data-err="producto"></small>
               <div class="campos campos--2 pesos">
@@ -90,6 +102,10 @@
                   <small class="err" data-err="recibido"></small>
                 </label>
               </div>
+              <label class="campo campo--guardia"><span>Guardia que pesó <em>en la báscula de planta</em></span>
+                <div class="rel"><input name="guardia" placeholder="Nombre del guardia" required maxlength="60"></div>
+                <small class="err" data-err="guardia"></small>
+              </label>
             </fieldset>
 
             <fieldset class="grupo">
@@ -126,7 +142,7 @@
     const val = (n) => form.elements[n];
 
     // Rellenar con el borrador vigente
-    ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga'].forEach((k) => (val(k).value = B[k]));
+    ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga', 'guardia'].forEach((k) => (val(k).value = B[k]));
     form.querySelectorAll('[name=propiedad]').forEach((r) => (r.checked = r.value === B.propiedad));
     form.querySelectorAll('[name=producto]').forEach((r) => (r.checked = r.value === B.producto));
 
@@ -139,6 +155,28 @@
     const choferesConocidos = () => [...new Set(st.recepciones.map((x) => x.chofer))].sort().map((n) => ({ t: n }));
     MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value) { val('chofer').value = s.chofer; sync(); } });
     MP.sugerir(val('chofer'), choferesConocidos);
+    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(x.guardia, (c.get(x.guardia) || 0) + 1)); MP.GUARDIAS.forEach((g) => c.has(g) || c.set(g, 0)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t })); };
+    MP.sugerir(val('guardia'), guardiasConocidos);
+
+    // Alta de insumo
+    const alta = main.querySelector('#alta'), btnAlta = main.querySelector('#btn-alta');
+    const abrirAlta = (on) => { altaAbierta = on; alta.hidden = !on; btnAlta.setAttribute('aria-expanded', on); if (on) main.querySelector('#alta-nombre').focus(); };
+    btnAlta.addEventListener('click', () => abrirAlta(!altaAbierta));
+    main.querySelector('#alta-cancel').addEventListener('click', () => { abrirAlta(false); btnAlta.focus(); });
+    const confirmarAlta = () => {
+      const nombre = main.querySelector('#alta-nombre').value;
+      const tipo = (main.querySelector('[name=alta-tipo]:checked') || {}).value;
+      const res = MP.store.agregarInsumo(nombre, tipo, 'Almacenista turno A');
+      const err = main.querySelector('#alta-err');
+      if (res.error) { err.textContent = res.error; main.querySelector('#alta-nombre').setAttribute('aria-invalid', 'true'); main.querySelector('#alta-nombre').focus(); return; }
+      sync(); B.producto = res.prod.id; altaAbierta = false;
+      MP.views.registrar.render(main);
+      MP.toast(`${res.prod.nombre} agregado`, `Tolerancia provisional de ${MP.f.n2(res.prod.tol)} %. El jefe confirmará tolerancia y precio.`);
+      const r = main.querySelector(`[name=producto][value="${res.prod.id}"]`); if (r) r.focus();
+    };
+    main.querySelector('#alta-ok').addEventListener('click', confirmarAlta);
+    main.querySelector('#alta-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmarAlta(); } });
+    main.querySelector('#alta-nombre').addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); main.querySelector('#alta-err').textContent = ''; e.stopPropagation(); });
 
     // Remisiones como etiquetas
     const remIn = main.querySelector('#rem-in'), remList = main.querySelector('#rem-list');
@@ -198,7 +236,7 @@
         remisiones: [...B.remisiones], producto: B.producto,
         enviado: peso(B.enviado).t ? Math.round(peso(B.enviado).t * 1000) / 1000 : 0,
         recibido: peso(B.recibido).t ? Math.round(peso(B.recibido).t * 1000) / 1000 : 0,
-        llegada: B.llegada, descarga: B.descarga,
+        llegada: B.llegada, descarga: B.descarga, guardia: B.guardia.trim().replace(/\s+/g, ' '),
       };
     }
 
@@ -211,6 +249,7 @@
       if (!B.producto) e.producto = 'Elige el producto.';
       if (!peso(B.enviado).t) e.enviado = 'Escribe el peso de la remisión.';
       if (!peso(B.recibido).t) e.recibido = 'Escribe el peso de la báscula.';
+      if (!B.guardia.trim()) e.guardia = 'Escribe quién pesó la unidad.';
       if (!B.llegada) e.llegada = 'Indica cuándo llegó.';
       if (!B.descarga) e.descarga = 'Indica cuándo se descargó.';
       if (B.llegada && B.descarga && B.descarga < B.llegada) e.descarga = 'La descarga no puede ser antes de la llegada.';
@@ -218,7 +257,7 @@
     }
 
     function sync() {
-      ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga'].forEach((k) => (B[k] = val(k).value));
+      ['placas', 'chofer', 'procedencia', 'enviado', 'recibido', 'llegada', 'descarga', 'guardia'].forEach((k) => (B[k] = val(k).value));
       B.propiedad = (form.querySelector('[name=propiedad]:checked') || {}).value || 'propia';
       B.producto = (form.querySelector('[name=producto]:checked') || {}).value || '';
       ['enviado', 'recibido'].forEach((k) => {
@@ -280,7 +319,7 @@
           return `<li class="reg">
             ${MP.svgProducto(x.producto, 40)}
             <div class="reg__main"><strong>${esc(MP.prod(x.producto).nombre)} <span class="muted">· ${esc(MP.proc(x.procedencia).nombre)}</span></strong>
-              <span class="muted small"><span class="mono">${esc(x.id)}</span> · ${f.dt(x.llegada)} · <span class="mono">${esc(x.placas)}</span> · ${esc(x.chofer)}</span></div>
+              <span class="muted small"><span class="mono">${esc(x.id)}</span> · ${f.dt(x.llegada)} · <span class="mono">${esc(x.placas)}</span> · ${esc(x.chofer)}${x.guardia ? ` · pesó ${esc(x.guardia)}` : ''}</span></div>
             <div class="reg__dif num ${MP.difCls(c)}">${f.kg(c.dif * 1000)}<small>${f.pct(c.pct)}</small></div>
             <div class="reg__st">${x.estado === 'pendiente' ? MP.chip('muted', 'Pendiente de revisión', 'clock') : d ? MP.chip(d.tono, d.nombre) : ''}</div>
           </li>`;
