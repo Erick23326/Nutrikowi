@@ -183,8 +183,9 @@ guardan en el navegador y se pueden borrar con *Restablecer demostración*.
 
 ## Prototipo: Control de materias primas
 
-Vista previa en `docs/materias-primas/` (se abre con doble clic en `docs/materias-primas/index.html`;
-usa Chart.js, Lucide, fuentes y logotipo de `docs/plataforma/`). Con GitHub Pages queda en
+Vista previa en `docs/materias-primas/`. **`docs/materias-primas/NUTRIKOWI-materias-primas.html`** es
+un solo archivo con todo incluido: se abre con doble clic y funciona sin internet. (`index.html`
+usa Chart.js, Lucide, fuentes y logotipo de `docs/plataforma/`.) Con GitHub Pages queda en
 **https://sebas04l.github.io/Nutrikowi/materias-primas/**. Todos los datos son ficticios.
 
 - **Almacenista**: registra la recepción (llegada, descarga, producto, remisiones, enviado,
