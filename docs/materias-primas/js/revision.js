@@ -106,7 +106,7 @@
           <div class="${MP.difCls(c)}"><span>Diferencia</span><b class="num">${f.kg(c.dif * 1000)}</b><small class="num">${f.pct(c.pct)}</small></div>
           <div class="${c.castigo$ > 0 ? 'v-danger' : ''}"><span>Castigo</span><b class="num">${c.castigo$ > 0 ? f.money(c.castigo$) : '$0'}</b><small class="num">${c.castigoT > 0 ? f.kgAbs(c.castigoT * 1000) + ' sobre tolerancia' : 'sin castigo'}</small></div>
         </div>
-        <div class="det__med">${MP.svgMedidor({ pct: c.pct, tol: p.tol, w: 520 })}</div>
+        <div class="det__med">${MP.svgMedidor({ pct: c.pct, tol: p.tol, env: c.env, w: 520 })}<p class="explica">${MP.icon('info')}${esc(MP.explicaTol(c))}</p></div>
 
         <dl class="datos">
           <div><dt>Chofer</dt><dd><button class="link" data-ficha="chofer" data-k="${esc(x.chofer)}">${MP.avatar(x.chofer, 'avatar--sm')}${esc(x.chofer)}</button></dd></div>

@@ -255,8 +255,8 @@
           <em class="num">${listo ? f.pct(c.pct) : ''}</em>
         </div>
       </div>
-      ${prod ? `<div class="bascula__med">${MP.svgMedidor({ pct: listo ? c.pct : null, tol: prod.tol, w: 460 })}</div>` : ''}
-      ${listo ? `<div class="veredicto veredicto--${L.tono}">${MP.icon(L.icon)}<div><strong>${L.t}</strong><p>${c.castigoT > 0 ? `Castigo: ${f.kgAbs(c.castigoT * 1000)} por encima de la tolerancia, ${f.money(c.castigo$)}.` : c.estadoTol === 'sobrante' ? 'Llegó más de lo enviado. Revisa la remisión.' : `Tolerancia de ${f.n2(prod.tol)} % (${f.kgAbs(c.tolT * 1000)}).`}</p></div></div>` : `<p class="bascula__wait">${MP.icon('scale')}Cuando escribas los dos pesos y el producto verás aquí la diferencia.</p>`}
+      ${prod ? `<div class="bascula__med">${MP.svgMedidor({ pct: listo ? c.pct : null, tol: prod.tol, env: r.enviado || 0, w: 460 })}</div>` : ''}
+      ${listo ? `<div class="veredicto veredicto--${L.tono}">${MP.icon(L.icon)}<div><strong>${L.t}</strong><p>${esc(MP.explicaTol(c))}</p></div></div>` : `<p class="bascula__wait">${MP.icon('scale')}Cuando escribas los dos pesos y el producto verás aquí la diferencia.</p>`}
       <div class="revisara">
         <h3>${hall.length ? `El sistema avisará de ${hall.length} punto${hall.length > 1 ? 's' : ''}` : 'Sin avisos por ahora'}</h3>
         ${hall.length ? `<ul>${hall.map((h) => `<li class="n${h.nivel}">${MP.icon(h.nivel >= 3 ? 'octagon-alert' : h.nivel === 2 ? 'triangle-alert' : 'info')}<span>${esc(h.titulo)}</span></li>`).join('')}</ul>` : '<p>No tienes que hacer nada con estos avisos: los revisa el Jefe de Seguridad Industrial.</p>'}

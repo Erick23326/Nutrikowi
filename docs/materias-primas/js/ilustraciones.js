@@ -40,29 +40,47 @@
     </svg>`;
   };
 
-  // Medidor horizontal de diferencia: banda de tolerancia, cero y aguja.
-  MP.svgMedidor = function ({ pct = null, tol = 0.25, rango = 1.5, w = 460 } = {}) {
-    const W = 460, x0 = 20, x1 = W - 20, cx = (x0 + x1) / 2;
+  // Medidor horizontal de diferencia, en kilos de esta carga (o en % si aún no hay peso).
+  // Arriba: aguja con el valor. Abajo: escala y la franja de lo permitido.
+  MP.svgMedidor = function ({ pct = null, tol = 0.25, env = 0, rango = null, w = 460 } = {}) {
+    const W = 460, x0 = 22, x1 = W - 22, cx = (x0 + x1) / 2;
+    if (!rango) rango = Math.max(1.5, tol * 5);
     const sx = (v) => cx + (Math.max(-rango, Math.min(rango, v)) / rango) * (x1 - cx);
-    const ticks = []; for (let v = -rango; v <= rango + 1e-9; v += 0.5) ticks.push(v);
+    const enKg = env > 0;
+    const etq = (v) => { if (!enKg) return `${v > 0 ? '+' : v < 0 ? '−' : ''}${MP.f.n1(Math.abs(v))}%`; const kg = Math.round((env * v * 10) / 10) * 10; return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${MP.f.n(Math.abs(kg))}`; };
+    const ticks = []; for (let v = -rango; v <= rango + 1e-9; v += rango / 3) ticks.push(Math.round(v * 1000) / 1000);
     const has = pct != null && isFinite(pct);
-    const fuera = has && Math.abs(pct) > tol;
-    const col = !has ? '#8D97A2' : pct < -2 * tol ? '#B42318' : pct < -tol ? '#C97A00' : pct > tol ? '#2F5D7C' : '#23774A';
+    const col = !has ? '#8D97A2' : pct < -2 * tol ? '#B42318' : pct < -tol ? '#B86E00' : pct > tol ? '#2F5D7C' : '#23774A';
     const xa = has ? sx(pct) : cx;
-    return `<svg class="medidor" viewBox="0 0 ${W} 86" width="${w}" role="img" aria-label="${has ? `Diferencia ${MP.f.pct(pct)}, tolerancia ±${MP.f.n2(tol)} %` : 'Sin datos de peso'}">
-      <rect x="${x0}" y="30" width="${x1 - x0}" height="14" rx="7" fill="#EFECE5"/>
-      <rect x="${x0}" y="30" width="${sx(-2 * tol) - x0}" height="14" rx="7" fill="#FBE6E3"/>
-      <rect x="${sx(-2 * tol)}" y="30" width="${sx(-tol) - sx(-2 * tol)}" height="14" fill="#FBF0D6"/>
-      <rect x="${sx(-tol)}" y="30" width="${sx(tol) - sx(-tol)}" height="14" fill="#E3F1E8"/>
-      <rect x="${sx(tol)}" y="30" width="${x1 - sx(tol)}" height="14" rx="0" fill="#E6EEF4"/>
-      <rect x="${x0}" y="30" width="${x1 - x0}" height="14" rx="7" fill="none" stroke="#D3CEC4"/>
-      ${ticks.map((v) => `<line x1="${sx(v)}" y1="46" x2="${sx(v)}" y2="${Math.abs(v) < 1e-9 ? 56 : 51}" stroke="#8D97A2" stroke-width="${Math.abs(v) < 1e-9 ? 1.5 : 1}"/><text x="${sx(v)}" y="68" text-anchor="middle" font-size="10.5" fill="#66727F" font-family="Fira Code, monospace">${v > 0 ? '+' : v < 0 ? '−' : ''}${MP.f.n1(Math.abs(v))}%</text>`).join('')}
-      <text x="${sx(-tol)}" y="22" text-anchor="end" font-size="10.5" fill="#44515E" dx="-3">−${MP.f.n2(tol)}</text>
-      <text x="${sx(tol)}" y="22" text-anchor="start" font-size="10.5" fill="#44515E" dx="3">+${MP.f.n2(tol)}</text>
-      <text x="${cx}" y="22" text-anchor="middle" font-size="10.5" fill="#23774A" font-weight="600">tolerancia</text>
-      ${has ? `<g class="aguja" style="transform: translateX(${xa - cx}px)"><path d="M${cx} 26 l-7 -9 h14 z" fill="${col}"/><rect x="${cx - 2}" y="26" width="4" height="22" rx="2" fill="${col}"/>${Math.abs(pct) > rango ? `<text x="${cx}" y="84" text-anchor="middle" font-size="10" fill="${col}" font-weight="600">fuera de escala</text>` : ''}</g>` : ''}
-      ${fuera ? '' : ''}
+    const tolKg = Math.round(env * tol * 10);
+    const valor = has ? (enKg ? `${pct * env * 10 > 0 ? '+' : pct < 0 ? '−' : ''}${MP.f.n(Math.abs(Math.round(pct * env * 10)))} kg` : MP.f.pct(pct)) : '';
+    const xt = Math.max(x0 + 30, Math.min(x1 - 30, xa));
+    const bandTxt = enKg ? `permitido: hasta ${MP.f.n(tolKg)} kg de diferencia (${MP.f.n2(tol)} %)` : `permitido: ±${MP.f.n2(tol)} %`;
+    return `<svg class="medidor" viewBox="0 0 ${W} 112" width="${w}" role="img" aria-label="${has ? `Diferencia ${valor}. ${bandTxt}` : 'Sin datos de peso'}">
+      ${has ? `<text x="${xt}" y="15" text-anchor="middle" font-size="13" font-weight="700" fill="${col}" font-family="Fira Code, monospace">${valor}</text>
+      <g class="aguja" style="transform: translateX(${xa - cx}px)"><path d="M${cx} 30 l-6 -8 h12 z" fill="${col}"/><rect x="${cx - 2}" y="29" width="4" height="23" rx="2" fill="${col}"/></g>` : ''}
+      <rect x="${x0}" y="32" width="${x1 - x0}" height="16" rx="8" fill="#E6EEF4"/>
+      <rect x="${x0}" y="32" width="${sx(-2 * tol) - x0 + 8}" height="16" rx="8" fill="#FBE6E3"/>
+      <rect x="${sx(-2 * tol)}" y="32" width="${sx(-tol) - sx(-2 * tol)}" height="16" fill="#FBF0D6"/>
+      <rect x="${sx(-tol)}" y="32" width="${sx(tol) - sx(-tol)}" height="16" fill="#CFE8D8"/>
+      <rect x="${x0}" y="32" width="${x1 - x0}" height="16" rx="8" fill="none" stroke="#D3CEC4"/>
+      ${has ? `<g class="aguja" style="transform: translateX(${xa - cx}px)"><rect x="${cx - 2}" y="29" width="4" height="23" rx="2" fill="${col}"/></g>` : ''}
+      ${ticks.map((v) => `<line x1="${sx(v)}" y1="50" x2="${sx(v)}" y2="${Math.abs(v) < 1e-9 ? 58 : 54}" stroke="#8D97A2" stroke-width="${Math.abs(v) < 1e-9 ? 1.5 : 1}"/><text x="${sx(v)}" y="70" text-anchor="middle" font-size="10.5" fill="#66727F" font-family="Fira Code, monospace">${etq(v)}</text>`).join('')}
+      ${enKg ? `<text x="${x1}" y="84" text-anchor="end" font-size="10" fill="#8D97A2">kg</text>` : ''}
+      <path d="M${sx(-tol)} 78 v6 H${sx(tol)} v-6" fill="none" stroke="#23774A" stroke-width="1.5"/>
+      <text x="${cx}" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="#23774A">${bandTxt}</text>
     </svg>`;
+  };
+
+  // Explicación en palabras de la diferencia contra la tolerancia
+  MP.explicaTol = function (c) {
+    const f = MP.f, p = c.prod;
+    const perm = f.n(Math.round(c.tolT * 1000)), dif = f.n(Math.abs(Math.round(c.dif * 1000)));
+    const base = `Para ${p.nombre.toLowerCase()} se acepta una diferencia de hasta ${f.n2(p.tol)} %: en esta carga de ${f.n2(c.env)} t son ${perm} kg.`;
+    if (c.dif === 0) return `${base} Llegó exactamente lo enviado.`;
+    if (c.estadoTol === 'ok') return `${base} ${c.dif < 0 ? `Faltaron ${dif} kg` : `Sobraron ${dif} kg`}: está dentro de lo permitido, no hay castigo.`;
+    if (c.estadoTol === 'sobrante') return `${base} Sobraron ${dif} kg, más de lo permitido: hay que revisar la báscula o la remisión.`;
+    return `${base} Faltaron ${dif} kg: ${f.n(Math.round(c.castigoT * 1000))} kg de más, que se cobran como castigo (${f.money(c.castigo$)}).`;
   };
 
   // Glifo de producto: costal, montón de grano, bidón o polvo.
