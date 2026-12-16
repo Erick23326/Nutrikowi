@@ -6,16 +6,16 @@
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
-    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['ajustes', 'Tolerancias y precios', 'sliders-horizontal']], inicio: 'revision' },
+    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
 
   MP.views.ajustes = {
     titulo: 'Tolerancias y precios',
-    render(main) {
+    render(main, params, embebido) {
       const st = MP.store.state, aj = st.ajustes;
       main.innerHTML = `
-      <section class="pag">
-        <div class="pag__head"><div><h1>Tolerancias y precios</h1><p class="lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p></div></div>
+      <section class="${embebido ? 'cat__ins' : 'pag'}">
+        ${embebido ? '<p class="lead cat__lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p>' : '<div class="pag__head"><div><h1>Tolerancias y precios</h1><p class="lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p></div></div>'}
         <form id="f-aj" class="aj">
           <div class="bloque">
             <h3>Por producto</h3>
@@ -76,13 +76,14 @@
     const permitidas = ROLES[rol].tabs.map((t) => t[0]);
     // Abrir una recepción desde otra parte cambia a la vista del jefe
     if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
+    if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
     return { route: permitidas.includes(path) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
   }
 
   MP.updateTabs = function () {
     const rol = MP.store.state.rol;
     const pend = MP.store.state.recepciones.filter((x) => x.estado === 'pendiente').length;
-    tabs.innerHTML = `<div class="tabs__in">${ROLES[rol].tabs.map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${ROLES[rol].tabs.map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };

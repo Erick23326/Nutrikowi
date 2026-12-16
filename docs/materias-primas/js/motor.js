@@ -93,7 +93,19 @@
       else if (c.espera > aj.esperaHoras) add(1, 'espera', `Esperó ${MP.f.horas(c.espera)} para descargar`, 'Las esperas largas aumentan la merma por humedad y la exposición de la carga.');
     }
 
-    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Tolerancias y precios para poder valorizar el castigo.');
+    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Catálogos › Insumos para poder valorizar el castigo.');
+
+    // Contra los catálogos: dados de baja o capturados por primera vez
+    if (MP.cat && MP.store.state.catalogos) {
+      [['choferes', 'chofer', 'El chofer'], ['unidades', 'placas', 'La unidad'], ['guardias', 'guardia', 'El guardia'], ['procedencias', 'procedencia', 'La procedencia']].forEach(([tipo, campo, art]) => {
+        if (!x[campo]) return;
+        const e = MP.cat.buscar(tipo, x[campo]);
+        if (!e) return;
+        const cuando = x.llegada || x.creado || '';
+        if (!e.activo && e.baja && cuando >= e.baja.slice(0, 10)) add(2, 'baja', `${art} ${e.nombre} está dado de baja`, `Se dio de baja el ${MP.f.date(e.baja)} en Catálogos y aun así se registró esta recepción. Confirmar quién hizo el viaje o el pesaje.`, { tipo: MP.CAT[tipo].dim, id: x[campo] });
+        else if (e.nuevo) add(1, 'catalogo', `${art} ${e.nombre} no estaba en el catálogo`, `Lo dio de alta ${e.por || 'el almacén'} al capturar. Revísalo en Catálogos: apruébalo o únelo con el registro correcto si es un error de escritura.`, { tipo: 'catalogo', id: tipo });
+      });
+    }
 
     // Remisión duplicada
     (x.remisiones || []).forEach((rem) => {

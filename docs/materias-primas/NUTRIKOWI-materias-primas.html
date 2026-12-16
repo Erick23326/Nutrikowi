@@ -592,6 +592,55 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .tabla--edit .ent .chip { margin-left: 4px; }
 @media (max-width: 720px) { .campo--guardia { max-width: none; } .seg--tipo { flex-wrap: wrap; } .seg--tipo .seg__op { flex: 1 1 45%; } }
 
+/* ---------- Catálogos ---------- */
+.cat__tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.cat__tab { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); text-decoration: none; color: var(--ink-2); transition: border-color .15s, background .15s, box-shadow .15s; }
+.cat__tab:hover { border-color: var(--line-2); color: var(--ink); }
+.cat__tab > svg.lucide { width: 20px; height: 20px; flex: none; color: var(--ink-3); }
+.cat__tab.is-on { border-color: var(--brand); box-shadow: inset 0 -3px 0 var(--brand); color: var(--ink); }
+.cat__tab.is-on > svg.lucide { color: var(--brand-600); }
+.cat__tt { display: grid; min-width: 0; }
+.cat__tl { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat__tn { font-size: 12.5px; color: var(--ink-3); font-family: var(--mono); }
+.cat__tab .tab__n { margin-left: auto; }
+.cat__bar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-bottom: 14px; }
+.cat__q { flex: 1 1 260px; }
+.sel.cat__q input { width: 100%; min-height: 40px; padding-left: 34px; font-size: 14px; }
+.cat__add { margin-left: auto; }
+.cat__form { margin-bottom: 16px; }
+.cat__form .err:empty { display: none; }
+.tabla-wrap--auto { max-height: none; }
+.tabla--cat tbody tr { cursor: default; }
+.tabla--cat tbody tr.is-baja th, .tabla--cat tbody tr.is-baja td { color: var(--ink-3); }
+.tabla--cat tbody tr.is-baja .avatar { filter: grayscale(1); opacity: .6; }
+.tabla--cat td, .tabla--cat tbody th { vertical-align: middle; }
+.tabla--cat thead th { padding: 10px 12px; }
+.cat__accw { width: 1%; }
+.cat__acc { display: flex; gap: 6px; justify-content: flex-end; }
+.cat__acc .btn { padding: 5px 9px; }
+.cat__ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r); background: var(--surface-3); color: var(--ink-2); flex: none; }
+.cat__ico svg.lucide { width: 15px; height: 15px; }
+.cat__rev { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: var(--r-lg); padding: 14px; margin-bottom: 16px; display: grid; gap: 12px; }
+.cat__revh { display: flex; gap: 10px; align-items: flex-start; }
+.cat__revh > svg.lucide { color: var(--warn); width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.cat__revh p { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; max-width: 80ch; }
+.cat__nota { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
+.cat__nota svg.lucide { width: 15px; height: 15px; flex: none; }
+.cat__lead { margin: 0 0 4px; }
+.cat__ins .bloque:first-of-type { margin-top: 12px; }
+.cat-hint { display: flex; gap: 5px; align-items: flex-start; font-size: 12.5px; margin-top: 4px; line-height: 1.35; }
+.cat-hint svg.lucide { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.cat-hint--nuevo { color: var(--info); }
+.cat-hint--baja { color: var(--warn); }
+.cat-hint:empty { display: none; }
+@media (max-width: 1020px) { .cat__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .cat__tabs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 16px; padding: 0 16px; }
+  .cat__tab { flex: none; }
+  .cat__add { margin-left: 0; width: 100%; }
+  .cat__lbl { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -728,6 +777,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   MP.AJUSTES_BASE = { esperaHoras: 24, reincidenciaEventos: 3, reincidenciaDias: 60, capacidadMax: 40, capacidadMin: 8 };
 
   const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
+  const BASE_PROC = MP.PROCEDENCIAS.map((p) => ({ ...p }));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -882,6 +932,108 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   function iso(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
   MP.iso = iso;
 
+
+  // ------------------------------------------------------------------
+  // Catálogos que administra el jefe: procedencias, choferes, unidades y guardias
+  // ------------------------------------------------------------------
+  const LINEAS = ['Fletes del Valle', 'Transportes Évora', 'Autotransportes Humaya', 'Línea propia Nutrikowi'];
+  MP.TIPOS_UNIDAD = ['Tolva', 'Torton', 'Pipa', 'Plataforma', 'Caja seca'];
+  MP.TURNOS = [{ id: 'A', nombre: 'Turno A (día)' }, { id: 'B', nombre: 'Turno B (noche)' }, { id: 'M', nombre: 'Cubre ambos' }];
+
+  function construirCatalogos(recs) {
+    const alta = MP.iso(haceDias(200));
+    const base = { activo: true, nuevo: false, alta, por: 'Carga inicial' };
+    const hash = (t) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const choferes = [...new Set(recs.map((x) => x.chofer))].sort((a, b) => a.localeCompare(b, 'es'))
+      .map((n) => ({ ...base, id: 'ch-' + hash(n).toString(36), nombre: n, linea: LINEAS[hash(n) % 3], telefono: '' }));
+    const porPlaca = new Map();
+    recs.forEach((x) => { if (!porPlaca.has(x.placas)) porPlaca.set(x.placas, []); porPlaca.get(x.placas).push(x); });
+    const unidades = [...porPlaca.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([pl, l]) => {
+      const liq = l.filter((x) => (MP.prod(x.producto).tipo === 'liquido')).length > l.length / 2;
+      const top = l.map((x) => x.chofer).sort().reduce((m, c, i, a) => (a.filter((y) => y === c).length > a.filter((y) => y === m).length ? c : m), l[0].chofer);
+      return { ...base, id: 'un-' + pl.replace(/[^A-Z0-9]/gi, ''), nombre: pl, tipo: liq ? 'Pipa' : 'Tolva', linea: LINEAS[hash(top) % 3] };
+    });
+    const guardias = MP.GUARDIAS.map((n, i) => ({ ...base, id: 'gu-' + hash(n).toString(36), nombre: n, turno: i < 2 ? 'A' : 'B' }));
+    const procedencias = BASE_PROC.map((p) => ({ ...base, ...p }));
+    return { procedencias, choferes, unidades, guardias };
+  }
+
+  // Qué campo de la recepción apunta a cada catálogo
+  MP.CAT = {
+    procedencias: { campo: 'procedencia', dim: 'procedencia', uno: 'procedencia', una: true, icon: 'warehouse', clave: (v) => String(v || '') },
+    choferes: { campo: 'chofer', dim: 'chofer', uno: 'chofer', icon: 'user-round', clave: (v) => MP.norm(v) },
+    unidades: { campo: 'placas', dim: 'placas', uno: 'unidad', una: true, icon: 'truck', clave: (v) => MP.normPlaca(v) },
+    guardias: { campo: 'guardia', dim: 'guardia', uno: 'guardia', icon: 'user-check', clave: (v) => MP.norm(v) },
+  };
+  const limpio = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+
+  MP.cat = {
+    lista: (tipo) => (MP.store.state.catalogos || {})[tipo] || [],
+    porId: (tipo, id) => MP.cat.lista(tipo).find((e) => e.id === id),
+    // Busca por lo que escribió el almacén (sin importar acentos, mayúsculas o guiones en placas)
+    buscar(tipo, valor) {
+      const C = MP.CAT[tipo], k = C.clave(valor);
+      if (!k) return null;
+      return MP.cat.lista(tipo).find((e) => (tipo === 'procedencias' ? e.id === valor : C.clave(e.nombre) === k)) || null;
+    },
+    usos(tipo, e) {
+      const C = MP.CAT[tipo];
+      return MP.store.state.recepciones.filter((x) => (tipo === 'procedencias' ? x.procedencia === e.id : C.clave(x[C.campo]) === C.clave(e.nombre)));
+    },
+    alta(tipo, datos, quien, nuevo = false) {
+      const C = MP.CAT[tipo];
+      const nombre = tipo === 'unidades' ? limpio(datos.nombre).toUpperCase() : limpio(datos.nombre);
+      if (!nombre) return { error: tipo === 'unidades' ? 'Escribe las placas.' : 'Escribe el nombre.' };
+      const ya = MP.cat.lista(tipo).find((e) => C.clave(e.nombre) === C.clave(nombre) || (tipo === 'procedencias' && MP.norm(e.nombre) === MP.norm(nombre)));
+      if (ya) return { error: `${ya.nombre} ya está en el catálogo${ya.activo ? '' : ' (dado de baja: puedes reactivarlo)'}.`, item: ya };
+      const pre = { procedencias: datos.tipo === 'proveedor' ? 'prov-' : 'bod-', choferes: 'ch-', unidades: 'un-', guardias: 'gu-' }[tipo];
+      const id = pre + MP.norm(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4);
+      const item = { ...datos, id, nombre, activo: true, nuevo, alta: MP.iso(new Date()), por: quien };
+      MP.store.state.catalogos[tipo].push(item);
+      MP.store.save();
+      return { item };
+    },
+    // Cambiar el nombre corrige también las recepciones que ya lo usan
+    editar(tipo, id, datos) {
+      const C = MP.CAT[tipo], e = MP.cat.porId(tipo, id);
+      if (!e) return { error: 'No se encontró el registro.' };
+      const nombre = tipo === 'unidades' ? limpio(datos.nombre).toUpperCase() : limpio(datos.nombre);
+      if (!nombre) return { error: tipo === 'unidades' ? 'Escribe las placas.' : 'Escribe el nombre.' };
+      const choca = MP.cat.lista(tipo).find((o) => o.id !== id && (C.clave(o.nombre) === C.clave(nombre) || MP.norm(o.nombre) === MP.norm(nombre)));
+      if (choca) return { error: `Ya existe ${choca.nombre}. Si es la misma persona o unidad, usa “Es el mismo que…”.` };
+      let corregidas = 0;
+      if (tipo !== 'procedencias' && nombre !== e.nombre) MP.cat.usos(tipo, e).forEach((x) => { x[C.campo] = nombre; corregidas++; });
+      Object.assign(e, datos, { nombre });
+      MP.store.save();
+      return { item: e, corregidas };
+    },
+    activar(tipo, id, on) {
+      const e = MP.cat.porId(tipo, id);
+      e.activo = on; e.nuevo = false;
+      if (on) delete e.baja; else e.baja = MP.iso(new Date());
+      MP.store.save();
+      return e;
+    },
+    aprobar(tipo, id) { const e = MP.cat.porId(tipo, id); e.nuevo = false; MP.store.save(); return e; },
+    // Une un alta duplicada con el registro correcto y corrige su historial
+    unir(tipo, idOrigen, idDestino) {
+      const C = MP.CAT[tipo], o = MP.cat.porId(tipo, idOrigen), d = MP.cat.porId(tipo, idDestino);
+      if (!o || !d || o === d) return { error: 'Elige con quién unirlo.' };
+      const usos = MP.cat.usos(tipo, o);
+      usos.forEach((x) => { if (tipo === 'procedencias') x.procedencia = d.id; else x[C.campo] = d.nombre; });
+      const l = MP.store.state.catalogos[tipo];
+      l.splice(l.indexOf(o), 1);
+      MP.store.save();
+      return { item: d, corregidas: usos.length };
+    },
+    // Lo que captura el almacén y no existe se da de alta como "nuevo por revisar"
+    asegurar(tipo, valor, quien, extra) {
+      if (!limpio(valor) || MP.cat.buscar(tipo, valor)) return null;
+      return MP.cat.alta(tipo, { nombre: valor, ...(extra || {}) }, quien, true).item;
+    },
+    nuevos() { return Object.keys(MP.CAT).reduce((n, t) => n + MP.cat.lista(t).filter((e) => e.nuevo).length, 0); },
+  };
+
   // ------------------------------------------------------------------
   // Almacenamiento
   // ------------------------------------------------------------------
@@ -890,11 +1042,12 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   MP.store = {
     state: null,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; return; } } catch (e) { /* datos dañados: se regeneran */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); return; } } catch (e) { /* datos dañados: se regeneran */ }
       this.reset();
     },
     reset() {
-      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      const recepciones = generar();
+      this.state = { recepciones, catalogos: construirCatalogos(recepciones), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
@@ -904,6 +1057,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       MP.PRODUCTOS.splice(0, MP.PRODUCTOS.length, ...MP.PRODUCTOS.filter((p) => BASE_PROD.some((b) => b.id === p.id) || (this.state.productosExtra || []).some((x) => x.id === p.id)));
       BASE_PROD.forEach((b) => { const p = MP.PRODUCTOS.find((x) => x.id === b.id); if (p && !(this.state.productos || []).some((c) => c.id === b.id)) { p.tol = b.tol; p.precio = b.precio; } });
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
+      // Las procedencias viven en el catálogo del jefe; MP.PROCEDENCIAS apunta a esos mismos objetos
+      if (this.state.catalogos) MP.PROCEDENCIAS.splice(0, MP.PROCEDENCIAS.length, ...this.state.catalogos.procedencias);
     },
     // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
     agregarInsumo(nombre, tipo, quien) {
@@ -1023,7 +1178,19 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       else if (c.espera > aj.esperaHoras) add(1, 'espera', `Esperó ${MP.f.horas(c.espera)} para descargar`, 'Las esperas largas aumentan la merma por humedad y la exposición de la carga.');
     }
 
-    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Tolerancias y precios para poder valorizar el castigo.');
+    if (x.producto && c.prod.nuevo && !c.prod.precio) add(1, 'insumo', `Insumo nuevo sin precio: ${c.prod.nombre}`, 'Lo dio de alta el almacén. Confirma su tolerancia y precio en Catálogos › Insumos para poder valorizar el castigo.');
+
+    // Contra los catálogos: dados de baja o capturados por primera vez
+    if (MP.cat && MP.store.state.catalogos) {
+      [['choferes', 'chofer', 'El chofer'], ['unidades', 'placas', 'La unidad'], ['guardias', 'guardia', 'El guardia'], ['procedencias', 'procedencia', 'La procedencia']].forEach(([tipo, campo, art]) => {
+        if (!x[campo]) return;
+        const e = MP.cat.buscar(tipo, x[campo]);
+        if (!e) return;
+        const cuando = x.llegada || x.creado || '';
+        if (!e.activo && e.baja && cuando >= e.baja.slice(0, 10)) add(2, 'baja', `${art} ${e.nombre} está dado de baja`, `Se dio de baja el ${MP.f.date(e.baja)} en Catálogos y aun así se registró esta recepción. Confirmar quién hizo el viaje o el pesaje.`, { tipo: MP.CAT[tipo].dim, id: x[campo] });
+        else if (e.nuevo) add(1, 'catalogo', `${art} ${e.nombre} no estaba en el catálogo`, `Lo dio de alta ${e.por || 'el almacén'} al capturar. Revísalo en Catálogos: apruébalo o únelo con el registro correcto si es un error de escritura.`, { tipo: 'catalogo', id: tipo });
+      });
+    }
 
     // Remisión duplicada
     (x.remisiones || []).forEach((rem) => {
@@ -1546,10 +1713,12 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               <div class="campos campos--2">
                 <label class="campo"><span>Placas de la unidad</span>
                   <div class="rel"><input name="placas" class="mono upper" placeholder="VK-48-213" required maxlength="12"></div>
+                  <small class="cat-hint" data-cat="placas" aria-live="polite"></small>
                   <small class="err" data-err="placas"></small>
                 </label>
                 <label class="campo"><span>Chofer</span>
                   <div class="rel"><input name="chofer" placeholder="Nombre y apellidos" required maxlength="60"></div>
+                  <small class="cat-hint" data-cat="chofer" aria-live="polite"></small>
                   <small class="err" data-err="chofer"></small>
                 </label>
               </div>
@@ -1561,9 +1730,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <label class="campo"><span>Procedencia</span>
                   <select name="procedencia" required>
                     <option value="">Elegir…</option>
-                    <optgroup label="Bodegas">${MP.PROCEDENCIAS.filter((p) => p.tipo === 'bodega').map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>
-                    <optgroup label="Proveedores">${MP.PROCEDENCIAS.filter((p) => p.tipo === 'proveedor').map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>
+                    ${[['bodega', 'Bodegas'], ['proveedor', 'Proveedores']].map(([k, t]) => `<optgroup label="${t}">${MP.PROCEDENCIAS.filter((p) => p.tipo === k && p.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>`).join('')}
                   </select>
+                  <small class="hint">¿No está en la lista? El jefe la da de alta en Catálogos.</small>
                   <small class="err" data-err="procedencia"></small>
                 </label>
                 <div class="campo"><span id="lbl-prop">Propiedad de la mercancía</span>
@@ -1613,6 +1782,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               </div>
               <label class="campo campo--guardia"><span>Guardia que pesó <em>en la báscula de planta</em></span>
                 <div class="rel"><input name="guardia" placeholder="Nombre del guardia" required maxlength="60"></div>
+                <small class="cat-hint" data-cat="guardia" aria-live="polite"></small>
                 <small class="err" data-err="guardia"></small>
               </label>
             </fieldset>
@@ -1655,16 +1825,22 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     form.querySelectorAll('[name=propiedad]').forEach((r) => (r.checked = r.value === B.propiedad));
     form.querySelectorAll('[name=producto]').forEach((r) => (r.checked = r.value === B.producto));
 
-    // Sugerencias a partir del historial
+    // Sugerencias: solo lo activo en Catálogos
+    const activos = (tipo) => MP.cat.lista(tipo).filter((e) => e.activo);
     const placasConocidas = () => {
       const m = new Map();
-      st.recepciones.forEach((x) => { const k = MP.normPlaca(x.placas); if (!m.has(k)) m.set(k, { t: x.placas, ch: new Map() }); const e = m.get(k); e.ch.set(x.chofer, (e.ch.get(x.chofer) || 0) + 1); });
-      return [...m.values()].map((e) => { const top = [...e.ch.entries()].sort((a, b) => b[1] - a[1])[0][0]; return { t: e.t, sub: top, chofer: top }; });
+      st.recepciones.forEach((x) => { const k = MP.normPlaca(x.placas); if (!m.has(k)) m.set(k, new Map()); const c = m.get(k); c.set(x.chofer, (c.get(x.chofer) || 0) + 1); });
+      return activos('unidades').map((e) => {
+        const c = m.get(MP.normPlaca(e.nombre));
+        const top = c ? [...c.entries()].sort((a, b) => b[1] - a[1])[0][0] : '';
+        const ch = top && MP.cat.buscar('choferes', top);
+        return { t: e.nombre, sub: top || [e.tipo, e.linea].filter(Boolean).join(' · '), chofer: ch && ch.activo ? top : '' };
+      });
     };
-    const choferesConocidos = () => [...new Set(st.recepciones.map((x) => x.chofer))].sort().map((n) => ({ t: n }));
-    MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value) { val('chofer').value = s.chofer; sync(); } });
+    const choferesConocidos = () => activos('choferes').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((e) => ({ t: e.nombre, sub: e.linea }));
+    MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value && s.chofer) { val('chofer').value = s.chofer; sync(); } });
     MP.sugerir(val('chofer'), choferesConocidos);
-    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(x.guardia, (c.get(x.guardia) || 0) + 1)); MP.GUARDIAS.forEach((g) => c.has(g) || c.set(g, 0)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t })); };
+    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(MP.norm(x.guardia), (c.get(MP.norm(x.guardia)) || 0) + 1)); return activos('guardias').sort((a, b) => (c.get(MP.norm(b.nombre)) || 0) - (c.get(MP.norm(a.nombre)) || 0)).map((e) => ({ t: e.nombre, sub: (MP.TURNOS.find((t) => t.id === e.turno) || {}).nombre })); };
     MP.sugerir(val('guardia'), guardiasConocidos);
 
     // Alta de insumo
@@ -1730,10 +1906,19 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       rec.capturo = 'Almacenista turno A';
       rec.creado = MP.iso(new Date());
       rec.estado = 'pendiente'; rec.revision = null;
+      // Lo que no estaba en Catálogos se da de alta para que el jefe lo revise
+      const quien = 'Almacenista turno A';
+      const ch = MP.cat.buscar('choferes', rec.chofer);
+      const altas = [
+        MP.cat.asegurar('choferes', rec.chofer, quien, { linea: '', telefono: '' }),
+        MP.cat.asegurar('unidades', rec.placas, quien, { tipo: MP.prod(rec.producto).tipo === 'liquido' ? 'Pipa' : 'Tolva', linea: ch ? ch.linea : '' }),
+        MP.cat.asegurar('guardias', rec.guardia, quien, { turno: 'A' }),
+      ].filter(Boolean);
       st.recepciones.push(rec);
       MP.store.save();
       const hall = MP.detectar(rec, st.recepciones);
-      MP.toast(`Recepción ${rec.id} guardada`, hall.length ? `El sistema marcó ${hall.length} punto${hall.length > 1 ? 's' : ''} para el Jefe de Seguridad Industrial.` : 'Dentro de tolerancia. Pasa a revisión.', hall.some((h) => h.nivel >= 2) ? 'warn' : 'ok');
+      const nota = altas.length ? ` Se dio de alta: ${altas.map((a) => a.nombre).join(', ')}.` : '';
+      MP.toast(`Recepción ${rec.id} guardada`, (hall.length ? `El sistema marcó ${hall.length} punto${hall.length > 1 ? 's' : ''} para el Jefe de Seguridad Industrial.` : 'Dentro de tolerancia. Pasa a revisión.') + nota, hall.some((h) => h.nivel >= 2) ? 'warn' : 'ok');
       B = borrador();
       MP.views.registrar.render(main);
       MP.updateTabs();
@@ -1776,6 +1961,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       });
       // Quitar error del campo en cuanto se corrige
       form.querySelectorAll('[aria-invalid=true]').forEach((el) => { const k = el.name || (el.id === 'rem-in' ? 'remisiones' : ''); const ok = k === 'remisiones' ? B.remisiones.length : B[k]; if (ok) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${k}]`); if (m) m.textContent = ''; } });
+      // Aviso en vivo contra Catálogos
+      [['placas', 'unidades', 'Esta unidad'], ['chofer', 'choferes', 'Este chofer'], ['guardia', 'guardias', 'Este guardia']].forEach(([k, tipo, art]) => {
+        const h = form.querySelector(`[data-cat=${k}]`), v = B[k].trim();
+        const e = v.length >= 3 ? MP.cat.buscar(tipo, v) : null;
+        let html = '', cls = '';
+        if (v.length >= 3 && !e) { html = `${MP.icon('sparkles')}<span>No está en la lista. Se dará de alta como nuevo y el jefe lo revisará.</span>`; cls = 'nuevo'; }
+        else if (e && !e.activo) { html = `${MP.icon('circle-slash')}<span>${art} está dado de baja. Confirma el dato; la revisión lo va a marcar.</span>`; cls = 'baja'; }
+        h.className = `cat-hint${cls ? ` cat-hint--${cls}` : ''}`;
+        if (h.dataset.v !== html) { h.dataset.v = html; h.innerHTML = html; MP.icons(h); }
+      });
       pintarBascula(main.querySelector('#bascula'), registro());
     }
     sync();
@@ -1963,7 +2158,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
         <section class="bloque">
           <h3>Lo que encontró el sistema</h3>
-          ${h.length ? `<ul class="hall">${h.map((k) => `<li class="hall__it n${k.nivel}">${MP.icon(k.nivel >= 3 ? 'octagon-alert' : k.nivel === 2 ? 'triangle-alert' : 'info')}<div><strong>${esc(k.titulo)}</strong><p>${esc(k.detalle)}</p>${k.ref && k.ref.tipo !== 'recepcion' ? `<button class="link" data-ficha="${k.ref.tipo}" data-k="${esc(k.ref.id)}">Ver ficha ${MP.icon('arrow-right')}</button>` : k.ref ? `<a class="link" href="#/revision?id=${esc(k.ref.id)}">Abrir ${esc(k.ref.id)} ${MP.icon('arrow-right')}</a>` : ''}</div></li>`).join('')}</ul>` : `<p class="ok-line">${MP.icon('circle-check')}Dentro de tolerancia y sin antecedentes. Se puede aceptar.</p>`}
+          ${h.length ? `<ul class="hall">${h.map((k) => `<li class="hall__it n${k.nivel}">${MP.icon(k.nivel >= 3 ? 'octagon-alert' : k.nivel === 2 ? 'triangle-alert' : 'info')}<div><strong>${esc(k.titulo)}</strong><p>${esc(k.detalle)}</p>${k.ref && k.ref.tipo === 'catalogo' ? `<a class="link" href="#/catalogos?t=${esc(k.ref.id)}">Abrir catálogo ${MP.icon('arrow-right')}</a>` : k.ref && k.ref.tipo !== 'recepcion' ? `<button class="link" data-ficha="${k.ref.tipo}" data-k="${esc(k.ref.id)}">Ver ficha ${MP.icon('arrow-right')}</button>` : k.ref ? `<a class="link" href="#/revision?id=${esc(k.ref.id)}">Abrir ${esc(k.ref.id)} ${MP.icon('arrow-right')}</a>` : ''}</div></li>`).join('')}</ul>` : `<p class="ok-line">${MP.icon('circle-check')}Dentro de tolerancia y sin antecedentes. Se puede aceptar.</p>`}
         </section>
 
         <section class="bloque contexto">
@@ -2434,6 +2629,227 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
 </script>
   <script>
+/* Catálogos del jefe: procedencias (bodegas y proveedores), choferes, unidades, guardias, insumos y reglas.
+   Nada se borra: lo que ya tiene historial se da de baja y se puede reactivar. */
+(function () {
+  const MP = window.MP, f = MP.f, esc = MP.esc;
+
+  const TABS = [
+    { id: 'procedencias', t: 'Bodegas y proveedores', corto: 'Procedencias', icon: 'warehouse', sing: 'procedencia', agregar: 'Agregar bodega o proveedor' },
+    { id: 'choferes', t: 'Choferes', corto: 'Choferes', icon: 'user-round', sing: 'chofer', agregar: 'Agregar chofer' },
+    { id: 'unidades', t: 'Unidades', corto: 'Unidades', icon: 'truck', sing: 'unidad', agregar: 'Agregar unidad' },
+    { id: 'guardias', t: 'Guardias', corto: 'Guardias', icon: 'user-check', sing: 'guardia', agregar: 'Agregar guardia' },
+    { id: 'insumos', t: 'Insumos y reglas', corto: 'Insumos', icon: 'sliders-horizontal' },
+  ];
+
+  const V = { tab: 'procedencias', filtro: 'activos', q: '', form: null, err: '' };
+
+  // Campos de cada catálogo
+  function campos(tipo, e) {
+    e = e || {};
+    const lineas = [...new Set(['Fletes del Valle', 'Transportes Évora', 'Autotransportes Humaya', 'Línea propia Nutrikowi', ...MP.cat.lista('choferes').map((x) => x.linea), ...MP.cat.lista('unidades').map((x) => x.linea)].filter(Boolean))];
+    const dl = `<datalist id="dl-lineas">${lineas.map((l) => `<option value="${esc(l)}">`).join('')}</datalist>`;
+    if (tipo === 'procedencias') return `
+      <label class="campo"><span>Nombre</span><input name="nombre" maxlength="50" value="${esc(e.nombre || '')}" placeholder="Bodega El Dorado" required></label>
+      <div class="campo"><span>Es</span><div class="seg seg--tipo" role="radiogroup" aria-label="Tipo de procedencia">
+        ${[['bodega', 'Bodega'], ['proveedor', 'Proveedor']].map(([k, t]) => `<label class="seg__op"><input type="radio" name="tipo" value="${k}"${(e.tipo || 'bodega') === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+      <label class="campo"><span>Distancia a planta</span><div class="unidad"><input class="mono" name="km" type="number" min="0" max="3000" value="${e.km != null ? e.km : ''}" placeholder="120"><b>km</b></div></label>`;
+    if (tipo === 'choferes') return `
+      <label class="campo"><span>Nombre completo</span><input name="nombre" maxlength="60" value="${esc(e.nombre || '')}" placeholder="Nombre y apellidos" required></label>
+      <label class="campo"><span>Línea transportista</span><input name="linea" list="dl-lineas" maxlength="50" value="${esc(e.linea || '')}" placeholder="Fletes del Valle">${dl}</label>
+      <label class="campo"><span>Teléfono <em>opcional</em></span><input name="telefono" type="tel" maxlength="20" value="${esc(e.telefono || '')}" placeholder="667 123 4567"></label>`;
+    if (tipo === 'unidades') return `
+      <label class="campo"><span>Placas</span><input name="nombre" class="mono upper" maxlength="12" value="${esc(e.nombre || '')}" placeholder="VK-48-213" required></label>
+      <label class="campo"><span>Tipo de unidad</span><select name="tipo">${MP.TIPOS_UNIDAD.map((t) => `<option${(e.tipo || 'Tolva') === t ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="campo"><span>Línea transportista</span><input name="linea" list="dl-lineas" maxlength="50" value="${esc(e.linea || '')}" placeholder="Fletes del Valle">${dl}</label>`;
+    return `
+      <label class="campo"><span>Nombre completo</span><input name="nombre" maxlength="60" value="${esc(e.nombre || '')}" placeholder="Nombre y apellidos" required></label>
+      <label class="campo"><span>Turno</span><select name="turno">${MP.TURNOS.map((t) => `<option value="${t.id}"${(e.turno || 'A') === t.id ? ' selected' : ''}>${t.nombre}</option>`).join('')}</select></label>
+      <div class="campo"></div>`;
+  }
+
+  function leer(tipo, form) {
+    const v = (n) => (form.elements[n] ? form.elements[n].value.trim() : '');
+    const d = { nombre: v('nombre') };
+    if (tipo === 'procedencias') { d.tipo = (form.querySelector('[name=tipo]:checked') || {}).value || 'bodega'; d.km = v('km') === '' ? null : Math.max(0, Math.round(+v('km'))); }
+    if (tipo === 'choferes') { d.linea = v('linea'); d.telefono = v('telefono'); }
+    if (tipo === 'unidades') { d.tipo = v('tipo'); d.linea = v('linea'); }
+    if (tipo === 'guardias') d.turno = v('turno');
+    return d;
+  }
+
+  // Historial de cada registro, agrupado una sola vez
+  function estadisticas(tipo) {
+    const C = MP.CAT[tipo], m = new Map();
+    MP.store.state.recepciones.forEach((x) => {
+      const k = tipo === 'procedencias' ? x.procedencia : C.clave(x[C.campo]);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(x);
+    });
+    return (e) => {
+      const l = m.get(tipo === 'procedencias' ? e.id : C.clave(e.nombre)) || [];
+      const s = MP.resumen(l);
+      if (tipo === 'unidades' && l.length) {
+        const c = new Map(); l.forEach((x) => c.set(x.chofer, (c.get(x.chofer) || 0) + 1));
+        s.habitual = [...c.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      }
+      s.claveFicha = l.length ? (tipo === 'procedencias' ? e.id : l[0][C.campo]) : null;
+      return s;
+    };
+  }
+
+  const ilus = (tipo, e) => tipo === 'choferes' || tipo === 'guardias' ? MP.avatar(e.nombre, 'avatar--sm') : `<span class="cat__ico">${MP.icon(tipo === 'unidades' ? 'truck' : e.tipo === 'proveedor' ? 'factory' : 'warehouse')}</span>`;
+  const estado = (e) => e.nuevo ? MP.chip('warn', 'Nuevo por revisar', 'sparkles') : e.activo ? '' : MP.chip('muted', `Baja ${f.dateS(e.baja)}`, 'circle-slash');
+
+  function extraCols(tipo) {
+    if (tipo === 'procedencias') return ['Tipo', 'Distancia'];
+    if (tipo === 'choferes') return ['Línea'];
+    if (tipo === 'unidades') return ['Tipo', 'Línea', 'Chofer habitual'];
+    return ['Turno'];
+  }
+  function extraTds(tipo, e, s) {
+    if (tipo === 'procedencias') return `<td>${e.tipo === 'proveedor' ? 'Proveedor' : 'Bodega'}</td><td class="r num">${e.km != null ? f.n(e.km) + ' km' : '<span class="muted">—</span>'}</td>`;
+    if (tipo === 'choferes') return `<td>${e.linea ? esc(e.linea) : '<span class="muted">Sin línea</span>'}${e.telefono ? `<small class="alta-info mono">${esc(e.telefono)}</small>` : ''}</td>`;
+    if (tipo === 'unidades') return `<td>${esc(e.tipo || '—')}</td><td>${e.linea ? esc(e.linea) : '<span class="muted">Sin línea</span>'}</td><td>${s.habitual ? esc(s.habitual) : '<span class="muted">—</span>'}</td>`;
+    return `<td>${esc((MP.TURNOS.find((t) => t.id === e.turno) || {}).nombre || '—')}</td>`;
+  }
+
+  function formulario(tab) {
+    const tipo = tab.id, F = V.form;
+    if (!F) return '';
+    const e = F.id ? MP.cat.porId(tipo, F.id) : null;
+    if (F.modo === 'unir') {
+      const otros = MP.cat.lista(tipo).filter((o) => o.id !== e.id && !o.nuevo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      const n = MP.cat.usos(tipo, e).length;
+      return `<form class="alta cat__form" id="f-cat" data-modo="unir">
+        <div class="alta__head">${MP.icon('merge')}<div><strong>¿${esc(e.nombre)} es alguien que ya existe?</strong><p>Si el almacén lo escribió distinto, únelo con el correcto. Sus ${n} ${n === 1 ? 'recepción' : 'recepciones'} pasan al registro elegido y este alta desaparece.</p></div></div>
+        <div class="campos campos--2"><label class="campo"><span>Es el mismo que</span><select name="destino" required><option value="">Elige de la lista…</option>${otros.map((o) => `<option value="${o.id}">${esc(o.nombre)}${o.activo ? '' : ' (baja)'}</option>`).join('')}</select><small class="err">${esc(V.err)}</small></label></div>
+        <div class="alta__acc"><button type="button" class="btn btn--ghost" data-cancel>Cancelar</button><button class="btn btn--primary" type="submit">${MP.icon('merge')}Unir</button></div>
+      </form>`;
+    }
+    const n = e ? MP.cat.usos(tipo, e).length : 0;
+    return `<form class="alta cat__form" id="f-cat" data-modo="${F.modo}">
+      <div class="alta__head">${MP.icon(F.modo === 'alta' ? 'plus' : 'pencil')}<div><strong>${F.modo === 'alta' ? esc(tab.agregar) : `Editar ${esc(e.nombre)}`}</strong>
+        <p>${F.modo === 'alta' ? 'Aparecerá en la lista del almacén en cuanto lo guardes.' : n && tipo !== 'procedencias' ? `Si corriges el nombre, también se corrige en sus ${n} recepciones.` : 'Los cambios se ven en reportes y revisiones.'}</p></div></div>
+      <div class="campos campos--3">${campos(tipo, e)}</div>
+      <small class="err" id="cat-err">${esc(V.err)}</small>
+      <div class="alta__acc"><button type="button" class="btn btn--ghost" data-cancel>Cancelar</button><button class="btn btn--primary" type="submit">${MP.icon('save')}${F.modo === 'alta' ? 'Dar de alta' : 'Guardar'}</button></div>
+    </form>`;
+  }
+
+  function tabla(tab) {
+    const tipo = tab.id;
+    const est = estadisticas(tipo);
+    const todos = MP.cat.lista(tipo);
+    const q = MP.norm(V.q);
+    const nuevos = todos.filter((e) => e.nuevo);
+    let lista = todos.filter((e) => !e.nuevo && (V.filtro === 'todos' || (V.filtro === 'activos' ? e.activo : !e.activo)));
+    if (q) lista = lista.filter((e) => MP.norm([e.nombre, e.linea, e.tipo, e.telefono].join(' ')).includes(q) || (tipo === 'unidades' && MP.normPlaca(e.nombre).includes(MP.normPlaca(V.q))));
+    const filas = lista.map((e) => ({ e, s: est(e) })).sort((a, b) => b.s.n - a.s.n || a.e.nombre.localeCompare(b.e.nombre, 'es'));
+    const cols = extraCols(tipo);
+
+    const fila = ({ e, s }) => `<tr class="${e.activo ? '' : 'is-baja'}${e.nuevo ? ' is-nuevo' : ''}" data-id="${e.id}">
+      <th scope="row"><span class="ent">${ilus(tipo, e)}<span><span class="${tipo === 'unidades' ? 'mono' : ''}">${esc(e.nombre)}</span> ${estado(e)}${e.nuevo ? `<small class="alta-info">Alta: ${esc(e.por || 'almacén')}, ${f.dt(e.alta)}</small>` : ''}</span></span></th>
+      ${extraTds(tipo, e, s)}
+      <td class="r num">${s.n ? f.n(s.n) : '<span class="muted">0</span>'}</td>
+      <td class="num">${s.ultima ? f.dateS(s.ultima) : '<span class="muted">—</span>'}</td>
+      <td class="r num ${s.n && s.merma < -0.25 ? 'v-warn' : ''}">${s.n ? f.pct(s.merma) : '<span class="muted">—</span>'}</td>
+      <td class="r num">${s.n ? `${f.n(s.fuera)}${s.fuera && (tipo === 'choferes' || tipo === 'unidades') && MP.esReincidente(s) ? ` ${MP.chip('danger', 'Reincide')}` : ''}` : '<span class="muted">—</span>'}</td>
+      <td class="cat__accw"><div class="cat__acc">
+        ${e.nuevo ? `<button type="button" class="btn btn--sm btn--primary" data-act="aprobar">${MP.icon('check')}Aprobar</button><button type="button" class="btn btn--sm btn--ghost" data-act="unir">${MP.icon('merge')}Es el mismo que…</button>` : ''}
+        <button type="button" class="btn btn--sm btn--ghost" data-act="editar" aria-label="Editar ${esc(e.nombre)}">${MP.icon('pencil')}<span class="cat__lbl">Editar</span></button>
+        ${e.activo ? `<button type="button" class="btn btn--sm btn--ghost" data-act="baja" aria-label="Dar de baja a ${esc(e.nombre)}">${MP.icon('circle-slash')}<span class="cat__lbl">Dar de baja</span></button>` : `<button type="button" class="btn btn--sm btn--ghost" data-act="alta" aria-label="Reactivar ${esc(e.nombre)}">${MP.icon('rotate-ccw')}<span class="cat__lbl">Reactivar</span></button>`}
+        ${s.n ? `<button type="button" class="btn btn--sm btn--ghost" data-ficha="${MP.CAT[tipo].dim}" data-k="${esc(s.claveFicha)}" aria-label="Ver ficha de ${esc(e.nombre)}">${MP.icon('chart-column-big')}<span class="cat__lbl">Ficha</span></button>` : ''}
+      </div></td></tr>`;
+    const head = `<thead><tr><th scope="col">${tipo === 'unidades' ? 'Placas' : 'Nombre'}</th>${cols.map((c) => `<th scope="col"${c === 'Distancia' ? ' class="r"' : ''}>${c}</th>`).join('')}<th scope="col" class="r">${tipo === 'guardias' ? 'Pesajes' : 'Recepciones'}</th><th scope="col">Última</th><th scope="col" class="r">Merma</th><th scope="col" class="r">Fuera de tol.</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>`;
+
+    return `
+      ${nuevos.length ? `<div class="cat__rev"><div class="cat__revh">${MP.icon('sparkles')}<div><strong>${nuevos.length} alta${nuevos.length > 1 ? 's' : ''} del almacén por revisar</strong><p>Se capturaron con un nombre que no estaba en la lista. Apruébalas si son nuevas o únelas con el registro correcto si es un error de escritura.</p></div></div>
+        <div class="tabla-wrap tabla-wrap--auto"><table class="tabla tabla--cat">${head}<tbody>${nuevos.map((e) => fila({ e, s: est(e) })).join('')}</tbody></table></div></div>` : ''}
+      <div class="tabla-wrap tabla-wrap--auto"><table class="tabla tabla--cat">${head}<tbody>${filas.map(fila).join('')}</tbody></table>
+        ${filas.length ? '' : MP.empty('search-x', V.q ? 'Sin coincidencias' : V.filtro === 'baja' ? 'Nadie dado de baja' : 'Catálogo vacío', V.q ? 'Prueba con otro nombre o placas.' : V.filtro === 'baja' ? 'Lo que des de baja aparece aquí y se puede reactivar.' : 'Agrega el primero con el botón de arriba.')}</div>
+      <p class="cat__nota muted small">${MP.icon('info')}Dar de baja lo quita de la lista del almacén sin borrar su historial. Si alguien dado de baja vuelve a aparecer en una recepción, la revisión lo marca.</p>`;
+  }
+
+  MP.views.catalogos = {
+    titulo: 'Catálogos',
+    render(main, params) {
+      if (params && params.get('t') && TABS.some((t) => t.id === params.get('t')) && params.get('t') !== V.tab) { V.tab = params.get('t'); V.form = null; V.err = ''; }
+      const tab = TABS.find((t) => t.id === V.tab);
+      const cuenta = (t) => t.id === 'insumos' ? MP.PRODUCTOS.length : MP.cat.lista(t.id).filter((e) => e.activo).length;
+      const porRevisar = (t) => t.id === 'insumos' ? MP.PRODUCTOS.filter((p) => p.nuevo && !p.precio).length : MP.cat.lista(t.id).filter((e) => e.nuevo).length;
+      main.innerHTML = `
+      <section class="pag">
+        <div class="pag__head"><div><h1>Catálogos</h1><p class="lead">Aquí das de alta bodegas, proveedores, choferes, unidades, guardias e insumos. El almacén elige de estas listas al registrar una recepción.</p></div></div>
+        <nav class="cat__tabs" aria-label="Catálogos">${TABS.map((t) => { const r = porRevisar(t); return `<a href="#/catalogos?t=${t.id}" class="cat__tab${t.id === V.tab ? ' is-on' : ''}"${t.id === V.tab ? ' aria-current="page"' : ''}>${MP.icon(t.icon)}<span class="cat__tt"><span class="cat__tl">${t.t}</span><span class="cat__tn">${cuenta(t)} ${t.id === 'insumos' ? 'insumos' : 'activos'}</span></span>${r ? `<b class="tab__n" title="Por revisar">${r}</b>` : ''}</a>`; }).join('')}</nav>
+        <div id="cat-body"></div>
+      </section>`;
+      const on = main.querySelector('.cat__tab.is-on'), nav = main.querySelector('.cat__tabs');
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+      const body = main.querySelector('#cat-body');
+      if (V.tab === 'insumos') { MP.views.ajustes.render(body, null, true); MP.icons(main); return; }
+
+      body.innerHTML = `
+        <div class="cat__bar">
+          <label class="sel cat__q">${MP.icon('search')}<input id="cat-q" type="search" placeholder="Buscar ${tab.id === 'unidades' ? 'placas o línea' : 'por nombre'}" value="${esc(V.q)}" aria-label="Buscar en ${tab.t}"></label>
+          <div class="seg seg--sm" role="radiogroup" aria-label="Mostrar">${[['activos', 'Activos'], ['baja', 'Dados de baja'], ['todos', 'Todos']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${V.filtro === k ? ' is-on' : ''}" aria-checked="${V.filtro === k}" data-fil="${k}">${t}</button>`).join('')}</div>
+          <button type="button" class="btn btn--primary cat__add" id="cat-add"${V.form && V.form.modo === 'alta' ? ' aria-expanded="true"' : ''}>${MP.icon('plus')}${esc(tab.agregar)}</button>
+        </div>
+        <div id="cat-form">${formulario(tab)}</div>
+        <div id="cat-tabla">${tabla(tab)}</div>`;
+      MP.icons(main);
+      const pintarTabla = () => { body.querySelector('#cat-tabla').innerHTML = tabla(tab); MP.icons(body.querySelector('#cat-tabla')); };
+      const abrir = (form) => { V.form = form; V.err = ''; MP.refresh(); const el = main.querySelector('#f-cat input[name=nombre], #f-cat select'); if (el) { el.focus(); main.querySelector('#f-cat').scrollIntoView({ block: 'nearest' }); } };
+
+      body.querySelector('#cat-q').addEventListener('input', (e) => { V.q = e.target.value; pintarTabla(); });
+      body.querySelectorAll('[data-fil]').forEach((b) => b.addEventListener('click', () => { V.filtro = b.dataset.fil; MP.refresh(); }));
+      body.querySelector('#cat-add').addEventListener('click', () => abrir(V.form && V.form.modo === 'alta' ? null : { modo: 'alta' }));
+
+      const form = body.querySelector('#f-cat');
+      if (form) {
+        form.querySelector('[data-cancel]').addEventListener('click', () => { V.form = null; V.err = ''; MP.refresh(); });
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          let res;
+          if (V.form.modo === 'unir') {
+            const destino = form.elements.destino.value;
+            const origen = MP.cat.porId(tab.id, V.form.id).nombre;
+            res = MP.cat.unir(tab.id, V.form.id, destino);
+            if (res.error) { V.err = res.error; MP.refresh(); return; }
+            MP.toast(`${origen} unido con ${res.item.nombre}`, res.corregidas ? `Se corrigieron ${res.corregidas} ${res.corregidas === 1 ? 'recepción' : 'recepciones'}.` : 'No tenía recepciones.');
+          } else if (V.form.modo === 'alta') {
+            res = MP.cat.alta(tab.id, leer(tab.id, form), 'Jefe de Seguridad Industrial');
+            if (res.error) { V.err = res.error; MP.refresh(); return; }
+            MP.toast(`${res.item.nombre} dado de alta`, 'Ya aparece en la lista del almacén.');
+          } else {
+            res = MP.cat.editar(tab.id, V.form.id, leer(tab.id, form));
+            if (res.error) { V.err = res.error; MP.refresh(); return; }
+            MP.toast('Cambios guardados', res.corregidas ? `También se corrigió el nombre en ${res.corregidas} ${res.corregidas === 1 ? 'recepción' : 'recepciones'}.` : `${res.item.nombre} actualizado.`);
+          }
+          V.form = null; V.err = ''; MP.refresh(); MP.updateTabs();
+        });
+      }
+
+      body.querySelector('#cat-tabla').addEventListener('click', (ev) => {
+        const fb = ev.target.closest('[data-ficha]');
+        if (fb) { MP.ficha(fb.dataset.ficha, fb.dataset.k); return; }
+        const b = ev.target.closest('[data-act]');
+        if (!b) return;
+        const id = b.closest('tr').dataset.id, e = MP.cat.porId(tab.id, id);
+        const act = b.dataset.act;
+        if (act === 'editar') abrir({ modo: 'editar', id });
+        else if (act === 'unir') abrir({ modo: 'unir', id });
+        else if (act === 'aprobar') { MP.cat.aprobar(tab.id, id); MP.toast(`${e.nombre} aprobado`, 'Queda como registro normal del catálogo.'); MP.refresh(); }
+        else if (act === 'baja') { MP.cat.activar(tab.id, id, false); MP.toast(`${e.nombre} dado de baja`, 'Ya no aparece en la lista del almacén. Su historial se conserva.', 'info'); MP.refresh(); }
+        else if (act === 'alta') { MP.cat.activar(tab.id, id, true); MP.toast(`${e.nombre} reactivado`, 'Vuelve a aparecer en la lista del almacén.'); MP.refresh(); }
+        MP.updateTabs();
+      });
+    },
+  };
+})();
+
+</script>
+  <script>
 /* Arranque: rol activo, pestañas, ruteo y ajustes. */
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
@@ -2442,16 +2858,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
-    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['ajustes', 'Tolerancias y precios', 'sliders-horizontal']], inicio: 'revision' },
+    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
 
   MP.views.ajustes = {
     titulo: 'Tolerancias y precios',
-    render(main) {
+    render(main, params, embebido) {
       const st = MP.store.state, aj = st.ajustes;
       main.innerHTML = `
-      <section class="pag">
-        <div class="pag__head"><div><h1>Tolerancias y precios</h1><p class="lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p></div></div>
+      <section class="${embebido ? 'cat__ins' : 'pag'}">
+        ${embebido ? '<p class="lead cat__lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p>' : '<div class="pag__head"><div><h1>Tolerancias y precios</h1><p class="lead">Con estos valores se decide qué es merma normal y cuánto cuesta cada tonelada que no llega. Los precios son de ejemplo.</p></div></div>'}
         <form id="f-aj" class="aj">
           <div class="bloque">
             <h3>Por producto</h3>
@@ -2512,13 +2928,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const permitidas = ROLES[rol].tabs.map((t) => t[0]);
     // Abrir una recepción desde otra parte cambia a la vista del jefe
     if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
+    if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
     return { route: permitidas.includes(path) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
   }
 
   MP.updateTabs = function () {
     const rol = MP.store.state.rol;
     const pend = MP.store.state.recepciones.filter((x) => x.estado === 'pendiente').length;
-    tabs.innerHTML = `<div class="tabs__in">${ROLES[rol].tabs.map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${ROLES[rol].tabs.map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };

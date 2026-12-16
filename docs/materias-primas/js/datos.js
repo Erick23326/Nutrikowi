@@ -67,6 +67,7 @@
   MP.AJUSTES_BASE = { esperaHoras: 24, reincidenciaEventos: 3, reincidenciaDias: 60, capacidadMax: 40, capacidadMin: 8 };
 
   const BASE_PROD = MP.PRODUCTOS.map((p) => ({ ...p }));
+  const BASE_PROC = MP.PROCEDENCIAS.map((p) => ({ ...p }));
   MP.prod = (id) => MP.PRODUCTOS.find((p) => p.id === id) || { id, nombre: id, tol: 0.25, precio: 0, color: '#bbb' };
   MP.proc = (id) => MP.PROCEDENCIAS.find((p) => p.id === id) || { id, nombre: id, tipo: 'bodega' };
   MP.prop = (id) => MP.PROPIEDADES.find((p) => p.id === id) || { id, nombre: id };
@@ -221,6 +222,108 @@
   function iso(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
   MP.iso = iso;
 
+
+  // ------------------------------------------------------------------
+  // Catálogos que administra el jefe: procedencias, choferes, unidades y guardias
+  // ------------------------------------------------------------------
+  const LINEAS = ['Fletes del Valle', 'Transportes Évora', 'Autotransportes Humaya', 'Línea propia Nutrikowi'];
+  MP.TIPOS_UNIDAD = ['Tolva', 'Torton', 'Pipa', 'Plataforma', 'Caja seca'];
+  MP.TURNOS = [{ id: 'A', nombre: 'Turno A (día)' }, { id: 'B', nombre: 'Turno B (noche)' }, { id: 'M', nombre: 'Cubre ambos' }];
+
+  function construirCatalogos(recs) {
+    const alta = MP.iso(haceDias(200));
+    const base = { activo: true, nuevo: false, alta, por: 'Carga inicial' };
+    const hash = (t) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const choferes = [...new Set(recs.map((x) => x.chofer))].sort((a, b) => a.localeCompare(b, 'es'))
+      .map((n) => ({ ...base, id: 'ch-' + hash(n).toString(36), nombre: n, linea: LINEAS[hash(n) % 3], telefono: '' }));
+    const porPlaca = new Map();
+    recs.forEach((x) => { if (!porPlaca.has(x.placas)) porPlaca.set(x.placas, []); porPlaca.get(x.placas).push(x); });
+    const unidades = [...porPlaca.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([pl, l]) => {
+      const liq = l.filter((x) => (MP.prod(x.producto).tipo === 'liquido')).length > l.length / 2;
+      const top = l.map((x) => x.chofer).sort().reduce((m, c, i, a) => (a.filter((y) => y === c).length > a.filter((y) => y === m).length ? c : m), l[0].chofer);
+      return { ...base, id: 'un-' + pl.replace(/[^A-Z0-9]/gi, ''), nombre: pl, tipo: liq ? 'Pipa' : 'Tolva', linea: LINEAS[hash(top) % 3] };
+    });
+    const guardias = MP.GUARDIAS.map((n, i) => ({ ...base, id: 'gu-' + hash(n).toString(36), nombre: n, turno: i < 2 ? 'A' : 'B' }));
+    const procedencias = BASE_PROC.map((p) => ({ ...base, ...p }));
+    return { procedencias, choferes, unidades, guardias };
+  }
+
+  // Qué campo de la recepción apunta a cada catálogo
+  MP.CAT = {
+    procedencias: { campo: 'procedencia', dim: 'procedencia', uno: 'procedencia', una: true, icon: 'warehouse', clave: (v) => String(v || '') },
+    choferes: { campo: 'chofer', dim: 'chofer', uno: 'chofer', icon: 'user-round', clave: (v) => MP.norm(v) },
+    unidades: { campo: 'placas', dim: 'placas', uno: 'unidad', una: true, icon: 'truck', clave: (v) => MP.normPlaca(v) },
+    guardias: { campo: 'guardia', dim: 'guardia', uno: 'guardia', icon: 'user-check', clave: (v) => MP.norm(v) },
+  };
+  const limpio = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+
+  MP.cat = {
+    lista: (tipo) => (MP.store.state.catalogos || {})[tipo] || [],
+    porId: (tipo, id) => MP.cat.lista(tipo).find((e) => e.id === id),
+    // Busca por lo que escribió el almacén (sin importar acentos, mayúsculas o guiones en placas)
+    buscar(tipo, valor) {
+      const C = MP.CAT[tipo], k = C.clave(valor);
+      if (!k) return null;
+      return MP.cat.lista(tipo).find((e) => (tipo === 'procedencias' ? e.id === valor : C.clave(e.nombre) === k)) || null;
+    },
+    usos(tipo, e) {
+      const C = MP.CAT[tipo];
+      return MP.store.state.recepciones.filter((x) => (tipo === 'procedencias' ? x.procedencia === e.id : C.clave(x[C.campo]) === C.clave(e.nombre)));
+    },
+    alta(tipo, datos, quien, nuevo = false) {
+      const C = MP.CAT[tipo];
+      const nombre = tipo === 'unidades' ? limpio(datos.nombre).toUpperCase() : limpio(datos.nombre);
+      if (!nombre) return { error: tipo === 'unidades' ? 'Escribe las placas.' : 'Escribe el nombre.' };
+      const ya = MP.cat.lista(tipo).find((e) => C.clave(e.nombre) === C.clave(nombre) || (tipo === 'procedencias' && MP.norm(e.nombre) === MP.norm(nombre)));
+      if (ya) return { error: `${ya.nombre} ya está en el catálogo${ya.activo ? '' : ' (dado de baja: puedes reactivarlo)'}.`, item: ya };
+      const pre = { procedencias: datos.tipo === 'proveedor' ? 'prov-' : 'bod-', choferes: 'ch-', unidades: 'un-', guardias: 'gu-' }[tipo];
+      const id = pre + MP.norm(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) + '-' + Date.now().toString(36).slice(-4);
+      const item = { ...datos, id, nombre, activo: true, nuevo, alta: MP.iso(new Date()), por: quien };
+      MP.store.state.catalogos[tipo].push(item);
+      MP.store.save();
+      return { item };
+    },
+    // Cambiar el nombre corrige también las recepciones que ya lo usan
+    editar(tipo, id, datos) {
+      const C = MP.CAT[tipo], e = MP.cat.porId(tipo, id);
+      if (!e) return { error: 'No se encontró el registro.' };
+      const nombre = tipo === 'unidades' ? limpio(datos.nombre).toUpperCase() : limpio(datos.nombre);
+      if (!nombre) return { error: tipo === 'unidades' ? 'Escribe las placas.' : 'Escribe el nombre.' };
+      const choca = MP.cat.lista(tipo).find((o) => o.id !== id && (C.clave(o.nombre) === C.clave(nombre) || MP.norm(o.nombre) === MP.norm(nombre)));
+      if (choca) return { error: `Ya existe ${choca.nombre}. Si es la misma persona o unidad, usa “Es el mismo que…”.` };
+      let corregidas = 0;
+      if (tipo !== 'procedencias' && nombre !== e.nombre) MP.cat.usos(tipo, e).forEach((x) => { x[C.campo] = nombre; corregidas++; });
+      Object.assign(e, datos, { nombre });
+      MP.store.save();
+      return { item: e, corregidas };
+    },
+    activar(tipo, id, on) {
+      const e = MP.cat.porId(tipo, id);
+      e.activo = on; e.nuevo = false;
+      if (on) delete e.baja; else e.baja = MP.iso(new Date());
+      MP.store.save();
+      return e;
+    },
+    aprobar(tipo, id) { const e = MP.cat.porId(tipo, id); e.nuevo = false; MP.store.save(); return e; },
+    // Une un alta duplicada con el registro correcto y corrige su historial
+    unir(tipo, idOrigen, idDestino) {
+      const C = MP.CAT[tipo], o = MP.cat.porId(tipo, idOrigen), d = MP.cat.porId(tipo, idDestino);
+      if (!o || !d || o === d) return { error: 'Elige con quién unirlo.' };
+      const usos = MP.cat.usos(tipo, o);
+      usos.forEach((x) => { if (tipo === 'procedencias') x.procedencia = d.id; else x[C.campo] = d.nombre; });
+      const l = MP.store.state.catalogos[tipo];
+      l.splice(l.indexOf(o), 1);
+      MP.store.save();
+      return { item: d, corregidas: usos.length };
+    },
+    // Lo que captura el almacén y no existe se da de alta como "nuevo por revisar"
+    asegurar(tipo, valor, quien, extra) {
+      if (!limpio(valor) || MP.cat.buscar(tipo, valor)) return null;
+      return MP.cat.alta(tipo, { nombre: valor, ...(extra || {}) }, quien, true).item;
+    },
+    nuevos() { return Object.keys(MP.CAT).reduce((n, t) => n + MP.cat.lista(t).filter((e) => e.nuevo).length, 0); },
+  };
+
   // ------------------------------------------------------------------
   // Almacenamiento
   // ------------------------------------------------------------------
@@ -229,11 +332,12 @@
   MP.store = {
     state: null,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; return; } } catch (e) { /* datos dañados: se regeneran */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.recepciones) && (s.editado || s.generado === DIA())) { this.state = s; if (!s.catalogos) s.catalogos = construirCatalogos(s.recepciones); return; } } catch (e) { /* datos dañados: se regeneran */ }
       this.reset();
     },
     reset() {
-      this.state = { recepciones: generar(), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
+      const recepciones = generar();
+      this.state = { recepciones, catalogos: construirCatalogos(recepciones), ajustes: { ...MP.AJUSTES_BASE }, productos: BASE_PROD.map((p) => ({ id: p.id, tol: p.tol, precio: p.precio })), productosExtra: [], rol: (this.state && this.state.rol) || 'almacenista', generado: DIA(), editado: false };
       this.save(false);
     },
     save(editado = true) { if (editado && this.state) this.state.editado = true; try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } this.applyProductos(); },
@@ -243,6 +347,8 @@
       MP.PRODUCTOS.splice(0, MP.PRODUCTOS.length, ...MP.PRODUCTOS.filter((p) => BASE_PROD.some((b) => b.id === p.id) || (this.state.productosExtra || []).some((x) => x.id === p.id)));
       BASE_PROD.forEach((b) => { const p = MP.PRODUCTOS.find((x) => x.id === b.id); if (p && !(this.state.productos || []).some((c) => c.id === b.id)) { p.tol = b.tol; p.precio = b.precio; } });
       (this.state.productos || []).forEach((c) => { const p = MP.PRODUCTOS.find((x) => x.id === c.id); if (p) { p.tol = c.tol; p.precio = c.precio; } });
+      // Las procedencias viven en el catálogo del jefe; MP.PROCEDENCIAS apunta a esos mismos objetos
+      if (this.state.catalogos) MP.PROCEDENCIAS.splice(0, MP.PROCEDENCIAS.length, ...this.state.catalogos.procedencias);
     },
     // Alta de un insumo nuevo. Queda pendiente de que el jefe confirme tolerancia y precio.
     agregarInsumo(nombre, tipo, quien) {

@@ -120,7 +120,7 @@
 
         <section class="bloque">
           <h3>Lo que encontró el sistema</h3>
-          ${h.length ? `<ul class="hall">${h.map((k) => `<li class="hall__it n${k.nivel}">${MP.icon(k.nivel >= 3 ? 'octagon-alert' : k.nivel === 2 ? 'triangle-alert' : 'info')}<div><strong>${esc(k.titulo)}</strong><p>${esc(k.detalle)}</p>${k.ref && k.ref.tipo !== 'recepcion' ? `<button class="link" data-ficha="${k.ref.tipo}" data-k="${esc(k.ref.id)}">Ver ficha ${MP.icon('arrow-right')}</button>` : k.ref ? `<a class="link" href="#/revision?id=${esc(k.ref.id)}">Abrir ${esc(k.ref.id)} ${MP.icon('arrow-right')}</a>` : ''}</div></li>`).join('')}</ul>` : `<p class="ok-line">${MP.icon('circle-check')}Dentro de tolerancia y sin antecedentes. Se puede aceptar.</p>`}
+          ${h.length ? `<ul class="hall">${h.map((k) => `<li class="hall__it n${k.nivel}">${MP.icon(k.nivel >= 3 ? 'octagon-alert' : k.nivel === 2 ? 'triangle-alert' : 'info')}<div><strong>${esc(k.titulo)}</strong><p>${esc(k.detalle)}</p>${k.ref && k.ref.tipo === 'catalogo' ? `<a class="link" href="#/catalogos?t=${esc(k.ref.id)}">Abrir catálogo ${MP.icon('arrow-right')}</a>` : k.ref && k.ref.tipo !== 'recepcion' ? `<button class="link" data-ficha="${k.ref.tipo}" data-k="${esc(k.ref.id)}">Ver ficha ${MP.icon('arrow-right')}</button>` : k.ref ? `<a class="link" href="#/revision?id=${esc(k.ref.id)}">Abrir ${esc(k.ref.id)} ${MP.icon('arrow-right')}</a>` : ''}</div></li>`).join('')}</ul>` : `<p class="ok-line">${MP.icon('circle-check')}Dentro de tolerancia y sin antecedentes. Se puede aceptar.</p>`}
         </section>
 
         <section class="bloque contexto">

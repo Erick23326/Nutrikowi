@@ -37,10 +37,12 @@
               <div class="campos campos--2">
                 <label class="campo"><span>Placas de la unidad</span>
                   <div class="rel"><input name="placas" class="mono upper" placeholder="VK-48-213" required maxlength="12"></div>
+                  <small class="cat-hint" data-cat="placas" aria-live="polite"></small>
                   <small class="err" data-err="placas"></small>
                 </label>
                 <label class="campo"><span>Chofer</span>
                   <div class="rel"><input name="chofer" placeholder="Nombre y apellidos" required maxlength="60"></div>
+                  <small class="cat-hint" data-cat="chofer" aria-live="polite"></small>
                   <small class="err" data-err="chofer"></small>
                 </label>
               </div>
@@ -52,9 +54,9 @@
                 <label class="campo"><span>Procedencia</span>
                   <select name="procedencia" required>
                     <option value="">Elegir…</option>
-                    <optgroup label="Bodegas">${MP.PROCEDENCIAS.filter((p) => p.tipo === 'bodega').map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>
-                    <optgroup label="Proveedores">${MP.PROCEDENCIAS.filter((p) => p.tipo === 'proveedor').map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>
+                    ${[['bodega', 'Bodegas'], ['proveedor', 'Proveedores']].map(([k, t]) => `<optgroup label="${t}">${MP.PROCEDENCIAS.filter((p) => p.tipo === k && p.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</optgroup>`).join('')}
                   </select>
+                  <small class="hint">¿No está en la lista? El jefe la da de alta en Catálogos.</small>
                   <small class="err" data-err="procedencia"></small>
                 </label>
                 <div class="campo"><span id="lbl-prop">Propiedad de la mercancía</span>
@@ -104,6 +106,7 @@
               </div>
               <label class="campo campo--guardia"><span>Guardia que pesó <em>en la báscula de planta</em></span>
                 <div class="rel"><input name="guardia" placeholder="Nombre del guardia" required maxlength="60"></div>
+                <small class="cat-hint" data-cat="guardia" aria-live="polite"></small>
                 <small class="err" data-err="guardia"></small>
               </label>
             </fieldset>
@@ -146,16 +149,22 @@
     form.querySelectorAll('[name=propiedad]').forEach((r) => (r.checked = r.value === B.propiedad));
     form.querySelectorAll('[name=producto]').forEach((r) => (r.checked = r.value === B.producto));
 
-    // Sugerencias a partir del historial
+    // Sugerencias: solo lo activo en Catálogos
+    const activos = (tipo) => MP.cat.lista(tipo).filter((e) => e.activo);
     const placasConocidas = () => {
       const m = new Map();
-      st.recepciones.forEach((x) => { const k = MP.normPlaca(x.placas); if (!m.has(k)) m.set(k, { t: x.placas, ch: new Map() }); const e = m.get(k); e.ch.set(x.chofer, (e.ch.get(x.chofer) || 0) + 1); });
-      return [...m.values()].map((e) => { const top = [...e.ch.entries()].sort((a, b) => b[1] - a[1])[0][0]; return { t: e.t, sub: top, chofer: top }; });
+      st.recepciones.forEach((x) => { const k = MP.normPlaca(x.placas); if (!m.has(k)) m.set(k, new Map()); const c = m.get(k); c.set(x.chofer, (c.get(x.chofer) || 0) + 1); });
+      return activos('unidades').map((e) => {
+        const c = m.get(MP.normPlaca(e.nombre));
+        const top = c ? [...c.entries()].sort((a, b) => b[1] - a[1])[0][0] : '';
+        const ch = top && MP.cat.buscar('choferes', top);
+        return { t: e.nombre, sub: top || [e.tipo, e.linea].filter(Boolean).join(' · '), chofer: ch && ch.activo ? top : '' };
+      });
     };
-    const choferesConocidos = () => [...new Set(st.recepciones.map((x) => x.chofer))].sort().map((n) => ({ t: n }));
-    MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value) { val('chofer').value = s.chofer; sync(); } });
+    const choferesConocidos = () => activos('choferes').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((e) => ({ t: e.nombre, sub: e.linea }));
+    MP.sugerir(val('placas'), placasConocidas, (s) => { if (!val('chofer').value && s.chofer) { val('chofer').value = s.chofer; sync(); } });
     MP.sugerir(val('chofer'), choferesConocidos);
-    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(x.guardia, (c.get(x.guardia) || 0) + 1)); MP.GUARDIAS.forEach((g) => c.has(g) || c.set(g, 0)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => ({ t })); };
+    const guardiasConocidos = () => { const c = new Map(); st.recepciones.forEach((x) => x.guardia && c.set(MP.norm(x.guardia), (c.get(MP.norm(x.guardia)) || 0) + 1)); return activos('guardias').sort((a, b) => (c.get(MP.norm(b.nombre)) || 0) - (c.get(MP.norm(a.nombre)) || 0)).map((e) => ({ t: e.nombre, sub: (MP.TURNOS.find((t) => t.id === e.turno) || {}).nombre })); };
     MP.sugerir(val('guardia'), guardiasConocidos);
 
     // Alta de insumo
@@ -221,10 +230,19 @@
       rec.capturo = 'Almacenista turno A';
       rec.creado = MP.iso(new Date());
       rec.estado = 'pendiente'; rec.revision = null;
+      // Lo que no estaba en Catálogos se da de alta para que el jefe lo revise
+      const quien = 'Almacenista turno A';
+      const ch = MP.cat.buscar('choferes', rec.chofer);
+      const altas = [
+        MP.cat.asegurar('choferes', rec.chofer, quien, { linea: '', telefono: '' }),
+        MP.cat.asegurar('unidades', rec.placas, quien, { tipo: MP.prod(rec.producto).tipo === 'liquido' ? 'Pipa' : 'Tolva', linea: ch ? ch.linea : '' }),
+        MP.cat.asegurar('guardias', rec.guardia, quien, { turno: 'A' }),
+      ].filter(Boolean);
       st.recepciones.push(rec);
       MP.store.save();
       const hall = MP.detectar(rec, st.recepciones);
-      MP.toast(`Recepción ${rec.id} guardada`, hall.length ? `El sistema marcó ${hall.length} punto${hall.length > 1 ? 's' : ''} para el Jefe de Seguridad Industrial.` : 'Dentro de tolerancia. Pasa a revisión.', hall.some((h) => h.nivel >= 2) ? 'warn' : 'ok');
+      const nota = altas.length ? ` Se dio de alta: ${altas.map((a) => a.nombre).join(', ')}.` : '';
+      MP.toast(`Recepción ${rec.id} guardada`, (hall.length ? `El sistema marcó ${hall.length} punto${hall.length > 1 ? 's' : ''} para el Jefe de Seguridad Industrial.` : 'Dentro de tolerancia. Pasa a revisión.') + nota, hall.some((h) => h.nivel >= 2) ? 'warn' : 'ok');
       B = borrador();
       MP.views.registrar.render(main);
       MP.updateTabs();
@@ -267,6 +285,16 @@
       });
       // Quitar error del campo en cuanto se corrige
       form.querySelectorAll('[aria-invalid=true]').forEach((el) => { const k = el.name || (el.id === 'rem-in' ? 'remisiones' : ''); const ok = k === 'remisiones' ? B.remisiones.length : B[k]; if (ok) { el.removeAttribute('aria-invalid'); const m = form.querySelector(`[data-err=${k}]`); if (m) m.textContent = ''; } });
+      // Aviso en vivo contra Catálogos
+      [['placas', 'unidades', 'Esta unidad'], ['chofer', 'choferes', 'Este chofer'], ['guardia', 'guardias', 'Este guardia']].forEach(([k, tipo, art]) => {
+        const h = form.querySelector(`[data-cat=${k}]`), v = B[k].trim();
+        const e = v.length >= 3 ? MP.cat.buscar(tipo, v) : null;
+        let html = '', cls = '';
+        if (v.length >= 3 && !e) { html = `${MP.icon('sparkles')}<span>No está en la lista. Se dará de alta como nuevo y el jefe lo revisará.</span>`; cls = 'nuevo'; }
+        else if (e && !e.activo) { html = `${MP.icon('circle-slash')}<span>${art} está dado de baja. Confirma el dato; la revisión lo va a marcar.</span>`; cls = 'baja'; }
+        h.className = `cat-hint${cls ? ` cat-hint--${cls}` : ''}`;
+        if (h.dataset.v !== html) { h.dataset.v = html; h.innerHTML = html; MP.icons(h); }
+      });
       pintarBascula(main.querySelector('#bascula'), registro());
     }
     sync();

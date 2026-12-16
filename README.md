@@ -199,7 +199,11 @@ usa Chart.js, Lucide, fuentes y logotipo de `docs/plataforma/`.) Con GitHub Page
   por chofer, placas, procedencia, producto y propiedad (con ficha de cada uno), tendencia semanal,
   matriz chofer × procedencia, distribución de diferencias, espera contra merma y causas
   dictaminadas.
-- **Tolerancias y precios** por producto y reglas de revisión, editables.
+- **Catálogos** (jefe): bodegas y proveedores, choferes, unidades, guardias, e insumos con sus
+  tolerancias, precios y reglas de revisión. Alta, edición, baja y reactivación; nada se borra.
+  Corregir un nombre corrige su historial. Lo que el almacén captura y no existe se da de alta
+  como "Nuevo por revisar"; el jefe lo aprueba o lo une con el registro correcto. Usar a alguien
+  dado de baja se marca en la revisión.
 
 Cálculo: diferencia = recibido − enviado. Castigo = faltante por encima de la tolerancia del
 producto × precio por tonelada.
