@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nutrikowi ERP</title>
-  <meta name="description" content="Prototipo del ERP de Nutrikowi: control de materias primas, flejes y diésel, y supervisión de patio. Datos de demostración.">
+  <meta name="description" content="Prototipo del ERP de Nutrikowi: control de materias primas, flejes y diésel, y supervisión de patio y capacitación. Datos de demostración.">
   <meta name="theme-color" content="#18222B">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23EE7814'/%3E%3Cpath d='M9 23V9h3l8 9.5V9h3v14h-3l-8-9.5V23z' fill='%23fff'/%3E%3C/svg%3E">
   <style>
@@ -1123,6 +1123,355 @@ button.pt-kpi:hover { border-color: var(--ink-4); box-shadow: var(--shadow-2); }
 .pp-ev { gap: 12px; }
 .dos > * { min-width: 0; }
 .tabla--edit input { min-height: 38px; font-size: 14px; }
+
+/* ==================================================================
+   Capacitación
+   ================================================================== */
+.kp-acc { display: flex; gap: 10px; flex-wrap: wrap; }
+.kp-st { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 999px; white-space: nowrap; line-height: 1.3; border: 1px solid; }
+.kp-st svg.lucide { width: 14px; height: 14px; }
+.kp-st--vigente { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+.kp-st--porvencer { color: #8F5B00; background: #FBF0D6; border-color: #EED9A6; }
+.kp-st--vencido { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-line); }
+.kp-st--pendiente { color: var(--muted); background: var(--muted-bg); border-color: var(--muted-line); border-style: dashed; }
+.kp-st--prog { color: #245A8A; background: #E6EFF8; border-color: #BFD3E8; }
+.kp-tipo { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--ink-2); padding: 2px 8px; border-radius: 999px; background: var(--surface-3); white-space: nowrap; }
+.kp-tipo svg.lucide { width: 13px; height: 13px; }
+.kp-tipo--externo { background: #EEE9F6; color: #4E3F78; }
+.kp-dc3 { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--brand-700); background: var(--brand-50); border: 1px solid var(--brand-100); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.kp-dc3 svg.lucide { width: 13px; height: 13px; }
+.kp-dc3--no { color: var(--ink-3); background: var(--surface-3); border-color: var(--line); font-weight: 500; }
+.kp-ico { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--brand-50); color: var(--brand-700); flex: none; }
+.kp-ico svg.lucide { width: 17px; height: 17px; }
+.kp-fb { display: inline-grid; justify-items: center; width: 50px; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); line-height: 1.1; }
+.kp-fb small:first-child { width: 100%; text-align: center; background: var(--brand); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 0; text-transform: uppercase; }
+.kp-fb b { font: 600 20px/1.15 var(--mono); padding-top: 2px; }
+.kp-fb small:last-child { font-size: 11px; color: var(--ink-3); padding-bottom: 3px; }
+.kp-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; min-width: 60px; width: 100%; background: var(--surface-3); }
+.kp-bar i { display: block; height: 100%; min-width: 3px; }
+.kp-bar--alta { height: 12px; border-radius: 6px; }
+.kp-c--ok { color: var(--ok); } .kp-c--warn { color: #8F5B00; } .kp-c--danger { color: var(--danger); }
+.kp-ley { gap: 8px 16px; margin-top: 10px; flex-wrap: wrap; }
+.kp-ley span { display: inline-flex; align-items: center; gap: 5px; }
+.kp-ley svg.lucide { width: 14px; height: 14px; color: var(--ink-3); }
+.kp-sub { display: block; font-size: 12px; color: var(--ink-3); font-family: var(--font); letter-spacing: 0; }
+.kp-h3 { font-size: 16px; margin: 22px 0 10px; }
+.kp-nota { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; font-size: 14px; }
+.kp-nota svg.lucide { width: 18px; height: 18px; color: var(--ink-3); flex: none; margin-top: 1px; }
+.kp-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.kp-switch input { appearance: none; width: 36px; height: 20px; border-radius: 999px; background: var(--line-2); position: relative; cursor: pointer; transition: background .15s; flex: none; margin: 0; }
+.kp-switch input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s var(--ease); }
+.kp-switch input:checked { background: var(--brand); }
+.kp-switch input:checked::after { transform: translateX(16px); }
+.kp-check .kp-switch { min-height: 46px; }
+
+/* Tablero */
+.kp-hero { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
+.kp-hero__c { display: grid; gap: 8px; align-content: start; padding: 18px 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.kp-hero__k { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.kp-hero__c > b { font-size: 56px; line-height: 1; font-weight: 600; }
+.kp-hero__c > b i { font-style: normal; font-size: 26px; margin-left: 2px; }
+.kp-hero__s { font-size: 13px; color: var(--ink-3); }
+.kp-hero__c .kp-ley { margin-top: 2px; font-size: 12.5px; }
+.kp-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+a.pt-kpi { text-decoration: none; transition: box-shadow .15s, border-color .15s; }
+a.pt-kpi:hover { border-color: var(--ink-4); box-shadow: var(--shadow-2); }
+.kp-kpi--pend .pt-kpi__t svg { color: var(--muted); }
+.kp-kpi--prog .pt-kpi__t svg { color: #2F6DA5; }
+.kp-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kp-aviso { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-lg); background: #FBF0D6; border: 1px solid #EED9A6; color: #6B4500; margin-bottom: 6px; font-size: 14px; }
+.kp-aviso > svg.lucide { width: 22px; height: 22px; flex: none; }
+.kp-aviso .btn { margin-left: auto; flex: none; }
+.kp-dos { align-items: start; }
+.kp-sec { margin-top: 26px; }
+.kp-gente, .kp-prox, .kp-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kp-gente li { display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1.3fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.kp-gente li:hover, .kp-prox li:hover, .kp-vlist li:hover, .kp-agenda__it:hover { border-color: var(--ink-4); box-shadow: var(--shadow-1); }
+.kp-gente__n, .kp-prox li > span:nth-child(2), .kp-vlist li > span:nth-child(2) { display: grid; min-width: 0; }
+.kp-gente__n b, .kp-gente__n small, .kp-gente__s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-gente__n small, .kp-prox small, .kp-vlist small { color: var(--ink-3); font-size: 12.5px; }
+.kp-gente__s { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; font-size: 13.5px; min-width: 0; }
+.kp-gente__s small { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.kp-gente__s .kp-ico { width: 24px; height: 24px; border-radius: 6px; } .kp-gente__s .kp-ico svg.lucide { width: 14px; height: 14px; }
+.kp-gente__c { grid-column: 2 / -1; font-size: 12.5px; color: var(--ink-3); }
+.kp-gente__c:empty { display: none; }
+.kp-gente .kp-st { grid-row: 1; grid-column: 4; }
+.v-d { color: var(--danger); }
+.kp-prox li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.kp-prox li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-prox li.is-cancelada b { text-decoration: line-through; color: var(--ink-3); }
+.kp-prox__n { display: inline-flex; align-items: center; gap: 4px; font: 600 13px/1 var(--mono); color: var(--ink-2); }
+.kp-prox__n svg.lucide { width: 15px; height: 15px; color: var(--ink-3); }
+.kp-nec { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--ink); text-decoration: none; font-size: 14px; }
+.kp-nec > svg.lucide:first-child { color: var(--danger); flex: none; }
+.kp-nec > svg.lucide:last-child { margin-left: auto; color: var(--ink-3); flex: none; }
+.kp-tabla { font-size: 14px; }
+.kp-tabla tbody tr[data-trab], .kp-tabla tbody tr[data-ses] { cursor: pointer; }
+.kp-tabla tbody tr[data-trab]:hover, .kp-tabla tbody tr[data-ses]:hover { background: var(--surface-2); }
+.kp-tabla thead th { padding: 10px 12px; }
+.kp-tabla .ent { gap: 10px; }
+.kp-tabla .ent > span { display: grid; }
+.kp-tabla .ent small { color: var(--ink-3); font-size: 12.5px; }
+.kp-tabla tr.is-tarde { background: #FFFAF0; }
+.kp-tabla tr.is-baja { opacity: .6; }
+
+/* Calendario */
+.kp-filtros { align-items: center; }
+.kp-cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.kp-cal { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; min-width: 0; }
+.kp-cal__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.kp-cal__bar h2 { font-size: 20px; min-width: 170px; text-align: center; }
+.kp-cal__res { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+.kp-cal__g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.kp-cal__dh { font-size: 12px; font-weight: 600; color: var(--ink-3); text-align: center; padding: 4px 0; text-transform: uppercase; letter-spacing: .04em; }
+.kp-cal__d { display: flex; flex-direction: column; gap: 3px; align-items: stretch; min-height: 104px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: left; cursor: pointer; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.kp-cal__d:hover { border-color: var(--ink-4); }
+.kp-cal__d.is-fin { background: var(--surface-2); }
+.kp-cal__d.is-fuera { opacity: .45; }
+.kp-cal__d.is-sel { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(238,120,20,.25); }
+.kp-cal__n { font: 600 13px/1 var(--mono); color: var(--ink-2); align-self: flex-start; padding: 3px 5px; border-radius: 999px; }
+.kp-cal__d.is-hoy .kp-cal__n { background: var(--brand); color: #fff; }
+.kp-ev { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; line-height: 1.2; padding: 3px 5px; border-radius: 4px; overflow: hidden; white-space: nowrap; min-width: 0; }
+.kp-ev span { overflow: hidden; text-overflow: ellipsis; }
+.kp-ev svg.lucide { width: 12px; height: 12px; flex: none; }
+.kp-ev--programada { background: #E6EFF8; color: #1F4E79; box-shadow: inset 3px 0 0 #2F6DA5; }
+.kp-ev--realizada { background: var(--ok-bg); color: #1B5E3A; box-shadow: inset 3px 0 0 #23774A; }
+.kp-ev--cancelada { background: var(--surface-3); color: var(--ink-3); text-decoration: line-through; box-shadow: inset 3px 0 0 #A9B1BA; }
+.kp-ev--tarde { background: #FBF0D6; color: #6B4500; box-shadow: inset 3px 0 0 #9A5D00; }
+.kp-ev--venc { background: transparent; color: #8F5B00; border: 1px dashed #D08A00; font-weight: 600; }
+.kp-ev--mas { color: var(--ink-3); font-size: 11px; }
+.kp-cal__side { position: sticky; top: 130px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; }
+.kp-dia { display: grid; gap: 12px; }
+.kp-dia h3 { font-size: 17px; }
+.kp-dia h4 { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #8F5B00; }
+.kp-dia h4 svg.lucide { width: 16px; height: 16px; }
+.kp-dia .kp-prox li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.kp-dia .kp-prox li .chip { grid-column: 2 / -1; justify-self: start; }
+.kp-hoy { font: 600 11px/1 var(--font); background: var(--brand); color: #fff; padding: 3px 7px; border-radius: 999px; vertical-align: 3px; margin-left: 4px; }
+.kp-vlist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
+.kp-agenda { display: grid; gap: 10px; }
+.kp-agenda__sem { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-top: 12px; }
+.kp-agenda__d { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.kp-agenda__d > div { display: grid; gap: 6px; }
+.kp-agenda__it { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; box-shadow: inset 4px 0 0 #2F6DA5; }
+.kp-agenda__it.is-realizada { box-shadow: inset 4px 0 0 #23774A; } .kp-agenda__it.is-cancelada { box-shadow: inset 4px 0 0 #A9B1BA; }
+.kp-agenda__it > span { display: grid; min-width: 0; } .kp-agenda__it small { color: var(--ink-3); font-size: 12.5px; }
+.kp-agenda__v { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 8px 12px; border: 1px dashed #D08A00; border-radius: var(--r); color: #6B4500; background: #FFFBF2; }
+.kp-agenda__v svg.lucide { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+/* Programa */
+.kp-tabla--ses td { vertical-align: middle; }
+.kp-necs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.kp-necc { display: grid; gap: 10px; align-content: start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.kp-necc header { display: flex; gap: 10px; align-items: flex-start; }
+.kp-necc header > div { display: grid; gap: 4px; }
+.kp-necc header small { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--ink-3); font-size: 12.5px; }
+.kp-necc__n { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-necc__p { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.kp-necc__p li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; padding: 3px 4px; border-radius: var(--r); }
+.kp-necc__p li[data-trab]:hover { background: var(--surface-2); }
+.kp-necc__p li > span { display: grid; min-width: 0; }
+.kp-necc__p small { font-size: 12px; color: var(--ink-3); }
+.kp-necc .btn { justify-self: start; }
+
+/* Registrar */
+.kp-rg { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.kp-cinfo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); }
+.kp-cinfo > span:nth-child(2) { display: grid; } .kp-cinfo small { color: var(--ink-3); font-size: 13px; }
+.kp-cinfo__chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-modo { display: flex; } .kp-modo .seg__b { flex: 1; justify-content: center; padding: 10px 12px; font-size: 14.5px; }
+.kp-modo .seg__b:disabled { opacity: .45; cursor: not-allowed; }
+.kp-cnt { margin-left: auto; font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
+.kp-cnt b { font-family: var(--mono); color: var(--brand-700); font-size: 15px; }
+.kp-pkbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kp-pkbar .sel select { min-width: 150px; }
+.kp-pkacc { display: flex; gap: 16px; font-size: 13.5px; margin-top: -6px; }
+.kp-pks { display: grid; gap: 4px; max-height: 460px; overflow-y: auto; padding: 2px; margin: 0 -2px; overscroll-behavior: contain; }
+.kp-pk { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); cursor: pointer; transition: border-color .12s, background .12s; }
+.kp-pk:hover { border-color: var(--ink-4); }
+.kp-pk.is-on { border-color: var(--brand); background: var(--brand-50); }
+.kp-pk input { width: 18px; height: 18px; accent-color: var(--brand); margin: 0; }
+.kp-pk__n { display: grid; min-width: 0; } .kp-pk__n b { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kp-pk__n small { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-pk__e { display: grid; justify-items: end; gap: 2px; } .kp-pk__e small { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.kp-res { position: sticky; top: 130px; display: grid; gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); border-top: 4px solid var(--brand); }
+.kp-res__top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.kp-res__top > svg.lucide { width: 30px; height: 30px; color: var(--ink-4); }
+.kp-res__top div { display: grid; } .kp-res__top span { font-size: 12.5px; color: var(--ink-3); } .kp-res__top b { font-size: 16px; line-height: 1.3; }
+.kp-res__dl { display: grid; gap: 0; margin: 0; }
+.kp-res__dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.kp-res__dl dt { color: var(--ink-3); } .kp-res__dl dd { margin: 0; font-weight: 600; text-align: right; }
+.kp-res__p { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); }
+.kp-res__p svg.lucide { width: 17px; height: 17px; color: var(--ok); flex: none; margin-top: 1px; }
+.kp-res__p--w svg.lucide { color: #9A5D00; }
+.kp-res .btn { width: 100%; }
+
+/* Personal */
+.kp-cuenta { margin: -6px 0 10px; }
+.kp-cum { display: grid; grid-template-columns: 50px 90px auto; gap: 8px; align-items: center; }
+.kp-cum b { font-size: 14px; } .kp-cum small { font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+.kp-next { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; max-width: 360px; }
+.kp-next > span:not(.kp-st) { overflow: hidden; text-overflow: ellipsis; }
+.kp-next small { color: var(--ink-3); font-family: var(--mono); }
+.kp-tabla--tr td { vertical-align: middle; }
+.kp-mx-wrap { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); margin-top: 6px; }
+.kp-mx { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.kp-mx th, .kp-mx td { border-bottom: 1px solid var(--line); }
+.kp-mx thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); vertical-align: bottom; }
+.kp-mx__t { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; padding: 6px 12px; min-width: 230px; max-width: 230px; border-right: 1px solid var(--line); }
+.kp-mx thead .kp-mx__t { z-index: 3; background: var(--surface-2); padding: 10px 12px; }
+.kp-mx tbody .kp-mx__t { cursor: pointer; font-weight: 500; }
+.kp-mx tbody .kp-mx__t:hover { color: var(--brand-700); }
+.kp-mx tbody .kp-mx__t span, .kp-mx tbody .kp-mx__t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-mx tbody .kp-mx__t small { color: var(--ink-3); font-size: 11.5px; font-weight: 400; }
+.kp-mx__c { width: 44px; min-width: 44px; padding: 8px 2px; }
+.kp-mx__c > span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.kp-mx__c em { writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink-2); max-height: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-mx__c svg.lucide { width: 16px; height: 16px; color: var(--brand-700); }
+.kp-mx__p { padding: 6px 12px; text-align: right; font-size: 13px; white-space: nowrap; }
+.kp-mx__s, .kp-mx__na { text-align: center; padding: 3px; }
+.kp-mx__s svg.lucide { width: 18px; height: 18px; vertical-align: middle; }
+.kp-mx__s { box-shadow: inset 0 0 0 2px #fff; }
+.kp-mx--vigente { background: #E3F1E8; } .kp-mx--vigente svg { color: #23774A; }
+.kp-mx--porvencer { background: #FBF0D6; } .kp-mx--porvencer svg { color: #9A5D00; }
+.kp-mx--vencido { background: #FBE6E3; } .kp-mx--vencido svg { color: #B42318; }
+.kp-mx--pendiente { background: #F1F0EC; } .kp-mx--pendiente svg { color: #6B7480; }
+.kp-mx--prog { background: #E6EFF8; } .kp-mx--prog svg { color: #2F6DA5; }
+.kp-mx__na { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(24,34,43,.035) 5px 10px); }
+.kp-mx__g th { position: sticky; left: 0; text-align: left; background: var(--surface-3); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); padding: 6px 12px; }
+.kp-gp { align-items: start; }
+.kp-ta { min-height: 160px; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+.kp-imprev { display: grid; gap: 10px; }
+.kp-errs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; color: #8F5B00; }
+.kp-errs li { display: flex; gap: 6px; align-items: center; } .kp-errs svg.lucide { width: 15px; height: 15px; }
+.kp-form { display: grid; gap: 14px; }
+.kp-form h2 { font-size: 22px; }
+.kp-req { display: grid; gap: 8px; font-size: 13.5px; }
+.kp-req:empty { display: none; }
+.kp-req > b { display: flex; align-items: center; gap: 6px; } .kp-req > b svg.lucide { width: 16px; height: 16px; color: var(--brand-700); }
+.kp-req > span { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-2); }
+.kp-req .kp-ico { width: 22px; height: 22px; border-radius: 5px; margin-right: 5px; vertical-align: middle; } .kp-req .kp-ico svg.lucide { width: 13px; height: 13px; }
+
+/* Kardex y ficha de sesión */
+.kp-kx, .kp-fs { display: grid; gap: 14px; }
+.kp-kx__head, .kp-fs__head { display: flex; gap: 16px; align-items: center; }
+.kp-kx__head h2, .kp-fs__head h2 { font-size: 24px; line-height: 1.2; }
+.kp-kx__k { font-size: 12.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kp-kx__k .chip { text-transform: none; letter-spacing: 0; }
+.kp-kx__m { color: var(--ink-2); font-size: 14px; }
+.kp-kx__nums { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 10px; }
+.kp-kx__nums > div { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.kp-kx__nums b { font-size: 26px; font-weight: 600; line-height: 1.1; }
+.kp-kx__nums b i { font-style: normal; font-size: 16px; }
+.kp-kx__nums span { font-size: 12.5px; color: var(--ink-3); }
+.kp-kx__cumple .kp-bar { margin-top: 6px; }
+.kp-sig { padding: 12px 14px; background: var(--brand-50); border: 1px solid var(--brand-100); border-radius: var(--r-lg); }
+.kp-sig__k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--brand-700); text-transform: uppercase; letter-spacing: .06em; }
+.kp-sig__k svg.lucide { width: 16px; height: 16px; }
+.kp-sig ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.kp-sig li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); padding: 8px 10px; border-radius: var(--r); }
+.kp-sig li > span:nth-child(2) { display: grid; } .kp-sig li small { color: var(--ink-3); font-size: 12.5px; }
+.kp-kx__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-hist { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 10px; }
+.kp-hist li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; position: relative; font-size: 14px; }
+.kp-hist li::before { content: ""; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--brand); }
+.kp-hist__f { color: var(--ink-3); font-size: 13px; }
+.kp-hist li > span:last-child { display: grid; } .kp-hist small { color: var(--ink-3); font-size: 12.5px; }
+.kp-fs__lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.kp-fs__lh .kp-h3 { margin-bottom: 0; }
+.kp-asis { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.kp-asis li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.kp-asis li[data-trab] { cursor: pointer; grid-template-columns: minmax(0, 1fr) auto; }
+.kp-asis li.is-falta { background: #FFF8F6; }
+.kp-asis__p { display: flex; gap: 10px; align-items: center; cursor: pointer; min-width: 0; }
+.kp-asis__p > span { display: grid; min-width: 0; } .kp-asis__p small { color: var(--ink-3); font-size: 12px; }
+.kp-chk { width: 20px; height: 20px; accent-color: var(--brand); margin: 0; }
+
+/* Cursos */
+.kp-ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 16px; font-size: 14px; }
+.kp-ajuste > svg.lucide { color: var(--brand-700); }
+.kp-ajuste .unidad { width: 130px; } .kp-ajuste .unidad input { min-height: 38px; font-size: 15px; }
+.kp-ajuste__b { margin-left: auto; }
+.kp-cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.kp-cc { display: grid; gap: 10px; align-content: start; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.kp-cc.is-baja { opacity: .65; }
+.kp-cc header { display: flex; gap: 12px; align-items: flex-start; }
+.kp-cc header .kp-ico { width: 40px; height: 40px; border-radius: 10px; } .kp-cc header .kp-ico svg.lucide { width: 22px; height: 22px; }
+.kp-cc h3 { font-size: 16px; line-height: 1.3; } .kp-cc header small { color: var(--ink-3); font-size: 12.5px; font-family: var(--mono); }
+.kp-cc__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-cc__ap { font-size: 13.5px; color: var(--ink-2); }
+.kp-cc__n { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.kp-cc__n .kp-cum { grid-template-columns: 46px minmax(0, 1fr) auto; }
+.kp-cc__prox { display: inline-flex; align-items: center; gap: 6px; justify-self: start; border: 0; background: #E6EFF8; color: #1F4E79; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.kp-cc__prox svg.lucide { width: 14px; height: 14px; }
+.kp-cc__acc { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-vig { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .kp-vig .unidad { width: 140px; }
+.kp-icos { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-icos__b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+.kp-icos__b.is-on { border-color: var(--brand); background: var(--brand-50); color: var(--brand-700); box-shadow: 0 0 0 2px rgba(238,120,20,.2); }
+.kp-ap { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; display: grid; gap: 10px; margin: 0; }
+.kp-ap legend { font-weight: 600; font-size: 14.5px; padding: 0 6px; }
+.kp-ap > div { display: grid; gap: 8px; }
+.kp-chks { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-chkb { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13.5px; cursor: pointer; background: var(--surface); }
+.kp-chkb input { accent-color: var(--brand); width: 16px; height: 16px; margin: 0; }
+.kp-chkb:has(input:checked) { border-color: var(--brand); background: var(--brand-50); color: var(--brand-700); font-weight: 600; }
+.kp-apn { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.kp-apn svg.lucide { width: 16px; height: 16px; color: var(--ink-3); }
+
+@media (max-width: 1180px) {
+  .kp-hero { grid-template-columns: 1fr; }
+  .kp-cal-wrap { grid-template-columns: 1fr; }
+  .kp-cal__side { position: static; }
+}
+@media (max-width: 1020px) {
+  .kp-rg { grid-template-columns: 1fr; }
+  .kp-res { position: static; }
+  .kp-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .kp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kp-kpis .pt-kpi:last-child { grid-column: 1 / -1; }
+  .kp-hero__c > b { font-size: 46px; }
+  .kp-gente li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .kp-gente__s { grid-column: 2 / -1; }
+  .kp-gente .kp-st { grid-row: 1; grid-column: 3; }
+  .kp-prox li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .kp-prox li .chip { grid-column: 2 / -1; justify-self: start; }
+  .kp-cal { padding: 8px; }
+  .kp-cal__g { gap: 2px; }
+  .kp-cal__d { min-height: 58px; padding: 3px; gap: 2px; }
+  .kp-ev { font-size: 0; padding: 0; height: 6px; border-radius: 3px; box-shadow: none !important; }
+  .kp-ev svg.lucide { display: none; }
+  .kp-ev--programada { background: #2F6DA5; } .kp-ev--realizada { background: #23774A; } .kp-ev--cancelada { background: #A9B1BA; } .kp-ev--tarde { background: #9A5D00; } .kp-ev--venc { background: #D08A00; border: 0; } .kp-ev--mas { display: none; }
+  .kp-cal__bar h2 { min-width: 0; font-size: 17px; flex: 1; }
+  .kp-cal__res { width: 100%; margin-left: 0; }
+  .kp-kx__nums { grid-template-columns: 1fr 1fr; }
+  .kp-kx__cumple { grid-column: 1 / -1; }
+  .kp-kx__head { align-items: flex-start; }
+  .kp-pk { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .kp-pk .avatar { display: none; }
+  .kp-pk__e small { display: none; }
+  .kp-cursos, .kp-necs { grid-template-columns: 1fr; }
+  .kp-aviso { flex-wrap: wrap; }
+  .kp-aviso .btn { margin-left: 0; }
+  .kp-hist li { grid-template-columns: 1fr; gap: 0; }
+  .kp-ajuste__b { margin-left: 0; }
+}
+
+/* PDF de capacitación */
+.pp-kb { display: flex; gap: 2px; height: 9px; border-radius: 5px; overflow: hidden; width: 100%; background: #EEEBE5; }
+.pp-kb i { display: block; height: 100%; }
+.pp-kx { display: flex; gap: 20px; align-items: stretch; padding: 16px 18px; border-radius: 10px; background: #18222B; color: #fff; margin-top: 4px; }
+.pp-kx > div:first-child { flex: 1; display: grid; gap: 2px; }
+.pp-kx span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #F2A65A; font-weight: 600; }
+.pp-kx h1 { font-size: 24px; line-height: 1.15; }
+.pp-kx p { font-size: 12px; color: #D5DCE1; }
+.pp-kx__c { width: 190px; display: grid; gap: 6px; align-content: center; background: #fff; color: #18222B; border-radius: 8px; padding: 10px 14px; }
+.pp-kx__c b { font: 600 32px/1 var(--mono); } .pp-kx__c b i { font-style: normal; font-size: 18px; }
+.pp-kx__c span { color: #44515E; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.pp-t--lista td { vertical-align: middle; height: 34px; }
+.pp-firma { width: 150px; border-left: 1px solid #EEEBE5; }
+.kp-ley .sw { margin-right: 1px; } .leyenda.kp-ley { display: flex; }
 
 </style>
 </head>
@@ -6556,7 +6905,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
 
   const head = (titulo, sub) => `<header class="pp-h"><img src="${logo()}" alt="" class="pp-h__logo"><div class="pp-h__t"><b>${esc(titulo)}</b><span>${esc(sub)}</span></div></header>`;
-  const foot = (i, n, txt) => `<footer class="pp-f"><span>NUTRIKOWI · Seguridad industrial y mantenimiento · ${esc(txt)}</span><span>Página ${i} de ${n}</span></footer>`;
+  const foot = (i, n, txt, pie) => `<footer class="pp-f"><span>NUTRIKOWI · ${esc(pie || 'Seguridad industrial y mantenimiento')} · ${esc(txt)}</span><span>Página ${i} de ${n}</span></footer>`;
   const urgPill = (id) => { const u = PAT.urg(id); return `<span class="pp-u" style="--u:${u.color}">${esc(u.nombre)}</span>`; };
   const estTxt = (h) => (h.estado === 'cerrada' ? (PAT.aTiempo(h) ? 'Cerrada a tiempo' : 'Cerrada tarde') : PAT.vencida(h) ? 'Vencida' : h.estado === 'proceso' ? 'En proceso' : 'Abierta');
   const estCls = (h) => (h.estado === 'cerrada' ? (PAT.aTiempo(h) ? 'ok' : 'warn') : PAT.vencida(h) ? 'danger' : h.estado === 'proceso' ? 'info' : 'muted');
@@ -6682,20 +7031,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
 
   // ------------------------------------------------------------------
-  // Motor: HTML → imagen → PDF
+  // Motor: HTML → imagen → PDF (lo usan también otros módulos con MP.pdfDoc)
+  // doc: { pags:[html], charts:[[clave,cfg]], nombre, titulo, sub, pie?, portada? (la 1.ª página sin encabezado) }
   // ------------------------------------------------------------------
+  const conPortada = (doc) => (doc.portada != null ? doc.portada : doc.titulo !== 'Orden de trabajo');
+  const armar = (doc) => doc.pags.map((html, i) => `<section class="pp">${i === 0 && conPortada(doc) ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, doc.pags.length, doc.sub, doc.pie)}</section>`).join('');
+  MP.pdfPortada = (k, titulo, per, autor) => `<div class="pp-cover"><img src="${logo()}" alt="" class="pp-cover__logo"><p class="pp-cover__k">${esc(k)}</p><h1>${esc(titulo)}</h1><p class="pp-cover__p">${esc(per)}</p><div class="pp-cover__m"><span>Generado el ${hoyTxt()}</span><span>Elaboró: ${esc(autor || 'Jefe de Seguridad Industrial')}</span></div></div>`;
   async function generar(doc, boton) {
     if (!window.jspdf || !window.html2canvas) { MP.toast('No se pudo generar el PDF', 'Faltan las librerías del generador.', 'warn'); return; }
     const txt = boton ? boton.innerHTML : '';
     if (boton) { boton.disabled = true; boton.innerHTML = '<span class="spin spin--btn" aria-hidden="true"></span>Generando PDF…'; }
     const st = etapa();
     const n = doc.pags.length;
-    st.innerHTML = doc.pags.map((html, i) => `<section class="pp">${i === 0 && doc.titulo !== 'Orden de trabajo' ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, n, doc.sub)}</section>`).join('');
+    st.innerHTML = armar(doc);
     const charts = [];
     try {
       doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) charts.push(new Chart(cv, cfg)); });
       // Fotos
-      await Promise.all([...st.querySelectorAll('img[data-foto]')].map(async (img) => { img.src = await PAT.fotos.get(img.dataset.foto); try { await img.decode(); } catch (e) { /* sin foto */ } }));
+      await Promise.all([...st.querySelectorAll('img[data-foto]')].map(async (img) => { img.src = img.dataset.foto.startsWith('data:') ? img.dataset.foto : await PAT.fotos.get(img.dataset.foto); try { await img.decode(); } catch (e) { /* sin foto */ } }));
       await Promise.all([...st.querySelectorAll('img:not([data-foto])')].map((img) => img.decode().catch(() => {})));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const { jsPDF } = window.jspdf;
@@ -6708,7 +7061,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
       pdf.setProperties({ title: `${doc.titulo} · ${doc.sub}`, author: 'NUTRIKOWI · Seguridad Industrial', creator: 'Nutrikowi ERP' });
       pdf.save(doc.nombre);
-      PAT.ultimoPDF = { nombre: doc.nombre, paginas: n };
+      MP.ultimoPDF = PAT.ultimoPDF = { nombre: doc.nombre, paginas: n };
       MP.toast('PDF listo', `${doc.nombre} · ${n} página${n === 1 ? '' : 's'}.`);
     } catch (e) {
       console.warn(e);
@@ -6720,11 +7073,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
   }
 
+  MP.pdfDoc = generar;
   PAT.pdfReporte = (modo, off, boton) => generar(paginasReporte(modo, off), boton);
   PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); if (h) generar(paginaOrden(h), boton); };
   // Para revisar el diseño sin descargar (pruebas)
   PAT._paginasReporte = paginasReporte; PAT._paginaOrden = paginaOrden;
-  PAT._montar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = doc.pags.map((html, i) => `<section class="pp">${i === 0 && doc.titulo !== 'Orden de trabajo' ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, doc.pags.length, doc.sub)}</section>`).join(''); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };
+  PAT._montar = MP.pdfMontar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = armar(doc); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };
 })();
 
 </script>
@@ -6839,6 +7193,1597 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 </script>
   <script>
+/* ERP · Capacitación: padrón de trabajadores, catálogo de cursos, sesiones (programadas y
+   realizadas) y registros por trabajador con vigencia y constancia DC-3. Todo es ficticio.
+   El estado de cada trabajador frente a cada curso se calcula: vigente, por vencer, vencido o pendiente. */
+(function () {
+  const MP = window.MP;
+  const CAP = (MP.CAP = {});
+  const D = 864e5;
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dia = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const deDia = (s) => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+  const hoy0 = () => { const d = new Date(MP.TODAY); d.setHours(0, 0, 0, 0); return d; };
+  const masDias = (s, n) => { const d = deDia(s); d.setDate(d.getDate() + n); return dia(d); };
+  const masMeses = (s, n) => { const d = deDia(s); const k = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(k, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return dia(d); };
+  CAP.dia = dia; CAP.deDia = deDia; CAP.masDias = masDias; CAP.masMeses = masMeses;
+  CAP.hoy = () => dia(hoy0());
+  CAP.diasEntre = (a, b) => Math.round((deDia(b) - deDia(a)) / D);
+
+  // ------------------------------------------------------------------
+  // Estados (colores validados; siempre con ícono y nombre)
+  // ------------------------------------------------------------------
+  CAP.EST = {
+    vencido: { id: 'vencido', nombre: 'Vencido', tono: 'danger', color: '#B42318', icon: 'calendar-x-2', orden: 0 },
+    pendiente: { id: 'pendiente', nombre: 'Pendiente', tono: 'muted', color: '#A9B1BA', icon: 'circle-dashed', orden: 1 },
+    porvencer: { id: 'porvencer', nombre: 'Por vencer', tono: 'warn', color: '#D08A00', icon: 'calendar-clock', orden: 2 },
+    vigente: { id: 'vigente', nombre: 'Vigente', tono: 'ok', color: '#23774A', icon: 'circle-check', orden: 3 },
+  };
+  CAP.PROG = { nombre: 'Programado', tono: 'info', color: '#2F6DA5', icon: 'calendar-plus' };
+  CAP.ORDEN_EST = ['vencido', 'pendiente', 'porvencer', 'vigente'];
+
+  // ------------------------------------------------------------------
+  // Catálogos base
+  // ------------------------------------------------------------------
+  const BASE_GRUPOS = [
+    ['produccion', 'Producción'], ['almacen', 'Almacén y embarques'], ['mant', 'Mantenimiento'], ['logistica', 'Logística y transporte'],
+    ['calidad', 'Calidad y laboratorio'], ['admin', 'Administración'], ['vigilancia', 'Seguridad patrimonial'],
+  ].map(([id, nombre]) => ({ id, nombre, activo: true }));
+
+  // [id, nombre, grupo, cuántos en la demostración]
+  const BASE_PUESTOS = [
+    ['op-molino', 'Operador de molino', 'produccion', 5], ['op-pelet', 'Operador de peletizadora', 'produccion', 5], ['op-mezcla', 'Operador de mezcladora', 'produccion', 3],
+    ['ayudante', 'Ayudante general', 'produccion', 8], ['sup-prod', 'Supervisor de producción', 'produccion', 3],
+    ['almacenista', 'Almacenista', 'almacen', 3], ['montacarguista', 'Montacarguista', 'almacen', 5], ['estibador', 'Estibador', 'almacen', 6],
+    ['mecanico', 'Mecánico', 'mant', 4], ['electricista', 'Electricista', 'mant', 2], ['soldador', 'Soldador', 'mant', 2], ['jefe-mant', 'Jefe de mantenimiento', 'mant', 1],
+    ['chofer', 'Chofer de tractocamión', 'logistica', 5], ['chofer-rep', 'Chofer de reparto', 'logistica', 2],
+    ['analista', 'Analista de laboratorio', 'calidad', 2], ['muestreador', 'Muestreador', 'calidad', 2],
+    ['aux-admin', 'Auxiliar administrativo', 'admin', 2], ['rh', 'Recursos humanos', 'admin', 1], ['compras', 'Compras', 'admin', 1],
+    ['guardia', 'Guardia de seguridad', 'vigilancia', 4],
+  ];
+
+  // Cursos: vigencia en meses (0 = no vence). "aplica" dice a quién le corresponde.
+  const BASE_CURSOS = [
+    { id: 'induccion', nombre: 'Inducción a seguridad e higiene', clave: 'Reglamento interno', tipo: 'interno', dc3: false, vigencia: 0, horas: 4, icon: 'door-open', aplica: { todos: true, grupos: [], puestos: [] } },
+    { id: 'epp', nombre: 'Uso y cuidado del equipo de protección personal', clave: 'NOM-017-STPS', tipo: 'interno', dc3: true, vigencia: 12, horas: 2, icon: 'hard-hat', aplica: { todos: true, grupos: [], puestos: [] } },
+    { id: 'incendios', nombre: 'Prevención y combate de incendios', clave: 'NOM-002-STPS', tipo: 'externo', dc3: true, vigencia: 12, horas: 8, icon: 'fire-extinguisher', proveedor: 'Protección Civil Integral del Noroeste', aplica: { todos: false, grupos: ['produccion', 'almacen', 'mant', 'vigilancia'], puestos: [] } },
+    { id: 'cargas', nombre: 'Manejo manual de cargas', clave: 'NOM-036-1-STPS', tipo: 'interno', dc3: true, vigencia: 24, horas: 3, icon: 'package', aplica: { todos: false, grupos: ['produccion', 'almacen'], puestos: [] } },
+    { id: 'montacargas', nombre: 'Operación segura de montacargas', clave: 'NOM-006-STPS', tipo: 'externo', dc3: true, vigencia: 12, horas: 16, icon: 'forklift', proveedor: 'Formación Industrial del Pacífico', aplica: { todos: false, grupos: [], puestos: ['montacarguista', 'almacenista'] } },
+    { id: 'loto', nombre: 'Bloqueo y etiquetado de energías (LOTO)', clave: 'NOM-004-STPS', tipo: 'interno', dc3: true, vigencia: 12, horas: 4, icon: 'lock-keyhole', aplica: { todos: false, grupos: ['mant'], puestos: ['op-molino', 'op-pelet', 'op-mezcla'] } },
+    { id: 'electrica', nombre: 'Seguridad en trabajos eléctricos', clave: 'NOM-029-STPS', tipo: 'externo', dc3: true, vigencia: 12, horas: 8, icon: 'zap', proveedor: 'Formación Industrial del Pacífico', aplica: { todos: false, grupos: [], puestos: ['electricista', 'jefe-mant'] } },
+    { id: 'alturas', nombre: 'Trabajos en altura', clave: 'NOM-009-STPS', tipo: 'externo', dc3: true, vigencia: 12, horas: 8, icon: 'arrow-up-from-line', proveedor: 'Altura Segura Capacitación', aplica: { todos: false, grupos: ['mant'], puestos: [] } },
+    { id: 'confinados', nombre: 'Espacios confinados (silos y tolvas)', clave: 'NOM-033-STPS', tipo: 'externo', dc3: true, vigencia: 12, horas: 8, icon: 'cylinder', proveedor: 'Altura Segura Capacitación', aplica: { todos: false, grupos: [], puestos: ['mecanico', 'jefe-mant', 'sup-prod'] } },
+    { id: 'soldadura', nombre: 'Soldadura y corte seguro', clave: 'NOM-027-STPS', tipo: 'interno', dc3: true, vigencia: 24, horas: 4, icon: 'flame', aplica: { todos: false, grupos: [], puestos: ['soldador', 'mecanico'] } },
+    { id: 'quimicos', nombre: 'Manejo de sustancias químicas (SGA)', clave: 'NOM-018-STPS', tipo: 'interno', dc3: true, vigencia: 12, horas: 3, icon: 'flask-conical', aplica: { todos: false, grupos: ['calidad'], puestos: ['op-mezcla'] } },
+    { id: 'bpm', nombre: 'Buenas prácticas de manufactura', clave: 'Inocuidad', tipo: 'interno', dc3: false, vigencia: 12, horas: 2, icon: 'sparkles', aplica: { todos: false, grupos: ['produccion', 'almacen', 'calidad'], puestos: [] } },
+    { id: 'manejo', nombre: 'Manejo defensivo', clave: 'Transporte', tipo: 'externo', dc3: true, vigencia: 24, horas: 8, icon: 'truck', proveedor: 'Escuela de Manejo Profesional del Valle', aplica: { todos: false, grupos: ['logistica'], puestos: [] } },
+    { id: 'auxilios', nombre: 'Primeros auxilios', clave: 'Brigada de emergencia', tipo: 'externo', dc3: true, vigencia: 12, horas: 8, icon: 'heart-pulse', proveedor: 'Protección Civil Integral del Noroeste', aplica: { todos: false, grupos: [], puestos: ['sup-prod', 'jefe-mant', 'guardia', 'rh'] } },
+  ];
+  CAP.ICONOS = ['graduation-cap', 'door-open', 'hard-hat', 'fire-extinguisher', 'package', 'forklift', 'lock-keyhole', 'zap', 'arrow-up-from-line', 'cylinder', 'flame', 'flask-conical', 'sparkles', 'truck', 'heart-pulse', 'shield-check', 'book-open', 'users'];
+  const INSTRUCTORES = { induccion: 'Andrea Félix', epp: 'Andrea Félix', cargas: 'Andrea Félix', loto: 'Martín Osuna', soldadura: 'Martín Osuna', quimicos: 'Andrea Félix', bpm: 'Laura Inzunza' };
+  const LUGARES = { montacargas: 'Patio de maniobras', incendios: 'Patio de maniobras', alturas: 'Taller mecánico', confinados: 'Taller mecánico', soldadura: 'Taller mecánico', loto: 'Taller mecánico', manejo: 'Patio de maniobras' };
+  CAP.LUGARES = ['Sala de capacitación', 'Comedor', 'Patio de maniobras', 'Taller mecánico', 'Instalaciones del proveedor'];
+
+  // ------------------------------------------------------------------
+  // Demostración
+  // ------------------------------------------------------------------
+  const NOMBRES = ['José', 'Juan', 'Luis', 'Carlos', 'Jesús', 'Miguel', 'Francisco', 'Jorge', 'Alejandro', 'Ramón', 'Pedro', 'Manuel', 'Ricardo', 'Fernando', 'Héctor', 'Raúl', 'Sergio', 'Javier', 'Adrián', 'Eduardo', 'Omar', 'Iván', 'Óscar', 'Rubén', 'Arturo', 'Gilberto', 'Ernesto', 'Daniel', 'Alan', 'Kevin', 'María', 'Guadalupe', 'Rosa', 'Ana', 'Karla', 'Daniela', 'Fernanda', 'Lucía', 'Patricia', 'Yesenia'];
+  const APELLIDOS = ['López', 'García', 'Hernández', 'Martínez', 'Sánchez', 'Ramírez', 'Félix', 'Valenzuela', 'Castro', 'Zazueta', 'Inzunza', 'Camacho', 'Osuna', 'Rubio', 'Beltrán', 'Leyva', 'Quintero', 'Medina', 'Ochoa', 'Gastélum', 'Sauceda', 'Lugo', 'Armenta', 'Báez', 'Soto', 'Urías', 'Verdugo', 'Montoya', 'Peraza', 'Bojórquez', 'Cázarez', 'Rocha'];
+  const MUJERES = new Set(['María', 'Guadalupe', 'Rosa', 'Ana', 'Karla', 'Daniela', 'Fernanda', 'Lucía', 'Patricia', 'Yesenia']);
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function generar(st) {
+    const r = rng(20261217);
+    const pick = (a) => a[Math.floor(r() * a.length)];
+    const hoy = CAP.hoy();
+    const INICIO = masDias(hoy, -800);
+    const usados = new Set();
+    const trab = [];
+    let num = 1040;
+    const oficinas = new Set(['aux-admin', 'rh', 'compras', 'analista']);
+    BASE_PUESTOS.forEach(([pid, , gid, n]) => {
+      for (let i = 0; i < n; i++) {
+        let nom;
+        do {
+          const solo = oficinas.has(pid) || pid === 'muestreador' || pid === 'ayudante' || pid === 'estibador';
+          const pila = solo ? pick(NOMBRES) : pick(NOMBRES.filter((x) => !MUJERES.has(x)));
+          nom = `${pila} ${pick(APELLIDOS)} ${pick(APELLIDOS)}`;
+        } while (usados.has(nom));
+        usados.add(nom);
+        const antig = r() < 0.18 ? 30 + r() * 700 : 800 + r() * 3600; // días
+        trab.push({ id: 'T' + (++num), num: String(num), nombre: nom, grupo: gid, puesto: pid, ingreso: masDias(hoy, -Math.round(antig)), activo: true });
+      }
+    });
+    // Nuevos ingresos sin inducción (los últimos 3 semanas)
+    [['ayudante', 'produccion', 6], ['estibador', 'almacen', 11], ['montacarguista', 'almacen', 17]].forEach(([pid, gid, d]) => {
+      let nom; do { nom = `${pick(NOMBRES.filter((x) => !MUJERES.has(x)))} ${pick(APELLIDOS)} ${pick(APELLIDOS)}`; } while (usados.has(nom)); usados.add(nom);
+      trab.push({ id: 'T' + (++num), num: String(num), nombre: nom, grupo: gid, puesto: pid, ingreso: masDias(hoy, -d), activo: true, nuevo: true });
+    });
+    // Dos bajas para mostrar que el historial se conserva
+    trab[9].activo = false; trab[9].baja = masDias(hoy, -120);
+    trab[37].activo = false; trab[37].baja = masDias(hoy, -45);
+
+    const cursos = st.cursos;
+    const aplica = (t, c) => c.aplica.todos || c.aplica.grupos.includes(t.grupo) || c.aplica.puestos.includes(t.puesto);
+    // 1) Calendario de sesiones por curso: cada curso se imparte cada cierto número de días
+    const CADA = { induccion: 14, epp: 35, incendios: 60, cargas: 70, montacargas: 75, loto: 40, electrica: 120, alturas: 90, confinados: 100, soldadura: 120, quimicos: 90, bpm: 45, manejo: 120, auxilios: 90 };
+    const cal = {};
+    cursos.forEach((c) => {
+      const l = []; let f = masDias(INICIO, Math.round(r() * 20));
+      while (f <= hoy) {
+        const wd = deDia(f).getDay(); const g = wd === 0 ? masDias(f, 2) : wd === 6 ? masDias(f, 3) : wd === 1 ? masDias(f, 1) : f;
+        if (g <= hoy && !(c.id === 'montacargas' && g > masDias(hoy, -372)) && !(c.id === 'loto' && g < masDias(hoy, -235))) l.push(g);
+        f = masDias(f, CADA[c.id] + Math.round((r() - 0.5) * 10));
+      }
+      cal[c.id] = l;
+    });
+    const enSesion = new Map(); // fecha de sesión → [trabajadores]
+    const sinSesion = [];
+    trab.forEach((t) => {
+      if (t.nuevo) return;
+      cursos.forEach((c) => {
+        if (!aplica(t, c)) return;
+        let due;
+        if (c.id === 'induccion') {
+          if (t.ingreso < INICIO) { sinSesion.push({ t, c, fecha: masDias(t.ingreso, 1) }); return; }
+          due = t.ingreso;
+        } else if (t.ingreso >= INICIO) due = masDias(t.ingreso, 10 + Math.round(r() * 40));
+        else due = masDias(INICIO, Math.round(r() * (c.vigencia ? c.vigencia * 30 : 300)));
+        if (c.id === 'loto' && r() < 0.42) return; // LOTO aún no llega a todos
+        let guard = 0;
+        while (guard++ < 30) {
+          const ses = cal[c.id].find((x) => x >= masDias(due, -20));
+          if (!ses) break;
+          const k = c.id + '|' + ses;
+          if (!enSesion.has(k)) enSesion.set(k, []);
+          enSesion.get(k).push(t);
+          if (!c.vigencia) break;
+          if (t.id === 'T1041' || r() < 0.05) break; // a veces no se renueva (queda vencido)
+          due = masDias(masMeses(ses, c.vigencia), -Math.round(r() * 35));
+        }
+      });
+    });
+    // 2) Sesiones y registros
+    const sesiones = [], registros = [];
+    let sid = 0, rid = 0;
+    const folios = {};
+    const reg = (t, c, fecha, sesion, instructor) => {
+      const y = fecha.slice(0, 4);
+      let folio = null;
+      if (c.dc3) { folios[y] = (folios[y] || 0) + 1; folio = `DC3-${y}-${String(folios[y]).padStart(4, '0')}`; }
+      registros.push({ id: 'R' + (++rid), curso: c.id, trabajador: t.id, grupo: t.grupo, puesto: t.puesto, tipo: c.tipo, dc3: c.dc3, folio, fecha, vence: c.vigencia ? masMeses(fecha, c.vigencia) : null, sesion, horas: c.horas, instructor });
+    };
+    sinSesion.forEach((e) => reg(e.t, e.c, e.fecha, null, 'Expediente'));
+    [...enSesion.entries()].sort((a, b) => (a[0].split('|')[1] < b[0].split('|')[1] ? -1 : 1)).forEach(([k, l]) => {
+      const [cid, fecha] = k.split('|'); const c = cursos.find((x) => x.id === cid);
+      const ids = [...new Set(l.map((t) => t.id))];
+      // Algunos faltan: quedan en la lista pero no en asistencia
+      const falt = ids.length > 4 && r() < 0.35 ? [ids[Math.floor(r() * ids.length)]] : [];
+      const asis = ids.filter((x) => !falt.includes(x));
+      const s = { id: 'CAP-' + String(++sid).padStart(4, '0'), curso: cid, fecha, hora: c.horas >= 8 ? '08:00' : pick(['08:00', '10:00', '15:00']), horas: c.horas, tipo: c.tipo, instructor: c.tipo === 'interno' ? (INSTRUCTORES[cid] || 'Andrea Félix') : c.proveedor, lugar: LUGARES[cid] || 'Sala de capacitación', estado: 'realizada', participantes: ids, asistentes: asis, creado: fecha };
+      sesiones.push(s);
+      asis.forEach((tid) => reg(trab.find((x) => x.id === tid), c, fecha, s.id, s.instructor));
+    });
+    // 3) Una sesión cancelada reciente
+    const canc = { id: 'CAP-' + String(++sid).padStart(4, '0'), curso: 'alturas', fecha: masDias(hoy, -9), hora: '08:00', horas: 8, tipo: 'externo', instructor: 'Altura Segura Capacitación', lugar: 'Taller mecánico', estado: 'cancelada', participantes: trab.filter((t) => t.grupo === 'mant' && t.activo).slice(0, 4).map((t) => t.id), asistentes: [], motivo: 'El proveedor no confirmó el equipo de práctica. Reprogramar.', creado: masDias(hoy, -30) };
+    sesiones.push(canc);
+    st.trabajadores = trab; st.sesiones = sesiones; st.registros = registros;
+    // 4) Sesiones programadas próximas (las arma el motor con quien lo necesita)
+    const futuras = [
+      ['montacargas', 6, '08:00', 6], ['epp', 2, '15:00', 8], ['induccion', 1, '08:00', 2], ['incendios', 15, '08:00', 10],
+      ['bpm', 30, '10:00', 6], ['loto', 37, '10:00', 6],
+    ];
+    CAP._idx = null;
+    futuras.forEach(([cid, d, hora, max]) => {
+      let f = masDias(hoy, d); const wd = deDia(f).getDay(); if (wd === 0) f = masDias(f, 1); if (wd === 6) f = masDias(f, 2);
+      const c = cursos.find((x) => x.id === cid);
+      const nec = CAP.necesitan(cid, st).filter((x) => x.e.id !== 'vigente').map((x) => x.t.id);
+      const part = max ? nec.slice(0, max) : nec;
+      if (!part.length) return;
+      sesiones.push({ id: 'CAP-' + String(++sid).padStart(4, '0'), curso: cid, fecha: f, hora, horas: c.horas, tipo: c.tipo, instructor: c.tipo === 'interno' ? (INSTRUCTORES[cid] || 'Andrea Félix') : c.proveedor, lugar: LUGARES[cid] || 'Sala de capacitación', estado: 'programada', participantes: part, asistentes: [], creado: masDias(hoy, -3) });
+      CAP._idx = null;
+    });
+    // Una sesión de ayer que falta cerrar (pasar asistencia)
+    const nEpp = CAP.necesitan('cargas', st).filter((x) => x.e.id !== 'vigente').slice(0, 5).map((x) => x.t.id);
+    if (nEpp.length) sesiones.push({ id: 'CAP-' + String(++sid).padStart(4, '0'), curso: 'cargas', fecha: masDias(hoy, -1), hora: '10:00', horas: 3, tipo: 'interno', instructor: 'Andrea Félix', lugar: 'Sala de capacitación', estado: 'programada', participantes: nEpp, asistentes: [], creado: masDias(hoy, -14) });
+    CAP._idx = null;
+  }
+
+  // ------------------------------------------------------------------
+  // Almacenamiento
+  // ------------------------------------------------------------------
+  const KEY = 'nutrikowi.erp.cap.v1';
+  CAP.AJUSTES_BASE = { avisoDias: 30 };
+  CAP.store = {
+    state: null, version: 0,
+    load() {
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.registros) && (s.editado || s.generado === CAP.hoy())) { this.state = s; migrar(s); this.version++; CAP._idx = null; return; } } catch (e) { /* se regenera */ }
+      this.reset();
+    },
+    reset() {
+      this.state = { generado: CAP.hoy(), editado: false, trabajadores: [], sesiones: [], registros: [] };
+      migrar(this.state);
+      generar(this.state);
+      this.save(false);
+    },
+    save(editado = true) {
+      if (editado) this.state.editado = true;
+      this.version++; CAP._idx = null;
+      try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { MP.toast('No se pudo guardar', 'El almacenamiento del navegador está lleno.', 'warn'); }
+    },
+  };
+  function migrar(st) {
+    st.listas = st.listas || {};
+    if (!st.listas.grupos) st.listas.grupos = BASE_GRUPOS.map((x) => ({ ...x }));
+    if (!st.listas.puestos) st.listas.puestos = BASE_PUESTOS.map(([id, nombre, grupo]) => ({ id, nombre, grupo, activo: true }));
+    if (!st.cursos) st.cursos = BASE_CURSOS.map((c) => ({ proveedor: '', activo: true, ...JSON.parse(JSON.stringify(c)) }));
+    st.ajustes = { ...CAP.AJUSTES_BASE, ...(st.ajustes || {}) };
+  }
+
+  // ------------------------------------------------------------------
+  // Consultas
+  // ------------------------------------------------------------------
+  const S = (st) => st || CAP.store.state;
+  CAP.grupo = (id) => S().listas.grupos.find((g) => g.id === id) || { id, nombre: id || 'Sin grupo' };
+  CAP.puesto = (id) => S().listas.puestos.find((p) => p.id === id) || { id, nombre: id || 'Sin puesto', grupo: '' };
+  CAP.curso = (id, st) => S(st).cursos.find((c) => c.id === id) || { id, nombre: id, aplica: { todos: false, grupos: [], puestos: [] }, icon: 'graduation-cap', vigencia: 0, horas: 0 };
+  CAP.trab = (id, st) => S(st).trabajadores.find((t) => t.id === id) || { id, nombre: '(trabajador eliminado)', grupo: '', puesto: '' };
+  CAP.sesion = (id) => S().sesiones.find((s) => s.id === id);
+  CAP.activos = (st) => S(st).trabajadores.filter((t) => t.activo !== false);
+  CAP.cursosActivos = (st) => S(st).cursos.filter((c) => c.activo !== false);
+  CAP.aplica = (t, c) => c.activo !== false && (c.aplica.todos || c.aplica.grupos.includes(t.grupo) || c.aplica.puestos.includes(t.puesto));
+  CAP.requeridos = (t, st) => CAP.cursosActivos(st).filter((c) => CAP.aplica(t, c));
+  CAP.vigenciaTxt = (c) => (!c.vigencia ? 'No vence' : c.vigencia % 12 === 0 ? `${c.vigencia / 12} año${c.vigencia === 12 ? '' : 's'}` : `${c.vigencia} meses`);
+  CAP.aplicaTxt = (c) => c.aplica.todos ? 'Todo el personal' : [...c.aplica.grupos.map((g) => CAP.grupo(g).nombre), ...c.aplica.puestos.map((p) => CAP.puesto(p).nombre)].join(', ') || 'Nadie (asignar)';
+
+  // Índice: último registro por trabajador y curso, y sesiones programadas a futuro por trabajador
+  function indice(st) {
+    st = S(st);
+    if (CAP._idx && CAP._idx.st === st && CAP._idx.v === CAP.store.version) return CAP._idx;
+    const ult = new Map(), prog = new Map();
+    st.registros.forEach((r) => { const k = r.trabajador + '|' + r.curso; const a = ult.get(k); if (!a || r.fecha > a.fecha) ult.set(k, r); });
+    const hoy = CAP.hoy();
+    st.sesiones.filter((s) => s.estado === 'programada' && s.fecha >= hoy).sort((a, b) => (a.fecha < b.fecha ? -1 : 1))
+      .forEach((s) => s.participantes.forEach((tid) => { const k = tid + '|' + s.curso; if (!prog.has(k)) prog.set(k, s); }));
+    CAP._idx = { st, v: CAP.store.version, ult, prog };
+    return CAP._idx;
+  }
+  CAP.ultimo = (tid, cid, st) => indice(st).ult.get(tid + '|' + cid) || null;
+  CAP.programada = (tid, cid, st) => indice(st).prog.get(tid + '|' + cid) || null;
+
+  // Estado de un trabajador frente a un curso
+  CAP.estado = function (t, c, st) {
+    const reg = CAP.ultimo(t.id, c.id, st);
+    const prog = CAP.programada(t.id, c.id, st);
+    const hoy = CAP.hoy();
+    const aviso = S(st).ajustes.avisoDias;
+    let k = 'pendiente', dias = null;
+    if (reg) {
+      if (!reg.vence) k = 'vigente';
+      else { dias = CAP.diasEntre(hoy, reg.vence); k = dias < 0 ? 'vencido' : dias <= aviso ? 'porvencer' : 'vigente'; }
+    }
+    return { id: k, ...CAP.EST[k], reg, prog: k === 'vigente' ? null : prog, dias };
+  };
+  CAP.estadoTxt = function (e) {
+    if (e.id === 'pendiente') return 'Nunca lo ha tomado';
+    if (e.id === 'vigente') return e.reg.vence ? `Vence ${MP.f.date(e.reg.vence)}` : 'No vence';
+    if (e.id === 'vencido') return `Venció hace ${CAP.diasTxt(-e.dias)}`;
+    return `Vence en ${CAP.diasTxt(e.dias)}`;
+  };
+  CAP.diasTxt = (d) => (d === 0 ? 'hoy' : d === 1 ? '1 día' : d < 60 ? `${d} días` : d < 730 ? `${Math.round(d / 30.4)} meses` : `${MP.f.n1(d / 365)} años`);
+
+  // Todas las combinaciones trabajador × curso requerido
+  CAP.matriz = function (st, filtro) {
+    const out = [];
+    CAP.activos(st).forEach((t) => { if (filtro && !filtro(t)) return; CAP.requeridos(t, st).forEach((c) => out.push({ t, c, e: CAP.estado(t, c, st) })); });
+    return out;
+  };
+  CAP.cuenta = (l) => { const n = { vencido: 0, pendiente: 0, porvencer: 0, vigente: 0, prog: 0, total: l.length }; l.forEach((x) => { n[x.e.id]++; if (x.e.prog) n.prog++; }); n.cumple = l.length ? (n.vigente + n.porvencer) / l.length * 100 : 100; return n; };
+  CAP.resumenTrab = (t, st) => { const l = CAP.requeridos(t, st).map((c) => ({ t, c, e: CAP.estado(t, c, st) })); return { l, n: CAP.cuenta(l) }; };
+
+  // Qué sigue para un trabajador: vencido → pendiente → por vencer (en orden del catálogo)
+  CAP.siguiente = function (t, st) {
+    const cs = CAP.cursosActivos(st);
+    const l = CAP.requeridos(t, st).map((c) => ({ c, e: CAP.estado(t, c, st) })).filter((x) => x.e.id !== 'vigente')
+      .sort((a, b) => a.e.orden - b.e.orden || (a.e.dias ?? 0) - (b.e.dias ?? 0) || cs.indexOf(a.c) - cs.indexOf(b.c));
+    return l;
+  };
+  // Quiénes necesitan un curso (ordenados por prioridad), con su estado
+  CAP.necesitan = function (cid, st) {
+    const c = CAP.curso(cid, st);
+    return CAP.activos(st).filter((t) => CAP.aplica(t, c)).map((t) => ({ t, e: CAP.estado(t, c, st) }))
+      .sort((a, b) => a.e.orden - b.e.orden || (a.e.dias ?? -1e9) - (b.e.dias ?? -1e9) || a.t.nombre.localeCompare(b.t.nombre, 'es'));
+  };
+  // Necesidades sin programar, por curso
+  CAP.necesidades = function () {
+    return CAP.cursosActivos().map((c) => {
+      const l = CAP.necesitan(c.id).filter((x) => x.e.id !== 'vigente');
+      const sin = l.filter((x) => !x.e.prog);
+      return { c, l, sin, venc: sin.filter((x) => x.e.id === 'vencido').length, pend: sin.filter((x) => x.e.id === 'pendiente').length, porv: sin.filter((x) => x.e.id === 'porvencer').length };
+    }).filter((x) => x.sin.length).sort((a, b) => b.venc - a.venc || b.pend - a.pend || b.sin.length - a.sin.length);
+  };
+
+  CAP.proximas = () => S().sesiones.filter((s) => s.estado === 'programada').sort((a, b) => (a.fecha + a.hora < b.fecha + b.hora ? -1 : 1));
+  CAP.porCerrar = () => CAP.proximas().filter((s) => s.fecha < CAP.hoy());
+  CAP.registrosDe = (tid) => S().registros.filter((r) => r.trabajador === tid).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+  CAP.cumplimientoTrab = (t) => CAP.resumenTrab(t).n.cumple;
+
+  // Vencimientos en un rango [a, b]
+  CAP.vencimientos = function (a, b) {
+    const out = [];
+    CAP.activos().forEach((t) => CAP.requeridos(t).forEach((c) => { const r = CAP.ultimo(t.id, c.id); if (r && r.vence && r.vence >= a && r.vence <= b) out.push({ t, c, r, prog: CAP.programada(t.id, c.id) }); }));
+    return out.sort((x, y) => (x.r.vence < y.r.vence ? -1 : 1));
+  };
+
+  // Cumplimiento histórico (fin de cada mes): reconstruye el estado con los registros hasta esa fecha.
+  // Usa el padrón actual (aproximación honesta: no se reconstruyen altas y bajas pasadas).
+  CAP.historico = function (meses = 12) {
+    const st = S(); const out = [];
+    const base = hoy0();
+    for (let i = meses - 1; i >= 0; i--) {
+      const d = new Date(base.getFullYear(), base.getMonth() - i + 1, 0);
+      const corte = i === 0 ? CAP.hoy() : dia(d);
+      const ult = new Map();
+      st.registros.forEach((r) => { if (r.fecha > corte) return; const k = r.trabajador + '|' + r.curso; const a = ult.get(k); if (!a || r.fecha > a.fecha) ult.set(k, r); });
+      let tot = 0, ok = 0, venc = 0;
+      st.trabajadores.forEach((t) => {
+        if (t.ingreso > corte || (t.baja && t.baja <= corte) || (t.activo === false && !t.baja)) return;
+        CAP.requeridos(t).forEach((c) => { tot++; const r = ult.get(t.id + '|' + c.id); if (r && (!r.vence || r.vence >= corte)) ok++; else if (r) venc++; });
+      });
+      const horas = st.registros.filter((r) => r.fecha.slice(0, 7) === corte.slice(0, 7)).reduce((a, r) => a + (r.horas || 0), 0);
+      out.push({ mes: corte.slice(0, 7), etiqueta: `${MP.MES[deDia(corte).getMonth()]} ${corte.slice(2, 4)}`, pct: tot ? ok / tot * 100 : 100, venc, horas });
+    }
+    return out;
+  };
+
+  // ------------------------------------------------------------------
+  // Altas y cambios
+  // ------------------------------------------------------------------
+  const slug = (s) => MP.norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'x';
+  const nuevoId = (l, base) => { let id = base, i = 2; while (l.some((x) => x.id === id)) id = `${base}-${i++}`; return id; };
+
+  CAP.siguienteNum = () => String(S().trabajadores.reduce((a, t) => Math.max(a, +t.num || 0), 1000) + 1);
+  CAP.guardarTrabajador = function (d, id) {
+    const st = S();
+    const nombre = String(d.nombre || '').trim().replace(/\s+/g, ' ');
+    if (nombre.length < 5 || !nombre.includes(' ')) return { error: 'Escribe nombre y apellidos.' };
+    const num = String(d.num || '').trim() || CAP.siguienteNum();
+    if (st.trabajadores.some((t) => t.id !== id && t.num === num)) return { error: `El número ${num} ya es de otro trabajador.` };
+    if (st.trabajadores.some((t) => t.id !== id && MP.norm(t.nombre) === MP.norm(nombre))) return { error: `${nombre} ya está en el padrón.` };
+    if (!d.puesto) return { error: 'Elige el puesto.' };
+    const p = CAP.puesto(d.puesto);
+    const datos = { num, nombre, puesto: d.puesto, grupo: d.grupo || p.grupo, ingreso: d.ingreso || CAP.hoy(), curp: String(d.curp || '').trim().toUpperCase() };
+    let t;
+    if (id) { t = st.trabajadores.find((x) => x.id === id); Object.assign(t, datos); }
+    else { t = { id: nuevoId(st.trabajadores, 'T' + num), activo: true, ...datos }; st.trabajadores.push(t); }
+    CAP.store.save();
+    return { t };
+  };
+  CAP.activarTrabajador = function (id, on) {
+    const t = S().trabajadores.find((x) => x.id === id);
+    t.activo = on; if (on) delete t.baja; else t.baja = CAP.hoy();
+    // Se saca de las sesiones programadas
+    if (!on) S().sesiones.forEach((s) => { if (s.estado === 'programada') s.participantes = s.participantes.filter((x) => x !== id); });
+    CAP.store.save();
+    return t;
+  };
+  // Pegar desde Excel: Número, Nombre, Puesto, Grupo (opcional), Ingreso (opcional)
+  CAP.importar = function (texto, simular) {
+    const st = S();
+    const filas = String(texto || '').split(/\r?\n/).map((l) => l.split(/\t|;|,(?=\s*\S)/).map((x) => x.trim())).filter((c) => c.some(Boolean));
+    const res = { nuevos: [], errores: [], puestosNuevos: [] };
+    const puestos = st.listas.puestos.map((p) => ({ ...p }));
+    filas.forEach((c, i) => {
+      if (i === 0 && /nombre/i.test(c.join(' '))) return; // encabezados
+      let [num, nombre, puesto, grupo, ingreso] = c;
+      if (!/\d/.test(num || '')) { ingreso = grupo; grupo = puesto; puesto = nombre; nombre = num; num = ''; }
+      if (!nombre || nombre.split(' ').length < 2) { res.errores.push(`Renglón ${i + 1}: falta el nombre completo.`); return; }
+      if (st.trabajadores.some((t) => MP.norm(t.nombre) === MP.norm(nombre)) || res.nuevos.some((t) => MP.norm(t.nombre) === MP.norm(nombre))) { res.errores.push(`Renglón ${i + 1}: ${nombre} ya está en el padrón.`); return; }
+      let g = grupo ? st.listas.grupos.find((x) => MP.norm(x.nombre) === MP.norm(grupo) || x.id === grupo) : null;
+      let p = puesto ? puestos.find((x) => MP.norm(x.nombre) === MP.norm(puesto)) : null;
+      if (!p && puesto) { p = { id: nuevoId(puestos, slug(puesto)), nombre: puesto, grupo: (g && g.id) || 'produccion', activo: true }; puestos.push(p); res.puestosNuevos.push(p); }
+      if (!p) { res.errores.push(`Renglón ${i + 1}: falta el puesto de ${nombre}.`); return; }
+      let ing = CAP.hoy();
+      const m = String(ingreso || '').match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/) || String(ingreso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) ing = m[1].length === 4 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[3]}-${p2(m[2])}-${p2(m[1])}`;
+      res.nuevos.push({ num: num || '', nombre: nombre.replace(/\s+/g, ' '), puesto: p.id, grupo: (g && g.id) || p.grupo, ingreso: ing });
+    });
+    if (!simular && res.nuevos.length) {
+      res.puestosNuevos.forEach((p) => st.listas.puestos.push(p));
+      let n = +CAP.siguienteNum();
+      res.nuevos.forEach((d) => { const num = d.num && !st.trabajadores.some((t) => t.num === d.num) ? d.num : String(n++); st.trabajadores.push({ id: nuevoId(st.trabajadores, 'T' + num), activo: true, ...d, num }); });
+      CAP.store.save();
+    }
+    return res;
+  };
+
+  // Listas editables (grupos y puestos)
+  CAP.usos = (k, e) => (k === 'grupos' ? S().trabajadores.filter((t) => t.grupo === e.id).length : S().trabajadores.filter((t) => t.puesto === e.id).length);
+  CAP.listaAlta = function (k, d) {
+    const l = S().listas[k]; const nombre = String(d.nombre || '').trim();
+    if (nombre.length < 2) return { error: 'Escribe el nombre.' };
+    if (l.some((x) => MP.norm(x.nombre) === MP.norm(nombre))) return { error: `“${nombre}” ya existe.` };
+    const item = { id: nuevoId(l, slug(nombre)), nombre, activo: true };
+    if (k === 'puestos') item.grupo = d.grupo || S().listas.grupos[0].id;
+    l.push(item); CAP.store.save();
+    return { item };
+  };
+  CAP.listaEditar = function (k, id, d) {
+    const l = S().listas[k]; const e = l.find((x) => x.id === id); const nombre = String(d.nombre || '').trim();
+    if (nombre.length < 2) return { error: 'Escribe el nombre.' };
+    if (l.some((x) => x.id !== id && MP.norm(x.nombre) === MP.norm(nombre))) return { error: `“${nombre}” ya existe.` };
+    e.nombre = nombre;
+    let corregidas = 0;
+    if (k === 'puestos' && d.grupo && d.grupo !== e.grupo) { e.grupo = d.grupo; S().trabajadores.forEach((t) => { if (t.puesto === id) { t.grupo = d.grupo; corregidas++; } }); }
+    CAP.store.save();
+    return { item: e, corregidas };
+  };
+  CAP.listaActivar = (k, id, on) => { const e = S().listas[k].find((x) => x.id === id); e.activo = on; CAP.store.save(); return e; };
+
+  // Cursos
+  CAP.guardarCurso = function (d, id) {
+    const st = S();
+    const nombre = String(d.nombre || '').trim();
+    if (nombre.length < 4) return { error: 'Escribe el nombre del curso.' };
+    if (st.cursos.some((c) => c.id !== id && MP.norm(c.nombre) === MP.norm(nombre))) return { error: 'Ya hay un curso con ese nombre.' };
+    if (!d.aplica.todos && !d.aplica.grupos.length && !d.aplica.puestos.length) return { error: 'Indica a quién le aplica (todos, grupos o puestos).' };
+    const datos = { nombre, clave: String(d.clave || '').trim(), tipo: d.tipo === 'externo' ? 'externo' : 'interno', dc3: !!d.dc3, vigencia: Math.max(0, Math.round(+d.vigencia || 0)), horas: Math.max(0.5, +d.horas || 1), proveedor: String(d.proveedor || '').trim(), icon: d.icon || 'graduation-cap', aplica: d.aplica };
+    let c;
+    if (id) { c = st.cursos.find((x) => x.id === id); Object.assign(c, datos); }
+    else { c = { id: nuevoId(st.cursos, slug(nombre)), activo: true, ...datos }; st.cursos.push(c); }
+    CAP.store.save();
+    return { c };
+  };
+  CAP.activarCurso = (id, on) => { const c = S().cursos.find((x) => x.id === id); c.activo = on; CAP.store.save(); return c; };
+
+  // Sesiones
+  CAP.nextSesion = () => 'CAP-' + String(S().sesiones.reduce((a, s) => Math.max(a, +s.id.split('-')[1] || 0), 0) + 1).padStart(4, '0');
+  function folio(y) {
+    const n = S().registros.filter((r) => r.folio && r.folio.startsWith(`DC3-${y}-`)).reduce((a, r) => Math.max(a, +r.folio.split('-')[2] || 0), 0);
+    return `DC3-${y}-${String(n + 1).padStart(4, '0')}`;
+  }
+  function crearRegistros(s, ids, d) {
+    const st = S(); const c = CAP.curso(s.curso);
+    let rid = st.registros.reduce((a, r) => Math.max(a, +String(r.id).slice(1) || 0), 0);
+    ids.forEach((tid) => {
+      const t = CAP.trab(tid);
+      const dc3 = d.dc3 != null ? d.dc3 : c.dc3;
+      st.registros.push({ id: 'R' + (++rid), curso: c.id, trabajador: tid, grupo: t.grupo, puesto: t.puesto, tipo: s.tipo || c.tipo, dc3, folio: dc3 ? folio(s.fecha.slice(0, 4)) : null, fecha: s.fecha, vence: d.vence !== undefined ? d.vence : (c.vigencia ? masMeses(s.fecha, c.vigencia) : null), sesion: s.id, horas: s.horas, instructor: s.instructor });
+    });
+  }
+  CAP.validarSesion = function (d) {
+    if (!d.curso) return 'Elige el curso.';
+    if (!d.fecha) return 'Escribe la fecha.';
+    if (!d.participantes || !d.participantes.length) return 'Agrega al menos un trabajador.';
+    if (d.realizada && d.fecha > CAP.hoy()) return 'Una capacitación ya impartida no puede tener fecha futura. Usa “Programar”.';
+    if (d.realizada && d.vence && d.vence <= d.fecha) return 'La fecha de vencimiento debe ser posterior a la de aplicación.';
+    return '';
+  };
+  CAP.guardarSesion = function (d, editId) {
+    const err = CAP.validarSesion(d); if (err) return { error: err };
+    const st = S(); const c = CAP.curso(d.curso);
+    const base = { curso: d.curso, fecha: d.fecha, hora: d.hora || '08:00', horas: +d.horas || c.horas, tipo: d.tipo || c.tipo, instructor: String(d.instructor || '').trim() || (c.tipo === 'externo' ? c.proveedor : 'Seguridad Industrial'), lugar: d.lugar || 'Sala de capacitación', participantes: [...new Set(d.participantes)], nota: d.nota || '' };
+    if (editId) {
+      const s = st.sesiones.find((x) => x.id === editId); Object.assign(s, base); CAP.store.save(); return { s };
+    }
+    const s = { id: CAP.nextSesion(), ...base, estado: d.realizada ? 'realizada' : 'programada', asistentes: d.realizada ? base.participantes : [], creado: MP.iso(new Date()) };
+    st.sesiones.push(s);
+    if (d.realizada) crearRegistros(s, s.asistentes, { dc3: d.dc3, vence: d.vence });
+    CAP.store.save();
+    return { s };
+  };
+  CAP.realizar = function (sid, asistentes, extra = {}) {
+    const s = CAP.sesion(sid);
+    if (!asistentes.length) return { error: 'Marca al menos a una persona que asistió, o cancela la sesión.' };
+    if (extra.fecha) s.fecha = extra.fecha;
+    if (s.fecha > CAP.hoy()) return { error: 'La sesión todavía no llega; no se puede cerrar con fecha futura.' };
+    s.estado = 'realizada'; s.asistentes = asistentes; s.cerrada = MP.iso(new Date()); if (extra.nota) s.nota = extra.nota;
+    crearRegistros(s, asistentes, {});
+    CAP.store.save();
+    return { s, faltaron: s.participantes.filter((x) => !asistentes.includes(x)) };
+  };
+  CAP.cancelar = function (sid, motivo) { const s = CAP.sesion(sid); s.estado = 'cancelada'; s.motivo = motivo || 'Cancelada'; CAP.store.save(); return s; };
+  CAP.borrarSesion = function (sid) { const st = S(); st.sesiones = st.sesiones.filter((s) => s.id !== sid); st.registros = st.registros.filter((r) => r.sesion !== sid); CAP.store.save(); };
+  CAP.borrarRegistro = function (rid) { const st = S(); st.registros = st.registros.filter((r) => r.id !== rid); CAP.store.save(); };
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: piezas compartidas (chips de estado, kardex del trabajador y ficha de sesión). */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+
+  CAP.chip = (e, txt) => (e.prog && e.id !== 'vigente'
+    ? `<span class="kp-st kp-st--prog" title="${esc(e.nombre)} · programado para el ${f.date(e.prog.fecha)}">${MP.icon(CAP.PROG.icon)}${esc(txt || `Programado ${f.dateS(e.prog.fecha)}`)}</span>`
+    : `<span class="kp-st kp-st--${e.id}">${MP.icon(e.icon)}${esc(txt || e.nombre)}</span>`);
+  CAP.chipSes = (s) => {
+    if (s.estado === 'realizada') return MP.chip('ok', 'Realizada', 'circle-check');
+    if (s.estado === 'cancelada') return MP.chip('muted', 'Cancelada', 'circle-slash');
+    const d = CAP.diasEntre(CAP.hoy(), s.fecha);
+    if (d < 0) return MP.chip('warn', 'Falta pasar asistencia', 'clipboard-check');
+    return MP.chip('info', d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `En ${d} días`, 'calendar-clock');
+  };
+  CAP.tipoChip = (tipo) => `<span class="kp-tipo kp-tipo--${tipo}">${MP.icon(tipo === 'externo' ? 'building-2' : 'house')}${tipo === 'externo' ? 'Externo' : 'Interno'}</span>`;
+  CAP.dc3Chip = (si) => (si ? `<span class="kp-dc3">${MP.icon('award')}DC-3</span>` : '<span class="kp-dc3 kp-dc3--no">Sin DC-3</span>');
+  CAP.icoCurso = (c) => `<span class="kp-ico">${MP.icon(c.icon || 'graduation-cap')}</span>`;
+  CAP.fechaBloque = (s) => { const d = CAP.deDia(s); return `<span class="kp-fb"><small>${MP.MES[d.getMonth()]}</small><b>${d.getDate()}</b><small>${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()]}</small></span>`; };
+  // Barra apilada con los 4 estados (con hueco entre segmentos)
+  CAP.barra = (n, alto) => { const tot = n.total || 1; return `<span class="kp-bar${alto ? ' kp-bar--alta' : ''}" role="img" aria-label="${CAP.ORDEN_EST.slice().reverse().map((k) => `${CAP.EST[k].nombre}: ${n[k]}`).join(', ')}">${['vigente', 'porvencer', 'vencido', 'pendiente'].map((k) => (n[k] ? `<i style="flex:${n[k] / tot};background:${CAP.EST[k].color}"></i>` : '')).join('')}</span>`; };
+  CAP.leyenda = (prog) => `<div class="leyenda kp-ley">${['vigente', 'porvencer', 'vencido', 'pendiente'].map((k) => `<span><i class="sw" style="background:${CAP.EST[k].color}"></i>${MP.icon(CAP.EST[k].icon)}${CAP.EST[k].nombre}</span>`).join('')}${prog ? `<span><i class="sw" style="background:${CAP.PROG.color}"></i>${MP.icon(CAP.PROG.icon)}Programado</span>` : ''}</div>`;
+  CAP.pctTxt = (v) => `${f.n(v)} %`;
+  CAP.cumpleCls = (v) => (v >= 95 ? 'ok' : v >= 80 ? 'warn' : 'danger');
+
+  // Clic en cualquier trabajador o sesión abre su ficha
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-trab]');
+    if (t && !e.target.closest('[data-accion]') && !e.target.closest('input')) { e.preventDefault(); CAP.kardex(t.dataset.trab); return; }
+    const s = e.target.closest('[data-ses]');
+    if (s && !e.target.closest('[data-accion]')) { e.preventDefault(); CAP.fichaSesion(s.dataset.ses); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.closest) return;
+    const t = e.target.closest('tr[data-trab]'); if (t) CAP.kardex(t.dataset.trab);
+    const s = e.target.closest('tr[data-ses]'); if (s) CAP.fichaSesion(s.dataset.ses);
+  });
+
+  // ------------------------------------------------------------------
+  // Kardex del trabajador
+  // ------------------------------------------------------------------
+  CAP.kardex = function (id) {
+    const t = CAP.store.state.trabajadores.find((x) => x.id === id);
+    if (!t) return;
+    const { l, n } = CAP.resumenTrab(t);
+    const sig = CAP.siguiente(t);
+    const regs = CAP.registrosDe(t.id);
+    const ant = CAP.diasEntre(t.ingreso, CAP.hoy());
+    const horas = regs.reduce((a, r) => a + (r.horas || 0), 0);
+    const orden = [...l].sort((a, b) => a.e.orden - b.e.orden);
+    MP.openSheet(`
+      <div class="kp-kx">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <div class="kp-kx__head">
+          ${MP.avatar(t.nombre, 'avatar--lg')}
+          <div><p class="kp-kx__k">Kardex de capacitación · No. <span class="mono">${esc(t.num)}</span></p>
+          <h2>${esc(t.nombre)}</h2>
+          <p class="kp-kx__m">${esc(CAP.puesto(t.puesto).nombre)} · ${esc(CAP.grupo(t.grupo).nombre)} · ingreso ${f.date(t.ingreso)} (${CAP.diasTxt(ant)})</p>
+          ${t.activo === false ? MP.chip('muted', `Dado de baja el ${f.date(t.baja)}`, 'user-x') : ''}</div>
+        </div>
+        <div class="kp-kx__nums">
+          <div class="kp-kx__cumple kp-c--${CAP.cumpleCls(n.cumple)}"><b class="num">${f.n(n.cumple)}<i>%</i></b><span>al día (${n.vigente + n.porvencer} de ${n.total} cursos)</span>${CAP.barra(n, true)}</div>
+          <div><b class="num">${regs.length}</b><span>cursos tomados</span></div>
+          <div><b class="num">${f.n(horas)}</b><span>horas de capacitación</span></div>
+          <div><b class="num">${regs.filter((r) => r.folio).length}</b><span>constancias DC-3</span></div>
+        </div>
+        ${sig.length ? `<div class="kp-sig"><span class="kp-sig__k">${MP.icon('arrow-right')}Lo que sigue</span>
+          <ol>${sig.slice(0, 4).map((x) => `<li>${CAP.icoCurso(x.c)}<span><b>${esc(x.c.nombre)}</b><small>${esc(CAP.estadoTxt(x.e))}${x.e.prog ? ` · programado ${f.date(x.e.prog.fecha)} (${x.e.prog.id})` : ''}</small></span>${CAP.chip(x.e)}</li>`).join('')}</ol></div>`
+          : `<p class="ok-line">${MP.icon('circle-check')}Tiene al día todos los cursos que le corresponden.</p>`}
+        <div class="kp-kx__btns">
+          <a class="btn btn--primary" href="#/cap-registro?t=${esc(t.id)}">${MP.icon('clipboard-plus')}Registrar capacitación</a>
+          <button type="button" class="btn btn--ghost" id="kx-pdf">${MP.icon('file-down')}Kardex en PDF</button>
+          <button type="button" class="btn btn--ghost" id="kx-ed">${MP.icon('pencil')}Editar datos</button>
+          <button type="button" class="btn btn--ghost" id="kx-baja">${MP.icon(t.activo === false ? 'user-check' : 'user-x')}${t.activo === false ? 'Reactivar' : 'Dar de baja'}</button>
+        </div>
+        <h3 class="kp-h3">Cursos que le corresponden por su puesto</h3>
+        <div class="tabla-wrap tabla-wrap--auto"><table class="tabla kp-tabla"><thead><tr><th scope="col">Curso</th><th scope="col">Estado</th><th scope="col">Última vez</th><th scope="col">Vence</th><th scope="col">DC-3</th></tr></thead>
+        <tbody>${orden.map(({ c, e }) => `<tr><th scope="row"><span class="ent">${CAP.icoCurso(c)}<span>${esc(c.nombre)}<small>${esc(c.clave || '')}</small></span></span></th><td>${CAP.chip(e, e.prog ? null : e.nombre)}${e.prog ? `<small class="kp-sub">${esc(e.nombre)}</small>` : ''}</td>
+          <td class="mono">${e.reg ? f.dateS(e.reg.fecha) + ' ' + e.reg.fecha.slice(2, 4) : '—'}</td><td class="mono">${e.reg ? (e.reg.vence ? f.date(e.reg.vence) : 'No vence') : '—'}</td><td class="mono small">${e.reg && e.reg.folio ? esc(e.reg.folio) : e.reg ? '—' : ''}</td></tr>`).join('')}</tbody></table></div>
+        <h3 class="kp-h3">Historial completo <small class="muted">(${regs.length})</small></h3>
+        ${regs.length ? `<ol class="kp-hist">${regs.map((r) => { const c = CAP.curso(r.curso); return `<li><span class="kp-hist__f mono">${f.date(r.fecha)}</span><span><b>${esc(c.nombre)}</b><small>${r.tipo === 'externo' ? 'Externo' : 'Interno'} · ${esc(r.instructor || '')} · ${f.n1(r.horas || 0)} h${r.folio ? ` · ${esc(r.folio)}` : ''}${r.sesion ? ` · ${esc(r.sesion)}` : ' · capturado del expediente'}</small></span></li>`; }).join('')}</ol>` : MP.empty('graduation-cap', 'Sin capacitaciones', 'Todavía no tiene registros. Empieza por la inducción.')}
+      </div>`, (root) => {
+      root.querySelector('#kx-pdf').addEventListener('click', (e) => CAP.pdfKardex(t.id, e.currentTarget));
+      root.querySelector('#kx-ed').addEventListener('click', () => CAP.formTrabajador(t.id));
+      const bb = root.querySelector('#kx-baja'); let arm = false;
+      bb.addEventListener('click', () => {
+        if (t.activo !== false && !arm) { arm = true; bb.innerHTML = `${MP.icon('user-x')}Toca otra vez para dar de baja`; MP.icons(bb); return; }
+        CAP.activarTrabajador(t.id, t.activo === false);
+        MP.toast(t.activo ? `${t.nombre} reactivado` : `${t.nombre} dado de baja`, t.activo ? 'Vuelve a contar en el cumplimiento.' : 'Su historial se conserva; ya no cuenta en el cumplimiento.', t.activo ? 'ok' : 'info');
+        MP.closeSheet(); MP.refresh();
+      });
+    });
+  };
+
+  // ------------------------------------------------------------------
+  // Alta / edición de trabajador (hoja lateral)
+  // ------------------------------------------------------------------
+  CAP.formTrabajador = function (id) {
+    const st = CAP.store.state;
+    const t = id ? st.trabajadores.find((x) => x.id === id) : null;
+    const grupos = st.listas.grupos.filter((g) => g.activo !== false || (t && t.grupo === g.id));
+    const puestos = st.listas.puestos.filter((p) => p.activo !== false || (t && t.puesto === p.id));
+    const optP = (g) => puestos.filter((p) => !g || p.grupo === g).map((p) => `<option value="${esc(p.id)}"${t && t.puesto === p.id ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('');
+    MP.openSheet(`
+      <div class="kp-form">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <h2>${t ? 'Editar trabajador' : 'Alta de trabajador'}</h2>
+        <p class="lead">${t ? 'Si cambias el puesto, sus cursos requeridos se recalculan; su historial no se toca.' : 'Con su puesto, el sistema sabe qué cursos le corresponden y lo pone como pendiente en cada uno.'}</p>
+        <form id="f-tr" class="cap__form" novalidate>
+          <div class="campos campos--2">
+            <label class="campo"><span>Número de empleado</span><input name="num" class="mono" inputmode="numeric" maxlength="8" value="${esc(t ? t.num : CAP.siguienteNum())}"></label>
+            <label class="campo"><span>Fecha de ingreso</span><input name="ingreso" type="date" value="${esc(t ? t.ingreso : CAP.hoy())}" max="${CAP.hoy()}"></label>
+          </div>
+          <label class="campo"><span>Nombre completo</span><input name="nombre" maxlength="80" autocomplete="off" placeholder="Nombre y apellidos" value="${esc(t ? t.nombre : '')}"></label>
+          <div class="campos campos--2">
+            <label class="campo"><span>Grupo (área de la empresa)</span><select name="grupo"><option value="">Todos los grupos</option>${grupos.map((g) => `<option value="${esc(g.id)}"${t && t.grupo === g.id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
+            <label class="campo"><span>Puesto</span><select name="puesto"><option value="">Elige el puesto</option>${optP(t && t.grupo)}</select></label>
+          </div>
+          <label class="campo"><span>CURP <em>(opcional, para la DC-3)</em></span><input name="curp" class="mono" maxlength="18" value="${esc(t ? t.curp || '' : '')}" style="text-transform:uppercase"></label>
+          <div class="kp-req" id="tr-req"></div>
+          <small class="err" id="tr-err" role="alert"></small>
+          <div class="cap__acc"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button class="btn btn--primary" type="submit">${MP.icon('save')}${t ? 'Guardar cambios' : 'Dar de alta'}</button></div>
+        </form>
+      </div>`, (root) => {
+      const form = root.querySelector('#f-tr');
+      const req = () => {
+        const p = form.elements.puesto.value; const box = root.querySelector('#tr-req');
+        if (!p) { box.innerHTML = ''; return; }
+        const tt = { id: '_', grupo: form.elements.grupo.value || CAP.puesto(p).grupo, puesto: p };
+        const cs = CAP.requeridos(tt);
+        box.innerHTML = `<b>${MP.icon('list-checks')}${cs.length} cursos le corresponden</b><span>${cs.map((c) => `${CAP.icoCurso(c)}${esc(c.nombre)}`).join('')}</span>`; MP.icons(box);
+      };
+      form.elements.grupo.addEventListener('change', () => { const v = form.elements.puesto.value; form.elements.puesto.innerHTML = `<option value="">Elige el puesto</option>${optP(form.elements.grupo.value)}`; if ([...form.elements.puesto.options].some((o) => o.value === v)) form.elements.puesto.value = v; req(); });
+      form.elements.puesto.addEventListener('change', () => { const p = CAP.puesto(form.elements.puesto.value); if (p.grupo && !form.elements.grupo.value) form.elements.grupo.value = p.grupo; req(); });
+      req();
+      if (!t) form.elements.nombre.focus();
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(form));
+        const r = CAP.guardarTrabajador(d, t && t.id);
+        if (r.error) { root.querySelector('#tr-err').textContent = r.error; return; }
+        MP.toast(t ? 'Datos actualizados' : `${r.t.nombre} dado de alta`, t ? r.t.nombre : `Queda pendiente en ${CAP.requeridos(r.t).length} cursos.`);
+        MP.closeSheet(); MP.refresh();
+        if (!t) setTimeout(() => CAP.kardex(r.t.id), 220);
+      });
+    });
+  };
+
+  // ------------------------------------------------------------------
+  // Ficha de una sesión: pasar asistencia, cancelar, lista en PDF
+  // ------------------------------------------------------------------
+  CAP.fichaSesion = function (id) {
+    const s = CAP.sesion(id);
+    if (!s) return;
+    const c = CAP.curso(s.curso);
+    const prog = s.estado === 'programada';
+    const puede = prog && s.fecha <= CAP.hoy();
+    const gente = s.participantes.map((tid) => CAP.trab(tid)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const reg = (tid) => CAP.store.state.registros.find((r) => r.sesion === s.id && r.trabajador === tid);
+    MP.openSheet(`
+      <div class="kp-fs">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <div class="kp-fs__head">${CAP.fechaBloque(s.fecha)}<div><p class="kp-kx__k"><span class="mono">${esc(s.id)}</span> · ${CAP.chipSes(s)}</p><h2>${esc(c.nombre)}</h2><p class="kp-kx__m">${esc(c.clave || '')}</p></div></div>
+        <dl class="pt-fi__dl">
+          <div><dt>Fecha y hora</dt><dd>${f.date(s.fecha)}<small>${esc(s.hora || '')} · ${f.n1(s.horas)} h</small></dd></div>
+          <div><dt>Impartido por</dt><dd>${esc(s.instructor || '—')}<small>${s.tipo === 'externo' ? 'Externo' : 'Interno'}</small></dd></div>
+          <div><dt>Lugar</dt><dd>${esc(s.lugar || '—')}</dd></div>
+          <div><dt>Constancia</dt><dd>${c.dc3 ? 'Lleva DC-3' : 'Sin DC-3'}<small>Vigencia: ${esc(CAP.vigenciaTxt(c).toLowerCase())}</small></dd></div>
+        </dl>
+        ${s.estado === 'cancelada' ? `<p class="kp-nota">${MP.icon('circle-slash')}<span><b>Cancelada.</b> ${esc(s.motivo || '')}</span></p>` : ''}
+        ${s.nota ? `<p class="kp-nota">${MP.icon('message-square-text')}<span>${esc(s.nota)}</span></p>` : ''}
+        <div class="kp-fs__lh"><h3 class="kp-h3">${prog ? (puede ? 'Pasa lista: marca quién asistió' : 'Convocados') : s.estado === 'realizada' ? 'Asistencia' : 'Convocados'} <small class="muted">(${gente.length})</small></h3>
+          ${puede ? '<button type="button" class="link" id="fs-todos">Marcar a todos</button>' : ''}</div>
+        <ul class="kp-asis">${gente.map((t) => {
+          const fue = s.asistentes.includes(t.id); const r = reg(t.id);
+          return `<li${puede ? '' : ` data-trab="${esc(t.id)}"`} class="${!prog && s.estado === 'realizada' && !fue ? 'is-falta' : ''}">
+            ${puede ? `<input type="checkbox" class="kp-chk" id="as-${esc(t.id)}" value="${esc(t.id)}" checked>` : ''}
+            <label${puede ? ` for="as-${esc(t.id)}"` : ''} class="kp-asis__p">${MP.avatar(t.nombre, 'avatar--sm')}<span><b>${esc(t.nombre)}</b><small>${esc(CAP.puesto(t.puesto).nombre)} · No. ${esc(t.num)}</small></span></label>
+            <span class="kp-asis__r">${s.estado === 'realizada' ? (fue ? (r && r.folio ? `<span class="mono small">${esc(r.folio)}</span>` : MP.chip('ok', 'Asistió', 'check')) : MP.chip('danger', 'Faltó', 'user-x')) : prog && !puede ? CAP.chip(CAP.estado(t, c), CAP.estado(t, c).nombre) : ''}</span></li>`;
+        }).join('')}</ul>
+        ${puede ? '<label class="campo"><span>Nota (opcional)</span><input id="fs-nota" maxlength="140" placeholder="Ej. Práctica con extintores de PQS"></label>' : ''}
+        <small class="err" id="fs-err" role="alert"></small>
+        <div class="pt-fi__btns">
+          ${puede ? `<button type="button" class="btn btn--primary" id="fs-ok">${MP.icon('clipboard-check')}Guardar asistencia y registrar</button>` : ''}
+          ${prog && !puede ? `<a class="btn btn--primary" href="#/cap-registro?s=${esc(s.id)}">${MP.icon('pencil')}Editar o agregar personas</a>` : ''}
+          <button type="button" class="btn btn--ghost" id="fs-pdf">${MP.icon('file-down')}Lista de asistencia (PDF)</button>
+          ${prog ? `<button type="button" class="btn btn--ghost" id="fs-can">${MP.icon('circle-slash')}Cancelar sesión</button>` : ''}
+          <button type="button" class="btn btn--ghost btn--peligro" id="fs-del">${MP.icon('trash-2')}Eliminar</button>
+        </div>
+        ${s.estado === 'realizada' ? `<p class="muted small">${s.asistentes.length} de ${s.participantes.length} asistieron. ${s.participantes.length - s.asistentes.length ? 'Quienes faltaron siguen apareciendo como pendientes para la siguiente sesión.' : ''}</p>` : ''}
+      </div>`, (root) => {
+      root.querySelector('#fs-pdf').addEventListener('click', (e) => CAP.pdfLista(s.id, e.currentTarget));
+      const td = root.querySelector('#fs-todos'); if (td) td.addEventListener('click', () => root.querySelectorAll('.kp-chk').forEach((x) => (x.checked = true)));
+      const ok = root.querySelector('#fs-ok');
+      if (ok) ok.addEventListener('click', () => {
+        const as = [...root.querySelectorAll('.kp-chk:checked')].map((x) => x.value);
+        const r = CAP.realizar(s.id, as, { nota: root.querySelector('#fs-nota').value.trim() });
+        if (r.error) { root.querySelector('#fs-err').textContent = r.error; return; }
+        MP.toast('Asistencia guardada', `${as.length} registro${as.length === 1 ? '' : 's'}${c.dc3 ? ' con folio DC-3' : ''}.${r.faltaron.length ? ` ${r.faltaron.length} faltaron y siguen pendientes.` : ''}`);
+        MP.refresh(); CAP.fichaSesion(s.id);
+      });
+      const can = root.querySelector('#fs-can');
+      if (can) { let arm = false; can.addEventListener('click', () => {
+        if (!arm) { arm = true; can.innerHTML = `${MP.icon('circle-slash')}Toca otra vez para cancelar`; MP.icons(can); return; }
+        CAP.cancelar(s.id, 'Cancelada por Seguridad Industrial.'); MP.toast('Sesión cancelada', 'Los convocados vuelven a aparecer en “Necesidades sin programar”.', 'info'); MP.refresh(); CAP.fichaSesion(s.id);
+      }); }
+      const del = root.querySelector('#fs-del'); let armD = false;
+      del.addEventListener('click', () => {
+        if (!armD) { armD = true; del.innerHTML = `${MP.icon('trash-2')}${s.estado === 'realizada' ? 'Se borran también sus registros. Toca otra vez' : 'Toca otra vez para eliminar'}`; MP.icons(del); return; }
+        CAP.borrarSesion(s.id); MP.toast('Sesión eliminada', s.id, 'info'); MP.closeSheet(); MP.refresh();
+      });
+    });
+  };
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: tablero (cumplimiento, quién necesita qué, próximas sesiones y vencimientos). */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  const EST4 = ['vigente', 'porvencer', 'vencido', 'pendiente'];
+
+  // Datos agrupados para gráficas (los usa también el PDF)
+  CAP.datosTablero = function () {
+    const m = CAP.matriz();
+    const n = CAP.cuenta(m);
+    const porGrupo = CAP.store.state.listas.grupos.map((g) => { const l = m.filter((x) => x.t.grupo === g.id); return { k: g.nombre, id: g.id, n: CAP.cuenta(l), personas: new Set(l.map((x) => x.t.id)).size }; }).filter((x) => x.n.total);
+    const porCurso = CAP.cursosActivos().map((c) => { const l = m.filter((x) => x.c.id === c.id); return { k: c.nombre, id: c.id, c, n: CAP.cuenta(l) }; }).filter((x) => x.n.total);
+    const hoy = CAP.hoy();
+    const año = hoy.slice(0, 4);
+    const regsAño = CAP.store.state.registros.filter((r) => r.fecha.slice(0, 4) === año);
+    // Personas con más pendientes
+    const gente = CAP.activos().map((t) => { const r = CAP.resumenTrab(t); return { t, n: r.n, sig: CAP.siguiente(t) }; })
+      .filter((x) => x.sig.length).sort((a, b) => b.n.vencido - a.n.vencido || b.n.pendiente - a.n.pendiente || a.n.cumple - b.n.cumple);
+    return { m, n, porGrupo, porCurso, gente, hist: CAP.historico(12), horasAño: regsAño.reduce((a, r) => a + (r.horas || 0), 0), dc3Año: regsAño.filter((r) => r.folio).length, regsAño: regsAño.length, año };
+  };
+
+  // Configuración de gráficas (estática para el PDF)
+  CAP.cfg = {
+    estados(filas, pct, estatico) {
+      return {
+        type: 'bar',
+        data: { labels: filas.map((x) => x.k), datasets: EST4.map((k) => ({ label: CAP.EST[k].nombre, data: filas.map((x) => (pct ? (x.n[k] / (x.n.total || 1)) * 100 : x.n[k])), backgroundColor: CAP.EST[k].color, borderColor: '#fff', borderWidth: { right: 2 }, borderSkipped: false, barThickness: 18, _n: filas.map((x) => x.n[k]) })) },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: estatico ? false : undefined, devicePixelRatio: estatico ? 2.5 : undefined,
+          layout: { padding: { right: pct ? 44 : 30 } },
+          scales: { x: { stacked: true, max: pct ? 100 : undefined, grid: { color: MP.COL.grid }, border: { display: false }, ticks: { callback: (v) => (pct ? v + ' %' : v) } }, y: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { color: MP.COL.ink2, font: { size: 12 }, callback(v) { const s = this.getLabelForValue(v); return s.length > 30 ? s.slice(0, 29) + '…' : s; } } } },
+          plugins: {
+            tooltip: { enabled: !estatico, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${ctx.dataset._n[ctx.dataIndex]} (${f.n((ctx.dataset._n[ctx.dataIndex] / (filas[ctx.dataIndex].n.total || 1)) * 100)} %)` } },
+            kpTotal: { on: true, pct, filas },
+          },
+        },
+      };
+    },
+    cumplimiento(hist, estatico) {
+      return {
+        type: 'line',
+        data: { labels: hist.map((h) => h.etiqueta), datasets: [{ label: 'Al día', data: hist.map((h) => +h.pct.toFixed(1)), borderColor: '#EE7814', backgroundColor: 'rgba(238,120,20,.10)', fill: true, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#EE7814', cubicInterpolationMode: 'monotone' }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: estatico ? false : undefined, devicePixelRatio: estatico ? 2.5 : undefined,
+          scales: { y: { min: Math.max(0, Math.floor(Math.min(...hist.map((h) => h.pct)) / 10) * 10 - 10), max: 100, ticks: { callback: (v) => v + ' %' }, grid: { color: MP.COL.grid }, border: { display: false } }, x: { grid: { display: false } } },
+          plugins: { tooltip: { enabled: !estatico, callbacks: { label: (c) => ` ${f.n1(c.parsed.y)} % al día` } } } },
+      };
+    },
+    horas(hist, estatico) {
+      return {
+        type: 'bar',
+        data: { labels: hist.map((h) => h.etiqueta), datasets: [{ label: 'Horas-hombre', data: hist.map((h) => h.horas), backgroundColor: '#2F6DA5', borderRadius: 3, maxBarThickness: 26 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: estatico ? false : undefined, devicePixelRatio: estatico ? 2.5 : undefined,
+          scales: { y: { beginAtZero: true, grid: { color: MP.COL.grid }, border: { display: false } }, x: { grid: { display: false } } },
+          plugins: { tooltip: { enabled: !estatico, callbacks: { label: (c) => ` ${f.n(c.parsed.y)} horas-hombre` } } } },
+      };
+    },
+  };
+  // Total o % al día al final de cada barra
+  if (window.Chart) Chart.register({
+    id: 'kpTotal',
+    afterDatasetsDraw(chart, a, o) {
+      if (!o || !o.on) return;
+      const { ctx } = chart; const meta = chart.getDatasetMeta(chart.data.datasets.length - 1);
+      ctx.save(); ctx.font = '600 12px "Fira Sans", sans-serif'; ctx.fillStyle = MP.COL.ink2; ctx.textBaseline = 'middle';
+      meta.data.forEach((bar, i) => { const x = o.filas[i]; const t = o.pct ? `${f.n(x.n.cumple)} %` : String(x.n.total); ctx.fillText(t, bar.x + 6, bar.y); });
+      ctx.restore();
+    },
+  });
+
+  MP.views.cap = {
+    titulo: 'Tablero',
+    render(main) {
+      const d = CAP.datosTablero();
+      const { n } = d;
+      const prox = CAP.proximas();
+      const por = CAP.porCerrar();
+      const futuras = prox.filter((s) => s.fecha >= CAP.hoy());
+      const prox30 = futuras.filter((s) => s.fecha <= CAP.masDias(CAP.hoy(), 30));
+      const venc = CAP.vencimientos(CAP.hoy(), CAP.masDias(CAP.hoy(), 60));
+      const nec = CAP.necesidades();
+      const personasVenc = new Set(d.m.filter((x) => x.e.id === 'vencido').map((x) => x.t.id)).size;
+      const personasPend = new Set(d.m.filter((x) => x.e.id === 'pendiente').map((x) => x.t.id)).size;
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>Capacitación</h1><p class="lead">Quién ya tomó cada curso, qué le falta y qué sigue. El sistema calcula el estado de cada trabajador según su puesto y la vigencia de cada curso.</p></div>
+          <div class="kp-acc"><button type="button" class="btn btn--ghost" id="kp-pdf">${MP.icon('file-down')}Reporte PDF</button><a class="btn btn--primary" href="#/cap-registro">${MP.icon('clipboard-plus')}Registrar capacitación</a></div></div>
+
+        <div class="kp-hero">
+          <div class="kp-hero__c kp-c--${CAP.cumpleCls(n.cumple)}">
+            <span class="kp-hero__k">Personal al día</span>
+            <b class="num">${f.n(n.cumple)}<i>%</i></b>
+            <span class="kp-hero__s">${n.vigente + n.porvencer} de ${n.total} cursos requeridos vigentes · ${CAP.activos().length} trabajadores activos</span>
+            ${CAP.barra(n, true)}
+            ${CAP.leyenda()}
+          </div>
+          <div class="pt-kpis kp-kpis">
+            <a class="pt-kpi pt-kpi--danger" href="#/cap-personal?e=vencido"><span class="pt-kpi__t">${MP.icon('calendar-x-2')}Vencidos</span><b class="num">${n.vencido}</b><span>${personasVenc} persona${personasVenc === 1 ? '' : 's'}</span></a>
+            <a class="pt-kpi kp-kpi--pend" href="#/cap-personal?e=pendiente"><span class="pt-kpi__t">${MP.icon('circle-dashed')}Nunca tomados</span><b class="num">${n.pendiente}</b><span>${personasPend} persona${personasPend === 1 ? '' : 's'}</span></a>
+            <a class="pt-kpi pt-kpi--warn" href="#/cap-calendario"><span class="pt-kpi__t">${MP.icon('calendar-clock')}Vencen en ${CAP.store.state.ajustes.avisoDias} días</span><b class="num">${n.porvencer}</b><span>${venc.length} en los próximos 60 días</span></a>
+            <a class="pt-kpi kp-kpi--prog" href="#/cap-programa"><span class="pt-kpi__t">${MP.icon('calendar-plus')}Sesiones próximas</span><b class="num">${prox30.length}</b><span>${prox30.reduce((a, s) => a + s.participantes.length, 0)} convocados en 30 días</span></a>
+            <div class="pt-kpi"><span class="pt-kpi__t">${MP.icon('award')}En ${d.año}</span><b class="num">${f.n(d.horasAño)}</b><span>horas-hombre · ${d.dc3Año} DC-3 emitidas</span></div>
+          </div>
+        </div>
+
+        ${por.length ? `<div class="kp-aviso">${MP.icon('clipboard-check')}<span><b>${por.length === 1 ? 'Hay 1 sesión' : `Hay ${por.length} sesiones`} sin pasar lista.</b> ${por.map((s) => `${esc(CAP.curso(s.curso).nombre)} (${f.dateS(s.fecha)})`).join(', ')}. Hasta que registres la asistencia, esas personas no cuentan como capacitadas.</span><button type="button" class="btn btn--sm btn--primary" data-ses="${esc(por[0].id)}">Pasar lista</button></div>` : ''}
+
+        <div class="dos kp-dos">
+          <div class="sec kp-sec">
+            <div class="sec__head sec__head--row"><div><h2>Atender primero</h2><p>Personas con cursos vencidos o que nunca han tomado. Toca para ver su kardex.</p></div><a class="link" href="#/cap-personal?e=atencion">Ver todos (${d.gente.length})</a></div>
+            <ul class="kp-gente">${d.gente.slice(0, 7).map(({ t, n: nn, sig }) => `<li data-trab="${esc(t.id)}" tabindex="0">
+              ${MP.avatar(t.nombre, 'avatar--sm')}<span class="kp-gente__n"><b>${esc(t.nombre)}</b><small>${esc(CAP.puesto(t.puesto).nombre)}</small></span>
+              <span class="kp-gente__s"><small>Sigue</small>${CAP.icoCurso(sig[0].c)}<span>${esc(sig[0].c.nombre)}</span></span>
+              ${CAP.chip(sig[0].e)}
+              <span class="kp-gente__c">${nn.vencido ? `<b class="v-d">${nn.vencido}</b> venc.` : ''}${nn.vencido && nn.pendiente ? ' · ' : ''}${nn.pendiente ? `<b>${nn.pendiente}</b> pend.` : ''}</span></li>`).join('')}</ul>
+          </div>
+          <div class="sec kp-sec">
+            <div class="sec__head sec__head--row"><div><h2>Próximas sesiones</h2><p>Lo que ya está en el calendario.</p></div><a class="link" href="#/cap-calendario">Calendario</a></div>
+            ${futuras.length ? `<ul class="kp-prox">${futuras.slice(0, 5).map((s) => { const c = CAP.curso(s.curso); return `<li data-ses="${esc(s.id)}" tabindex="0">${CAP.fechaBloque(s.fecha)}<span><b>${esc(c.nombre)}</b><small>${esc(s.hora)} · ${esc(s.lugar)} · ${esc(s.instructor)}</small></span><span class="kp-prox__n">${MP.icon('users')}${s.participantes.length}</span>${CAP.chipSes(s)}</li>`; }).join('')}</ul>` : MP.empty('calendar', 'Sin sesiones programadas', 'Programa una desde “Programa”.')}
+            ${nec.length ? `<a class="kp-nec" href="#/cap-programa">${MP.icon('list-todo')}<span><b>${nec.reduce((a, x) => a + x.sin.length, 0)} necesidades sin programar</b> en ${nec.length} curso${nec.length === 1 ? '' : 's'}: ${nec.slice(0, 3).map((x) => esc(x.c.nombre)).join(', ')}${nec.length > 3 ? '…' : ''}</span>${MP.icon('chevron-right')}</a>` : ''}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec__head"><h2>¿Qué tan al día está cada área?</h2><p>Cursos requeridos de cada grupo, por estado. El número al final es el porcentaje al día.</p></div>
+          <figure class="graf"><div class="graf__c" style="height:${d.porGrupo.length * 34 + 50}px"><canvas id="g-grupo" aria-label="Estado de la capacitación por grupo"></canvas></div>${CAP.leyenda()}</figure>
+        </div>
+        <div class="sec">
+          <div class="sec__head"><h2>¿Qué curso hace más falta?</h2><p>Personas a las que les corresponde cada curso. El número al final es el total; lo rojo y gris es lo que hay que programar.</p></div>
+          <figure class="graf"><div class="graf__c" style="height:${d.porCurso.length * 30 + 50}px"><canvas id="g-curso" aria-label="Estado por curso"></canvas></div>${CAP.leyenda()}</figure>
+        </div>
+
+        <div class="dos">
+          <figure class="graf"><figcaption>Personal al día, fin de cada mes</figcaption><div class="graf__c" style="height:230px"><canvas id="g-hist" aria-label="Porcentaje al día por mes"></canvas></div></figure>
+          <figure class="graf"><figcaption>Horas-hombre de capacitación por mes</figcaption><div class="graf__c" style="height:230px"><canvas id="g-horas" aria-label="Horas-hombre por mes"></canvas></div></figure>
+        </div>
+
+        <div class="sec">
+          <div class="sec__head sec__head--row"><div><h2>Vencimientos de los próximos 60 días</h2><p>Si ya están en una sesión programada, aparece en azul.</p></div></div>
+          ${venc.length ? `<div class="tabla-wrap tabla-wrap--auto"><table class="tabla kp-tabla"><thead><tr><th scope="col">Vence</th><th scope="col">Trabajador</th><th scope="col">Curso</th><th scope="col">Situación</th></tr></thead>
+          <tbody>${venc.slice(0, 14).map((v) => `<tr data-trab="${esc(v.t.id)}" tabindex="0"><td class="mono">${f.date(v.r.vence)}<small class="kp-sub">en ${CAP.diasTxt(CAP.diasEntre(CAP.hoy(), v.r.vence))}</small></td><td><span class="ent">${MP.avatar(v.t.nombre, 'avatar--sm')}<span>${esc(v.t.nombre)}<small>${esc(CAP.puesto(v.t.puesto).nombre)}</small></span></span></td><td><span class="ent">${CAP.icoCurso(v.c)}${esc(v.c.nombre)}</span></td><td>${v.prog ? `<span class="kp-st kp-st--prog">${MP.icon(CAP.PROG.icon)}Programado ${f.dateS(v.prog.fecha)}</span>` : `<span class="kp-st kp-st--porvencer">${MP.icon('calendar-clock')}Sin programar</span>`}</td></tr>`).join('')}</tbody></table></div>${venc.length > 14 ? `<p class="muted small">Y ${venc.length - 14} más en el calendario.</p>` : ''}` : MP.empty('calendar-check-2', 'Nada vence pronto', 'No hay cursos que venzan en los próximos 60 días.')}
+        </div>
+      </section>`;
+      MP.icons(main);
+      MP.chart(main.querySelector('#g-grupo'), CAP.cfg.estados(d.porGrupo, true));
+      MP.chart(main.querySelector('#g-curso'), CAP.cfg.estados(d.porCurso, false));
+      MP.chart(main.querySelector('#g-hist'), CAP.cfg.cumplimiento(d.hist));
+      MP.chart(main.querySelector('#g-horas'), CAP.cfg.horas(d.hist));
+      main.querySelector('#kp-pdf').addEventListener('click', (e) => CAP.pdfReporte(e.currentTarget));
+      main.querySelectorAll('.kp-gente li, .kp-prox li').forEach((li) => li.addEventListener('keydown', (e) => { if (e.key === 'Enter') li.click(); }));
+    },
+  };
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: calendario mensual con sesiones y vencimientos, y vista de agenda. */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  const C = { mes: null, sel: null, vista: 'mes', curso: '', grupo: '', venc: true };
+  const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  function eventos(a, b) {
+    const st = CAP.store.state;
+    const ses = st.sesiones.filter((s) => s.fecha >= a && s.fecha <= b && (!C.curso || s.curso === C.curso)
+      && (!C.grupo || s.participantes.some((tid) => CAP.trab(tid).grupo === C.grupo)));
+    const ven = C.venc ? CAP.vencimientos(a, b).filter((v) => (!C.curso || v.c.id === C.curso) && (!C.grupo || v.t.grupo === C.grupo)) : [];
+    const porDia = new Map();
+    const add = (d, k, x) => { if (!porDia.has(d)) porDia.set(d, { s: [], v: [] }); porDia.get(d)[k].push(x); };
+    ses.forEach((s) => add(s.fecha, 's', s));
+    ven.forEach((v) => add(v.r.vence, 'v', v));
+    porDia.forEach((x) => x.s.sort((p, q) => (p.hora < q.hora ? -1 : 1)));
+    return porDia;
+  }
+  const corto = (c) => { const n = c.nombre.replace(/\s*\(.*\)$/, ''); return n.length > 26 ? n.slice(0, 25) + '…' : n; };
+
+  function panelDia(dia, ev) {
+    const x = ev.get(dia) || { s: [], v: [] };
+    const d = CAP.deDia(dia);
+    return `<div class="kp-dia">
+      <h3>${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${dia === CAP.hoy() ? ' <span class="kp-hoy">Hoy</span>' : ''}</h3>
+      ${x.s.length ? `<ul class="kp-prox">${x.s.map((s) => { const c = CAP.curso(s.curso); return `<li data-ses="${esc(s.id)}" tabindex="0" class="is-${s.estado}">${CAP.icoCurso(c)}<span><b>${esc(c.nombre)}</b><small>${esc(s.hora)} · ${esc(s.lugar)} · ${esc(s.instructor)}</small></span><span class="kp-prox__n">${MP.icon('users')}${s.estado === 'realizada' ? s.asistentes.length : s.participantes.length}</span>${CAP.chipSes(s)}</li>`; }).join('')}</ul>` : '<p class="muted small">Sin sesiones este día.</p>'}
+      ${x.v.length ? `<h4>${MP.icon('calendar-clock')}Vencen este día (${x.v.length})</h4><ul class="kp-vlist">${x.v.map((v) => `<li data-trab="${esc(v.t.id)}" tabindex="0">${MP.avatar(v.t.nombre, 'avatar--sm')}<span><b>${esc(v.t.nombre)}</b><small>${esc(v.c.nombre)}</small></span>${v.prog ? `<span class="kp-st kp-st--prog">${MP.icon(CAP.PROG.icon)}${f.dateS(v.prog.fecha)}</span>` : `<span class="kp-st kp-st--porvencer">${MP.icon('calendar-clock')}Sin programar</span>`}</li>`).join('')}</ul>` : ''}
+      <a class="btn btn--ghost btn--sm" href="#/cap-registro?f=${dia}">${MP.icon('calendar-plus')}Programar este día</a>
+    </div>`;
+  }
+
+  MP.views['cap-calendario'] = {
+    titulo: 'Calendario',
+    render(main) {
+      const hoy = CAP.hoy();
+      if (!C.mes) C.mes = hoy.slice(0, 7);
+      if (!C.sel) C.sel = hoy;
+      const [y, m] = C.mes.split('-').map(Number);
+      const primero = new Date(y, m - 1, 1);
+      const ini = new Date(primero); ini.setDate(1 - ((primero.getDay() + 6) % 7));
+      const celdas = []; for (let i = 0; i < 42; i++) { const d = new Date(ini); d.setDate(ini.getDate() + i); celdas.push(d); }
+      while (celdas.length > 35 && celdas[celdas.length - 7].getMonth() !== m - 1) celdas.splice(-7);
+      const a = CAP.dia(celdas[0]), b = CAP.dia(celdas[celdas.length - 1]);
+      const ev = eventos(a, b);
+      const st = CAP.store.state;
+      const delMes = [...ev.entries()].filter(([k]) => k.slice(0, 7) === C.mes);
+      const sMes = delMes.reduce((t, [, x]) => t + x.s.filter((s) => s.estado !== 'cancelada').length, 0);
+      const vMes = delMes.reduce((t, [, x]) => t + x.v.length, 0);
+      const ag = C.vista === 'agenda' ? eventos(hoy, CAP.masDias(hoy, 90)) : null;
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>Calendario de capacitación</h1><p class="lead">Sesiones programadas y realizadas, y el día en que vence cada curso. Toca un día para ver el detalle.</p></div>
+          <a class="btn btn--primary" href="#/cap-registro">${MP.icon('calendar-plus')}Programar sesión</a></div>
+        <div class="filtros kp-filtros">
+          <div class="seg seg--sm" role="radiogroup" aria-label="Vista">${[['mes', 'Mes', 'calendar-days'], ['agenda', 'Agenda', 'list']].map(([k, t, i]) => `<button type="button" role="radio" class="seg__b${C.vista === k ? ' is-on' : ''}" aria-checked="${C.vista === k}" data-v="${k}">${MP.icon(i)}${t}</button>`).join('')}</div>
+          <label class="sel"><span class="sr-only">Curso</span><select id="c-curso"><option value="">Todos los cursos</option>${st.cursos.map((c) => `<option value="${esc(c.id)}"${C.curso === c.id ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
+          <label class="sel"><span class="sr-only">Grupo</span><select id="c-grupo"><option value="">Todos los grupos</option>${st.listas.grupos.map((g) => `<option value="${esc(g.id)}"${C.grupo === g.id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
+          <label class="kp-switch"><input type="checkbox" id="c-venc"${C.venc ? ' checked' : ''}><span>Mostrar vencimientos</span></label>
+        </div>
+        ${C.vista === 'mes' ? `
+        <div class="kp-cal-wrap">
+          <div class="kp-cal">
+            <div class="kp-cal__bar">
+              <button type="button" class="icon-btn" id="c-prev" aria-label="Mes anterior">${MP.icon('chevron-left')}</button>
+              <h2>${MESES[m - 1].replace(/^\w/, (c) => c.toUpperCase())} ${y}</h2>
+              <button type="button" class="icon-btn" id="c-next" aria-label="Mes siguiente">${MP.icon('chevron-right')}</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="c-hoy">Hoy</button>
+              <span class="kp-cal__res">${sMes} sesion${sMes === 1 ? '' : 'es'} · ${vMes} vencimiento${vMes === 1 ? '' : 's'}</span>
+            </div>
+            <div class="kp-cal__g" role="grid" aria-label="Calendario de ${MESES[m - 1]} ${y}">
+              ${DIAS.map((d) => `<div class="kp-cal__dh" role="columnheader">${d}</div>`).join('')}
+              ${celdas.map((d) => { const k = CAP.dia(d); const x = ev.get(k) || { s: [], v: [] }; const fuera = d.getMonth() !== m - 1;
+                return `<button type="button" role="gridcell" class="kp-cal__d${fuera ? ' is-fuera' : ''}${k === hoy ? ' is-hoy' : ''}${k === C.sel ? ' is-sel' : ''}${d.getDay() === 0 || d.getDay() === 6 ? ' is-fin' : ''}" data-d="${k}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}: ${x.s.length} sesiones, ${x.v.length} vencimientos">
+                  <span class="kp-cal__n">${d.getDate()}</span>
+                  ${x.s.slice(0, 3).map((s) => `<span class="kp-ev kp-ev--${s.estado}${s.estado === 'programada' && s.fecha < hoy ? ' kp-ev--tarde' : ''}">${MP.icon(CAP.curso(s.curso).icon || 'graduation-cap')}<span>${esc(corto(CAP.curso(s.curso)))}</span></span>`).join('')}
+                  ${x.s.length > 3 ? `<span class="kp-ev kp-ev--mas">+${x.s.length - 3} más</span>` : ''}
+                  ${x.v.length ? `<span class="kp-ev kp-ev--venc">${MP.icon('calendar-clock')}${x.v.length} vence${x.v.length === 1 ? '' : 'n'}</span>` : ''}
+                </button>`; }).join('')}
+            </div>
+            <div class="leyenda kp-ley"><span><i class="sw" style="background:${CAP.PROG.color}"></i>Programada</span><span><i class="sw" style="background:${CAP.EST.vigente.color}"></i>Realizada</span><span><i class="sw" style="background:#A9B1BA"></i>Cancelada</span><span><i class="sw" style="background:${CAP.EST.porvencer.color}"></i>Vencimiento</span><span><i class="sw" style="background:#9A5D00"></i>Falta pasar lista</span></div>
+          </div>
+          <aside class="kp-cal__side" id="c-side">${panelDia(C.sel, eventos(C.sel, C.sel))}</aside>
+        </div>` : `
+        <div class="kp-agenda">${(() => {
+          const dias = [...ag.keys()].sort();
+          if (!dias.length) return MP.empty('calendar', 'Nada en los próximos 90 días', 'Programa una sesión para verla aquí.');
+          let semAnt = '';
+          return dias.map((k) => { const x = ag.get(k); const d = CAP.deDia(k); const lun = new Date(d); lun.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const sk = CAP.dia(lun);
+            const h = sk !== semAnt ? `<h3 class="kp-agenda__sem">Semana del ${lun.getDate()} de ${MESES[lun.getMonth()]}</h3>` : ''; semAnt = sk;
+            return `${h}<div class="kp-agenda__d">${CAP.fechaBloque(k)}<div>
+              ${x.s.map((s) => { const c = CAP.curso(s.curso); return `<div class="kp-agenda__it is-${s.estado}" data-ses="${esc(s.id)}" tabindex="0">${CAP.icoCurso(c)}<span><b>${esc(c.nombre)}</b><small>${esc(s.hora)} · ${esc(s.lugar)} · ${s.participantes.length} convocados</small></span>${CAP.chipSes(s)}</div>`; }).join('')}
+              ${x.v.length ? `<div class="kp-agenda__v">${MP.icon('calendar-clock')}<span><b>Vencen ${x.v.length}:</b> ${x.v.map((v) => `<button type="button" class="link" data-trab="${esc(v.t.id)}">${esc(v.t.nombre.split(' ').slice(0, 2).join(' '))}</button> (${esc(corto(v.c))}${v.prog ? ', programado' : ''})`).join(', ')}</span></div>` : ''}
+            </div></div>`; }).join('');
+        })()}</div>`}
+      </section>`;
+      MP.icons(main);
+      main.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { C.vista = b.dataset.v; MP.refresh(); }));
+      main.querySelector('#c-curso').addEventListener('change', (e) => { C.curso = e.target.value; MP.refresh(); });
+      main.querySelector('#c-grupo').addEventListener('change', (e) => { C.grupo = e.target.value; MP.refresh(); });
+      main.querySelector('#c-venc').addEventListener('change', (e) => { C.venc = e.target.checked; MP.refresh(); });
+      if (C.vista !== 'mes') return;
+      const mover = (n) => { const d = new Date(y, m - 1 + n, 1); C.mes = CAP.dia(d).slice(0, 7); MP.refresh(); };
+      main.querySelector('#c-prev').addEventListener('click', () => mover(-1));
+      main.querySelector('#c-next').addEventListener('click', () => mover(1));
+      main.querySelector('#c-hoy').addEventListener('click', () => { C.mes = hoy.slice(0, 7); C.sel = hoy; MP.refresh(); });
+      main.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
+        C.sel = b.dataset.d;
+        if (C.sel.slice(0, 7) !== C.mes) { C.mes = C.sel.slice(0, 7); MP.refresh(); return; }
+        main.querySelectorAll('.kp-cal__d.is-sel').forEach((x) => x.classList.remove('is-sel')); b.classList.add('is-sel');
+        const side = main.querySelector('#c-side'); side.innerHTML = panelDia(C.sel, eventos(C.sel, C.sel)); MP.icons(side);
+        if (window.matchMedia('(max-width: 900px)').matches) side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    },
+  };
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: programa de sesiones (como órdenes de trabajo), necesidades sin programar
+   y formulario para registrar una capacitación impartida o programar una nueva. */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  const P = { hist: 'realizada', q: '' };
+
+  MP.views['cap-programa'] = {
+    titulo: 'Programa',
+    render(main) {
+      const st = CAP.store.state;
+      const hoy = CAP.hoy();
+      const prox = CAP.proximas();
+      const por = prox.filter((s) => s.fecha < hoy);
+      const fut = prox.filter((s) => s.fecha >= hoy);
+      const nec = CAP.necesidades();
+      const q = MP.norm(P.q);
+      const hist = st.sesiones.filter((s) => s.estado === P.hist && (!q || MP.norm(`${s.id} ${CAP.curso(s.curso).nombre} ${s.instructor} ${s.lugar}`).includes(q))).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+      const fila = (s) => { const c = CAP.curso(s.curso); return `<tr data-ses="${esc(s.id)}" tabindex="0" class="${s.fecha < hoy && s.estado === 'programada' ? 'is-tarde' : ''}">
+        <td><b class="mono">${esc(s.id)}</b></td>
+        <td><span class="ent">${CAP.icoCurso(c)}<span>${esc(c.nombre)}<small>${esc(c.clave || '')}</small></span></span></td>
+        <td class="mono">${f.date(s.fecha)}<small class="kp-sub">${esc(s.hora)} · ${f.n1(s.horas)} h</small></td>
+        <td>${esc(s.lugar)}<small class="kp-sub">${esc(s.instructor)}</small></td>
+        <td>${CAP.tipoChip(s.tipo)}</td>
+        <td class="r"><span class="kp-prox__n">${MP.icon('users')}${s.estado === 'realizada' ? `${s.asistentes.length}/${s.participantes.length}` : s.participantes.length}</span></td>
+        <td>${CAP.chipSes(s)}</td>
+        <td class="r"><button type="button" class="btn btn--sm btn--ghost" data-accion data-lista="${esc(s.id)}" title="Lista de asistencia en PDF" aria-label="Lista de asistencia en PDF de ${esc(s.id)}">${MP.icon('file-down')}</button></td></tr>`; };
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>Programa de capacitación</h1><p class="lead">Cada sesión es como una orden de trabajo: se programa con su lista de convocados, se imparte y se cierra pasando lista. Al cerrarla, cada asistente queda registrado con su fecha, vencimiento y folio DC-3.</p></div>
+          <a class="btn btn--primary" href="#/cap-registro">${MP.icon('calendar-plus')}Programar sesión</a></div>
+        <div class="pt-kpis kp-kpis4">
+          <div class="pt-kpi ${por.length ? 'pt-kpi--warn' : ''}"><span class="pt-kpi__t">${MP.icon('clipboard-check')}Falta pasar lista</span><b class="num">${por.length}</b><span>sesiones ya ocurridas</span></div>
+          <div class="pt-kpi kp-kpi--prog"><span class="pt-kpi__t">${MP.icon('calendar-plus')}Programadas</span><b class="num">${fut.length}</b><span>${fut.reduce((a, s) => a + s.participantes.length, 0)} personas convocadas</span></div>
+          <div class="pt-kpi pt-kpi--danger"><span class="pt-kpi__t">${MP.icon('list-todo')}Sin programar</span><b class="num">${nec.reduce((a, x) => a + x.sin.length, 0)}</b><span>en ${nec.length} curso${nec.length === 1 ? '' : 's'}</span></div>
+          <div class="pt-kpi pt-kpi--ok"><span class="pt-kpi__t">${MP.icon('circle-check')}Realizadas en ${hoy.slice(0, 4)}</span><b class="num">${st.sesiones.filter((s) => s.estado === 'realizada' && s.fecha.slice(0, 4) === hoy.slice(0, 4)).length}</b><span>${st.sesiones.filter((s) => s.estado === 'cancelada' && s.fecha.slice(0, 4) === hoy.slice(0, 4)).length} canceladas</span></div>
+        </div>
+
+        <div class="sec__head"><h2>Sesiones programadas</h2><p>Por fecha. Las que ya pasaron necesitan que pases lista para contar.</p></div>
+        ${prox.length ? `<div class="tabla-wrap tabla-wrap--auto"><table class="tabla kp-tabla kp-tabla--ses"><thead><tr><th scope="col">Sesión</th><th scope="col">Curso</th><th scope="col">Fecha</th><th scope="col">Lugar e instructor</th><th scope="col">Tipo</th><th scope="col" class="r">Personas</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">PDF</span></th></tr></thead><tbody>${prox.map(fila).join('')}</tbody></table></div>` : MP.empty('calendar', 'Sin sesiones programadas', 'Usa “Programar” en las necesidades de abajo.')}
+
+        <div class="sec">
+          <div class="sec__head"><h2>Necesidades sin programar</h2><p>Quién necesita cada curso y todavía no está en ninguna sesión. “Programar” arma la sesión con estas personas.</p></div>
+          ${nec.length ? `<div class="kp-necs">${nec.map((x) => `<article class="kp-necc">
+            <header>${CAP.icoCurso(x.c)}<div><b>${esc(x.c.nombre)}</b><small>${esc(x.c.clave || '')} · ${CAP.tipoChip(x.c.tipo)}</small></div></header>
+            <div class="kp-necc__n">${x.venc ? `<span class="kp-st kp-st--vencido">${MP.icon('calendar-x-2')}${x.venc} vencido${x.venc === 1 ? '' : 's'}</span>` : ''}${x.pend ? `<span class="kp-st kp-st--pendiente">${MP.icon('circle-dashed')}${x.pend} pendiente${x.pend === 1 ? '' : 's'}</span>` : ''}${x.porv ? `<span class="kp-st kp-st--porvencer">${MP.icon('calendar-clock')}${x.porv} por vencer</span>` : ''}</div>
+            <ul class="kp-necc__p">${x.sin.slice(0, 5).map((y) => `<li data-trab="${esc(y.t.id)}">${MP.avatar(y.t.nombre, 'avatar--sm')}<span>${esc(y.t.nombre)}<small>${esc(CAP.puesto(y.t.puesto).nombre)} · ${esc(CAP.estadoTxt(y.e).toLowerCase())}</small></span></li>`).join('')}${x.sin.length > 5 ? `<li class="muted small">y ${x.sin.length - 5} más</li>` : ''}</ul>
+            <button type="button" class="btn btn--primary btn--sm" data-prog="${esc(x.c.id)}">${MP.icon('calendar-plus')}Programar a ${x.sin.length}</button>
+          </article>`).join('')}</div>` : `<p class="ok-line">${MP.icon('circle-check')}Todas las necesidades ya están programadas.</p>`}
+        </div>
+
+        <div class="sec">
+          <div class="sec__head sec__head--row"><div><h2>Historial</h2><p>Sesiones cerradas. Toca una para ver la asistencia y los folios DC-3.</p></div>
+            <div class="filtros"><div class="seg seg--sm" role="radiogroup" aria-label="Estado">${[['realizada', 'Realizadas'], ['cancelada', 'Canceladas']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${P.hist === k ? ' is-on' : ''}" aria-checked="${P.hist === k}" data-h="${k}">${t}</button>`).join('')}</div>
+            <label class="sel sel--q">${MP.icon('search')}<span class="sr-only">Buscar</span><input id="p-q" type="search" placeholder="Curso, instructor, CAP-…" value="${esc(P.q)}"></label></div></div>
+          ${hist.length ? `<div class="tabla-wrap tabla-wrap--auto"><table class="tabla kp-tabla kp-tabla--ses"><thead><tr><th scope="col">Sesión</th><th scope="col">Curso</th><th scope="col">Fecha</th><th scope="col">Lugar e instructor</th><th scope="col">Tipo</th><th scope="col" class="r">Asistencia</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">PDF</span></th></tr></thead><tbody>${hist.slice(0, 40).map(fila).join('')}</tbody></table></div>${hist.length > 40 ? `<p class="muted small">Se muestran 40 de ${hist.length}. Usa la búsqueda para encontrar otras.</p>` : ''}` : MP.empty('search', 'Sin resultados', 'Prueba con otra búsqueda.')}
+        </div>
+      </section>`;
+      MP.icons(main);
+      main.querySelectorAll('[data-prog]').forEach((b) => b.addEventListener('click', () => { const x = nec.find((n) => n.c.id === b.dataset.prog); CAP.borrador = { curso: x.c.id, ids: x.sin.map((y) => y.t.id) }; location.hash = '#/cap-registro'; }));
+      main.querySelectorAll('[data-lista]').forEach((b) => b.addEventListener('click', () => CAP.pdfLista(b.dataset.lista, b)));
+      main.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => { P.hist = b.dataset.h; MP.refresh(); }));
+      let tq; main.querySelector('#p-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { P.q = e.target.value; MP.refresh(); const i = document.getElementById('p-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+    },
+  };
+
+  // ------------------------------------------------------------------
+  // Registrar / programar
+  // ------------------------------------------------------------------
+  let R = null;
+  function nuevo(params) {
+    const st = CAP.store.state;
+    const hoy = CAP.hoy();
+    const editar = params.get('s') ? CAP.sesion(params.get('s')) : null;
+    const r = { editar: editar ? editar.id : null, curso: '', modo: 'imp', fecha: hoy, hora: '08:00', horas: '', vence: '', venceManual: false, instructor: '', lugar: 'Sala de capacitación', tipo: '', dc3: null, sel: new Set(), q: '', fg: '', fp: '', ver: 'aplica', nota: '' };
+    if (editar) Object.assign(r, { curso: editar.curso, modo: 'prog', fecha: editar.fecha, hora: editar.hora, horas: editar.horas, instructor: editar.instructor, lugar: editar.lugar, tipo: editar.tipo, sel: new Set(editar.participantes), nota: editar.nota || '' });
+    if (params.get('f')) { r.fecha = params.get('f'); if (r.fecha > hoy) r.modo = 'prog'; }
+    if (params.get('c')) r.curso = params.get('c');
+    if (params.get('t')) { const t = CAP.trab(params.get('t')); r.sel.add(t.id); const sig = CAP.siguiente(t); if (sig.length && !r.curso) r.curso = sig[0].c.id; r.ver = 'sel'; }
+    if (CAP.borrador) { r.curso = CAP.borrador.curso; r.sel = new Set(CAP.borrador.ids); r.modo = 'prog'; r.fecha = CAP.masDias(hoy, 7); CAP.borrador = null; }
+    if (r.curso) aplicarCurso(r, !editar);
+    if (!r.curso && r.ver !== 'sel') r.ver = 'todos';
+    void st;
+    return r;
+  }
+  function aplicarCurso(r, todo) {
+    const c = CAP.curso(r.curso);
+    if (todo) { r.horas = c.horas; r.tipo = c.tipo; r.dc3 = c.dc3; r.instructor = c.tipo === 'externo' ? c.proveedor || '' : r.instructor || ''; }
+    if (!r.venceManual) r.vence = c.vigencia ? CAP.masMeses(r.fecha, c.vigencia) : '';
+  }
+  const instructores = () => [...new Set(CAP.store.state.sesiones.map((s) => s.instructor).filter((x) => x && x !== 'Expediente').concat(CAP.store.state.cursos.map((c) => c.proveedor).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'es')).map((t) => ({ t }));
+
+  function listaGente() {
+    const st = CAP.store.state;
+    const c = R.curso ? CAP.curso(R.curso) : null;
+    const q = MP.norm(R.q);
+    let l = CAP.activos().filter((t) => (!R.fg || t.grupo === R.fg) && (!R.fp || t.puesto === R.fp) && (!q || MP.norm(`${t.nombre} ${t.num}`).includes(q)));
+    if (R.ver === 'aplica' && c) l = l.filter((t) => CAP.aplica(t, c));
+    if (R.ver === 'falta' && c) l = l.filter((t) => CAP.aplica(t, c) && CAP.estado(t, c).id !== 'vigente');
+    if (R.ver === 'sel') l = l.filter((t) => R.sel.has(t.id));
+    const items = l.map((t) => ({ t, e: c ? CAP.estado(t, c) : null, ap: c ? CAP.aplica(t, c) : true }))
+      .sort((a, b) => (a.e && b.e ? a.e.orden - b.e.orden : 0) || a.t.nombre.localeCompare(b.t.nombre, 'es'));
+    void st;
+    return items;
+  }
+  function pintarGente(root) {
+    const box = root.querySelector('#rg-gente');
+    const items = listaGente();
+    box.innerHTML = items.length ? items.map(({ t, e, ap }) => `<label class="kp-pk${R.sel.has(t.id) ? ' is-on' : ''}">
+      <input type="checkbox" value="${esc(t.id)}"${R.sel.has(t.id) ? ' checked' : ''}>
+      ${MP.avatar(t.nombre, 'avatar--sm')}<span class="kp-pk__n"><b>${esc(t.nombre)}</b><small>${esc(CAP.puesto(t.puesto).nombre)} · ${esc(CAP.grupo(t.grupo).nombre)}</small></span>
+      <span class="kp-pk__e">${e ? (ap ? `${CAP.chip(e, e.prog ? `En ${e.prog.id}` : null)}<small>${esc(CAP.estadoTxt(e))}</small>` : '<small class="muted">No le corresponde</small>') : ''}</span></label>`).join('') : MP.empty('users', 'Nadie con esos filtros', R.ver === 'falta' ? 'Todos los que deben tomarlo ya lo tienen vigente.' : 'Cambia los filtros o la búsqueda.');
+    MP.icons(box);
+    box.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { if (i.checked) R.sel.add(i.value); else R.sel.delete(i.value); i.closest('.kp-pk').classList.toggle('is-on', i.checked); resumen(root); }));
+  }
+  function resumen(root) {
+    const c = R.curso ? CAP.curso(R.curso) : null;
+    const n = R.sel.size;
+    const sel = [...R.sel].map((id) => CAP.trab(id));
+    const cambian = c ? sel.filter((t) => CAP.aplica(t, c) && CAP.estado(t, c).id !== 'vigente').length : 0;
+    const noAplica = c ? sel.filter((t) => !CAP.aplica(t, c)).length : 0;
+    const imp = R.modo === 'imp';
+    const dc3 = R.dc3 != null ? R.dc3 : c && c.dc3;
+    root.querySelector('#rg-res').innerHTML = `
+      <div class="kp-res__top">${c ? CAP.icoCurso(c) : MP.icon('graduation-cap')}<div><span>${imp ? 'Registrar capacitación impartida' : R.editar ? `Editar ${esc(R.editar)}` : 'Programar sesión'}</span><b>${c ? esc(c.nombre) : 'Elige un curso'}</b></div></div>
+      <dl class="kp-res__dl">
+        <div><dt>${imp ? 'Fecha de aplicación' : 'Fecha'}</dt><dd>${R.fecha ? f.date(R.fecha) : '—'}${!imp && R.hora ? ` · ${esc(R.hora)}` : ''}</dd></div>
+        ${imp ? `<div><dt>Vence</dt><dd>${R.vence ? f.date(R.vence) : 'No aplica'}</dd></div>` : ''}
+        <div><dt>Participantes</dt><dd><b class="num">${n}</b></dd></div>
+        <div><dt>Horas-hombre</dt><dd class="num">${f.n1(n * (+R.horas || 0))}</dd></div>
+        ${imp ? `<div><dt>Constancias DC-3</dt><dd>${dc3 ? `${n} folio${n === 1 ? '' : 's'} nuevo${n === 1 ? '' : 's'}` : 'No lleva'}</dd></div>` : ''}
+      </dl>
+      ${c && n ? `<p class="kp-res__p">${MP.icon(imp ? 'trending-up' : 'calendar-plus')}${imp ? `${cambian} persona${cambian === 1 ? '' : 's'} pasa${cambian === 1 ? '' : 'n'} a <b>vigente</b>.` : `${cambian} de ${n} lo necesitan; quedarán como <b>programados</b>.`}</p>` : ''}
+      ${noAplica ? `<p class="kp-res__p kp-res__p--w">${MP.icon('info')}${noAplica} persona${noAplica === 1 ? '' : 's'} no lo tiene${noAplica === 1 ? '' : 'n'} como requerido por su puesto; se registra igual.</p>` : ''}
+      <small class="err" id="rg-err" role="alert"></small>
+      <button type="submit" form="f-rg" class="btn btn--primary btn--lg">${MP.icon(imp ? 'save' : 'calendar-plus')}${imp ? 'Guardar registro' : R.editar ? 'Guardar cambios' : 'Programar sesión'}</button>`;
+    MP.icons(root.querySelector('#rg-res'));
+    const cnt = root.querySelector('#rg-n'); if (cnt) cnt.textContent = n;
+  }
+
+  MP.views['cap-registro'] = {
+    titulo: 'Registrar',
+    render(main, params) {
+      const st = CAP.store.state;
+      if (!R || params.toString() || CAP.borrador || R._hecho) { R = nuevo(params); if (params.toString()) history.replaceState(null, '', '#/cap-registro'); }
+      const c = R.curso ? CAP.curso(R.curso) : null;
+      const imp = R.modo === 'imp';
+      const cursos = st.cursos.filter((x) => x.activo !== false || x.id === R.curso);
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>${R.editar ? `Editar sesión ${esc(R.editar)}` : 'Registrar capacitación'}</h1><p class="lead">Anota un curso que ya se dio o programa uno nuevo. Los datos del curso (tipo, DC-3, vigencia) se llenan solos desde el catálogo.</p></div></div>
+        <div class="cap__grid kp-rg">
+          <form id="f-rg" class="cap__form" novalidate>
+            <fieldset class="grupo"><legend><span class="grupo__n">1</span>Curso</legend>
+              <label class="campo"><span>Nombre del curso</span><select name="curso" id="rg-curso"><option value="">Elige el curso</option>${cursos.map((x) => `<option value="${esc(x.id)}"${R.curso === x.id ? ' selected' : ''}>${esc(x.nombre)}${x.clave ? ` · ${esc(x.clave)}` : ''}</option>`).join('')}</select>
+                <small class="muted">¿No está? <a class="link" href="#/cap-cursos?nuevo=1">Agrégalo al catálogo</a>.</small></label>
+              ${c ? `<div class="kp-cinfo">${CAP.icoCurso(c)}<span><b>${esc(c.nombre)}</b><small>Aplica a: ${esc(CAP.aplicaTxt(c))}</small></span>
+                <span class="kp-cinfo__chips">${CAP.tipoChip(R.tipo || c.tipo)}${CAP.dc3Chip(R.dc3 != null ? R.dc3 : c.dc3)}<span class="kp-tipo">${MP.icon('timer')}Vigencia: ${esc(CAP.vigenciaTxt(c).toLowerCase())}</span></span></div>
+              <div class="campos campos--3">
+                <div class="campo"><span>Interno o externo</span><div class="seg seg--sm" role="radiogroup" aria-label="Tipo">${[['interno', 'Interno'], ['externo', 'Externo']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${(R.tipo || c.tipo) === k ? ' is-on' : ''}" aria-checked="${(R.tipo || c.tipo) === k}" data-tipo="${k}">${t}</button>`).join('')}</div></div>
+                <label class="campo kp-check"><span>Constancia DC-3</span><span class="kp-switch"><input type="checkbox" id="rg-dc3"${(R.dc3 != null ? R.dc3 : c.dc3) ? ' checked' : ''}><span>Lleva DC-3</span></span></label>
+                <label class="campo"><span>Duración</span><div class="unidad"><input class="mono" name="horas" type="number" min="0.5" step="0.5" value="${esc(R.horas)}"><b>h</b></div></label>
+              </div>` : ''}
+            </fieldset>
+
+            <fieldset class="grupo"><legend><span class="grupo__n">2</span>¿Cuándo?</legend>
+              <div class="seg kp-modo" role="radiogroup" aria-label="Modo">${[['imp', 'Ya se impartió', 'circle-check'], ['prog', 'Programar a futuro', 'calendar-plus']].map(([k, t, i]) => `<button type="button" role="radio" class="seg__b${R.modo === k ? ' is-on' : ''}" aria-checked="${R.modo === k}" data-modo="${k}"${R.editar && k === 'imp' ? ' disabled' : ''}>${MP.icon(i)}${t}</button>`).join('')}</div>
+              <div class="campos campos--3">
+                <label class="campo"><span>${imp ? 'Fecha de aplicación' : 'Fecha'}</span><input type="date" name="fecha" value="${esc(R.fecha)}"${imp ? ` max="${CAP.hoy()}"` : ''}></label>
+                <label class="campo"><span>Hora</span><input type="time" name="hora" value="${esc(R.hora)}"></label>
+                ${imp ? `<label class="campo"><span>Fecha de vencimiento ${c && !c.vigencia ? '<em>(no aplica)</em>' : '<em>(automática)</em>'}</span><input type="date" name="vence" value="${esc(R.vence)}"${c && !c.vigencia && !R.venceManual ? ' disabled' : ''}>${c && c.vigencia ? `<small class="muted">${R.venceManual ? '<button type="button" class="link" id="rg-auto">Volver a la automática</button>' : `${esc(CAP.vigenciaTxt(c))} después de la aplicación`}</small>` : ''}</label>` : '<span></span>'}
+              </div>
+              <div class="campos campos--2">
+                <label class="campo"><span>${(R.tipo || (c && c.tipo)) === 'externo' ? 'Proveedor o instructor' : 'Instructor'}</span><input name="instructor" id="rg-ins" autocomplete="off" maxlength="80" value="${esc(R.instructor)}" placeholder="Quién lo imparte"></label>
+                <label class="campo"><span>Lugar</span><select name="lugar">${[...new Set([...CAP.LUGARES, R.lugar])].map((l) => `<option${R.lugar === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+              </div>
+              <label class="campo"><span>Nota <em>(opcional)</em></span><input name="nota" maxlength="140" value="${esc(R.nota)}" placeholder="Ej. Teoría y práctica con extintor PQS"></label>
+            </fieldset>
+
+            <fieldset class="grupo"><legend><span class="grupo__n">3</span>Participantes <span class="kp-cnt"><b id="rg-n">${R.sel.size}</b> seleccionados</span></legend>
+              <div class="kp-pkbar">
+                <div class="seg seg--sm" role="radiogroup" aria-label="Mostrar">${[['falta', c ? `Les falta (${CAP.necesitan(c.id).filter((x) => x.e.id !== 'vigente').length})` : 'Les falta'], ['aplica', 'Le corresponde'], ['todos', 'Todo el personal'], ['sel', 'Seleccionados']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${R.ver === k ? ' is-on' : ''}" aria-checked="${R.ver === k}" data-ver="${k}"${!c && (k === 'falta' || k === 'aplica') ? ' disabled' : ''}>${t}</button>`).join('')}</div>
+                <label class="sel"><span class="sr-only">Grupo</span><select id="rg-fg"><option value="">Todos los grupos</option>${st.listas.grupos.map((g) => `<option value="${esc(g.id)}"${R.fg === g.id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
+                <label class="sel"><span class="sr-only">Puesto</span><select id="rg-fp"><option value="">Todos los puestos</option>${st.listas.puestos.filter((p) => !R.fg || p.grupo === R.fg).map((p) => `<option value="${esc(p.id)}"${R.fp === p.id ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select></label>
+                <label class="sel sel--q">${MP.icon('search')}<span class="sr-only">Buscar trabajador</span><input id="rg-q" type="search" placeholder="Nombre o número" value="${esc(R.q)}"></label>
+              </div>
+              <div class="kp-pkacc"><button type="button" class="link" id="rg-todos">Seleccionar los de la lista</button><button type="button" class="link" id="rg-nadie">Quitar todos</button></div>
+              <div class="kp-pks" id="rg-gente"></div>
+            </fieldset>
+          </form>
+          <aside class="kp-res" id="rg-res" aria-live="polite"></aside>
+        </div>
+      </section>`;
+      MP.icons(main);
+      pintarGente(main); resumen(main);
+      const form = main.querySelector('#f-rg');
+      const leer = () => { R.fecha = form.elements.fecha.value; R.hora = form.elements.hora.value; R.instructor = form.elements.instructor.value; R.lugar = form.elements.lugar.value; R.nota = form.elements.nota.value; if (form.elements.horas) R.horas = form.elements.horas.value; if (form.elements.vence && !form.elements.vence.disabled) R.vence = form.elements.vence.value; };
+      main.querySelector('#rg-curso').addEventListener('change', (e) => { leer(); R.curso = e.target.value; R.venceManual = false; R.dc3 = null; if (R.curso) aplicarCurso(R, true); if (R.ver !== 'sel' && R.curso && !R.sel.size) R.ver = 'falta'; MP.refresh(); });
+      main.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => { leer(); R.tipo = b.dataset.tipo; MP.refresh(); }));
+      const dc = main.querySelector('#rg-dc3'); if (dc) dc.addEventListener('change', () => { R.dc3 = dc.checked; resumen(main); const ch = main.querySelector('.kp-cinfo__chips .kp-dc3'); if (ch) ch.outerHTML = CAP.dc3Chip(dc.checked); });
+      main.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => { leer(); R.modo = b.dataset.modo; const hoy = CAP.hoy(); if (R.modo === 'prog' && R.fecha <= hoy) R.fecha = CAP.masDias(hoy, 7); if (R.modo === 'imp' && R.fecha > hoy) R.fecha = hoy; if (R.curso) aplicarCurso(R, false); MP.refresh(); }));
+      form.elements.fecha.addEventListener('change', () => { leer(); if (R.curso) aplicarCurso(R, false); const v = form.elements.vence; if (v && !R.venceManual) v.value = R.vence; resumen(main); });
+      if (form.elements.vence) form.elements.vence.addEventListener('change', () => { R.venceManual = true; leer(); resumen(main); });
+      const au = main.querySelector('#rg-auto'); if (au) au.addEventListener('click', () => { leer(); R.venceManual = false; aplicarCurso(R, false); MP.refresh(); });
+      ['hora', 'instructor', 'lugar', 'nota', 'horas'].forEach((k) => form.elements[k] && form.elements[k].addEventListener('input', () => { leer(); resumen(main); }));
+      MP.sugerir(main.querySelector('#rg-ins'), instructores, (v) => { R.instructor = v.t; });
+      main.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => { leer(); R.ver = b.dataset.ver; main.querySelectorAll('[data-ver]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); }); pintarGente(main); }));
+      main.querySelector('#rg-fg').addEventListener('change', (e) => { leer(); R.fg = e.target.value; R.fp = ''; MP.refresh(); });
+      main.querySelector('#rg-fp').addEventListener('change', (e) => { R.fp = e.target.value; pintarGente(main); });
+      let tq; main.querySelector('#rg-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { R.q = e.target.value; pintarGente(main); }, 150); });
+      main.querySelector('#rg-todos').addEventListener('click', () => { listaGente().forEach(({ t }) => R.sel.add(t.id)); pintarGente(main); resumen(main); });
+      main.querySelector('#rg-nadie').addEventListener('click', () => { R.sel.clear(); pintarGente(main); resumen(main); });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault(); leer();
+        const d = { curso: R.curso, fecha: R.fecha, hora: R.hora, horas: R.horas, tipo: R.tipo, instructor: R.instructor, lugar: R.lugar, nota: R.nota, participantes: [...R.sel], realizada: R.modo === 'imp', dc3: R.dc3, vence: R.modo === 'imp' ? (R.vence || null) : undefined };
+        const r = CAP.guardarSesion(d, R.editar);
+        if (r.error) { const er = main.querySelector('#rg-err'); er.textContent = r.error; return; }
+        const c2 = CAP.curso(r.s.curso);
+        if (R.modo === 'imp') MP.toast('Capacitación registrada', `${r.s.asistentes.length} persona${r.s.asistentes.length === 1 ? '' : 's'} en ${c2.nombre}${c2.dc3 && d.dc3 !== false ? ' · folios DC-3 asignados' : ''}.`);
+        else MP.toast(R.editar ? 'Sesión actualizada' : 'Sesión programada', `${r.s.id} · ${f.date(r.s.fecha)} · ${r.s.participantes.length} convocados.`);
+        R._hecho = true;
+        location.hash = '#/cap-programa';
+        setTimeout(() => CAP.fichaSesion(r.s.id), 250);
+      });
+    },
+  };
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: padrón de trabajadores (alta, importación desde Excel, kardex),
+   matriz de cursos por persona y catálogo de grupos y puestos. */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  const F = { tab: 'trab', q: '', g: '', e: '', mg: '' };
+
+  const filtrar = () => {
+    const st = CAP.store.state;
+    const q = MP.norm(F.q);
+    const base = F.e === 'bajas' ? st.trabajadores.filter((t) => t.activo === false) : CAP.activos();
+    return base.filter((t) => (!F.g || t.grupo === F.g) && (!q || MP.norm(`${t.nombre} ${t.num} ${CAP.puesto(t.puesto).nombre}`).includes(q)))
+      .map((t) => { const r = CAP.resumenTrab(t); return { t, n: r.n, sig: CAP.siguiente(t) }; })
+      .filter((x) => !F.e || F.e === 'bajas' || (F.e === 'vencido' && x.n.vencido) || (F.e === 'pendiente' && x.n.pendiente) || (F.e === 'atencion' && (x.n.vencido || x.n.pendiente)) || (F.e === 'aldia' && !x.sig.length) || (F.e === 'nuevos' && CAP.diasEntre(x.t.ingreso, CAP.hoy()) <= 60))
+      .sort((a, b) => (F.e ? b.n.vencido - a.n.vencido || b.n.pendiente - a.n.pendiente : 0) || a.t.nombre.localeCompare(b.t.nombre, 'es'));
+  };
+
+  function tablaTrab(l) {
+    if (!l.length) return MP.empty('users', 'Nadie con esos filtros', 'Cambia la búsqueda o el filtro.');
+    return `<div class="tabla-wrap tabla-wrap--auto"><table class="tabla kp-tabla kp-tabla--tr"><thead><tr><th scope="col">No.</th><th scope="col">Trabajador</th><th scope="col">Grupo</th><th scope="col">Ingreso</th><th scope="col">Al día</th><th scope="col">Lo que sigue</th><th scope="col"><span class="sr-only">Kardex</span></th></tr></thead>
+      <tbody>${l.map(({ t, n, sig }) => `<tr data-trab="${esc(t.id)}" tabindex="0" class="${t.activo === false ? 'is-baja' : ''}">
+        <td class="mono muted">${esc(t.num)}</td>
+        <td><span class="ent">${MP.avatar(t.nombre, 'avatar--sm')}<span><b>${esc(t.nombre)}</b><small>${esc(CAP.puesto(t.puesto).nombre)}</small></span></span></td>
+        <td>${esc(CAP.grupo(t.grupo).nombre)}</td>
+        <td class="mono">${f.dateS(t.ingreso)} ${t.ingreso.slice(2, 4)}${CAP.diasEntre(t.ingreso, CAP.hoy()) <= 60 ? ` ${MP.chip('info', 'Nuevo')}` : ''}</td>
+        <td><span class="kp-cum"><b class="num kp-c--${CAP.cumpleCls(n.cumple)}">${f.n(n.cumple)} %</b>${CAP.barra(n)}<small>${n.vigente + n.porvencer}/${n.total}</small></span></td>
+        <td>${sig.length ? `<span class="kp-next">${CAP.chip(sig[0].e, sig[0].e.prog ? null : sig[0].e.nombre)}<span>${esc(sig[0].c.nombre)}</span>${sig.length > 1 ? `<small>+${sig.length - 1}</small>` : ''}</span>` : `<span class="kp-st kp-st--vigente">${MP.icon('circle-check')}Al día</span>`}</td>
+        <td class="r"><span class="link">Kardex</span></td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function matriz() {
+    const st = CAP.store.state;
+    const cs = CAP.cursosActivos();
+    const gente = CAP.activos().filter((t) => !F.mg || t.grupo === F.mg).sort((a, b) => a.grupo.localeCompare(b.grupo) || a.nombre.localeCompare(b.nombre, 'es'));
+    const usados = cs.filter((c) => gente.some((t) => CAP.aplica(t, c)));
+    let gAnt = '';
+    return `<div class="filtros"><label class="sel"><span class="sr-only">Grupo</span><select id="m-g"><option value="">Todos los grupos</option>${st.listas.grupos.map((g) => `<option value="${esc(g.id)}"${F.mg === g.id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>${CAP.leyenda(true)}</div>
+      <div class="kp-mx-wrap"><table class="kp-mx"><thead><tr><th scope="col" class="kp-mx__t">Trabajador</th>${usados.map((c) => `<th scope="col" class="kp-mx__c" title="${esc(c.nombre)}"><span>${MP.icon(c.icon || 'graduation-cap')}<em>${esc(c.nombre.replace(/\s*\(.*\)$/, ''))}</em></span></th>`).join('')}<th scope="col" class="kp-mx__p">Al día</th></tr></thead>
+      <tbody>${gente.map((t) => {
+        const h = t.grupo !== gAnt ? `<tr class="kp-mx__g"><th colspan="${usados.length + 2}" scope="rowgroup">${esc(CAP.grupo(t.grupo).nombre)}</th></tr>` : ''; gAnt = t.grupo;
+        const n = CAP.resumenTrab(t).n;
+        return `${h}<tr><th scope="row" class="kp-mx__t" data-trab="${esc(t.id)}"><span>${esc(t.nombre)}</span><small>${esc(CAP.puesto(t.puesto).nombre)}</small></th>${usados.map((c) => {
+          if (!CAP.aplica(t, c)) return '<td class="kp-mx__na"><span class="sr-only">No aplica</span></td>';
+          const e = CAP.estado(t, c);
+          const k = e.prog ? 'prog' : e.id;
+          const ic = e.prog ? CAP.PROG.icon : e.icon;
+          return `<td class="kp-mx__s kp-mx--${k}" title="${esc(c.nombre)}: ${esc(e.prog ? `programado ${f.date(e.prog.fecha)} (${e.nombre.toLowerCase()})` : `${e.nombre} · ${CAP.estadoTxt(e)}`)}">${MP.icon(ic)}<span class="sr-only">${esc(e.prog ? 'Programado' : e.nombre)}</span></td>`;
+        }).join('')}<td class="kp-mx__p num kp-c--${CAP.cumpleCls(n.cumple)}">${f.n(n.cumple)} %</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
+
+  MP.views['cap-personal'] = {
+    titulo: 'Personal',
+    render(main, params) {
+      if (params.get('e')) { F.e = params.get('e'); F.tab = 'trab'; history.replaceState(null, '', '#/cap-personal'); }
+      const st = CAP.store.state;
+      const act = CAP.activos();
+      const l = F.tab === 'trab' ? filtrar() : [];
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>Personal</h1><p class="lead">El padrón de trabajadores. Cada uno se da de alta una vez con su puesto y grupo; con eso el sistema sabe qué cursos le tocan y lleva su trazabilidad.</p></div>
+          <div class="kp-acc"><button type="button" class="btn btn--ghost" id="p-imp">${MP.icon('clipboard-paste')}Pegar desde Excel</button><button type="button" class="btn btn--primary" id="p-alta">${MP.icon('user-plus')}Alta de trabajador</button></div></div>
+        <div class="cat__tabs" role="tablist">${[['trab', 'Trabajadores', 'users', act.length], ['matriz', 'Matriz de cursos', 'grid-3x3'], ['grupos', 'Grupos y puestos', 'network', st.listas.puestos.length]].map(([k, t, i, n]) => `<button type="button" role="tab" class="cat__tab${F.tab === k ? ' is-on' : ''}" aria-selected="${F.tab === k}" data-tab="${k}">${MP.icon(i)}<span class="cat__tt">${t}</span>${n != null ? `<span class="cat__tn">${n}</span>` : ''}</button>`).join('')}</div>
+        <div id="p-cont">${F.tab === 'trab' ? `
+          <div class="filtros kp-filtros">
+            <label class="sel sel--q">${MP.icon('search')}<span class="sr-only">Buscar</span><input id="p-q" type="search" placeholder="Nombre, número o puesto" value="${esc(F.q)}"></label>
+            <label class="sel"><span class="sr-only">Grupo</span><select id="p-g"><option value="">Todos los grupos</option>${st.listas.grupos.map((g) => `<option value="${esc(g.id)}"${F.g === g.id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
+            <label class="sel"><span class="sr-only">Situación</span><select id="p-e">${[['', 'Todos los activos'], ['atencion', 'Con algo vencido o pendiente'], ['vencido', 'Con cursos vencidos'], ['pendiente', 'Con cursos nunca tomados'], ['aldia', 'Al día'], ['nuevos', 'Ingresaron en los últimos 60 días'], ['bajas', 'Dados de baja']].map(([k, t]) => `<option value="${k}"${F.e === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+          </div>
+          <p class="muted small kp-cuenta">${l.length} trabajador${l.length === 1 ? '' : 'es'}${F.q || F.g || F.e ? ' · <button type="button" class="link" id="p-limpiar">Quitar filtros</button>' : ''}</p>
+          <div id="p-tabla">${tablaTrab(l)}</div>` : F.tab === 'matriz' ? matriz() : `
+          <div class="dos kp-gp"><div><h2 class="kp-h3">Grupos (áreas de la empresa)</h2><div id="ed-grupos"></div></div><div><h2 class="kp-h3">Puestos</h2><p class="muted small">Los cursos se asignan por grupo o por puesto desde el catálogo de cursos.</p><div id="ed-puestos"></div></div></div>`}
+        </div>
+      </section>`;
+      MP.icons(main);
+      main.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { F.tab = b.dataset.tab; MP.refresh(); }));
+      main.querySelector('#p-alta').addEventListener('click', () => CAP.formTrabajador());
+      main.querySelector('#p-imp').addEventListener('click', importar);
+      if (F.tab === 'trab') {
+        let tq; main.querySelector('#p-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { F.q = e.target.value; const x = filtrar(); const c = main.querySelector('#p-tabla'); c.innerHTML = tablaTrab(x); MP.icons(c); main.querySelector('.kp-cuenta').firstChild.textContent = `${x.length} trabajador${x.length === 1 ? '' : 'es'}`; }, 180); });
+        main.querySelector('#p-g').addEventListener('change', (e) => { F.g = e.target.value; MP.refresh(); });
+        main.querySelector('#p-e').addEventListener('change', (e) => { F.e = e.target.value; MP.refresh(); });
+        const lp = main.querySelector('#p-limpiar'); if (lp) lp.addEventListener('click', () => { F.q = F.g = F.e = ''; MP.refresh(); });
+      } else if (F.tab === 'matriz') {
+        main.querySelector('#m-g').addEventListener('change', (e) => { F.mg = e.target.value; MP.refresh(); });
+      } else {
+        MP.editorLista(main.querySelector('#ed-grupos'), { items: () => st.listas.grupos, uno: 'grupo', usos: (e) => CAP.usos('grupos', e), alta: (d) => CAP.listaAlta('grupos', d), editar: (id, d) => CAP.listaEditar('grupos', id, d), activar: (id, on) => CAP.listaActivar('grupos', id, on) });
+        MP.editorLista(main.querySelector('#ed-puestos'), { items: () => st.listas.puestos, uno: 'puesto', usos: (e) => CAP.usos('puestos', e), extra: [{ k: 'grupo', t: 'Grupo', opciones: st.listas.grupos.map((g) => [g.id, g.nombre]) }], alta: (d) => CAP.listaAlta('puestos', d), editar: (id, d) => CAP.listaEditar('puestos', id, d), activar: (id, on) => CAP.listaActivar('puestos', id, on), nota: (n) => `Si cambias el grupo, se actualiza en los ${n} trabajadores con este puesto.` });
+      }
+    },
+  };
+
+  // Importación pegando desde Excel
+  function importar() {
+    MP.openSheet(`
+      <div class="kp-form">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <h2>Pegar trabajadores desde Excel</h2>
+        <p class="lead">Copia las columnas en este orden y pégalas: <b>Número</b>, <b>Nombre completo</b>, <b>Puesto</b>, <b>Grupo</b> y <b>Fecha de ingreso</b> (las dos últimas son opcionales). Un renglón por persona.</p>
+        <label class="campo"><span>Datos</span><textarea id="im-t" rows="8" class="mono kp-ta" placeholder="1201	Juan Pérez Soto	Estibador	Almacén y embarques	15/01/2026"></textarea></label>
+        <div class="kp-acc"><button type="button" class="btn btn--ghost btn--sm" id="im-ej">${MP.icon('wand-sparkles')}Pegar un ejemplo</button></div>
+        <div id="im-prev" class="kp-imprev" aria-live="polite"></div>
+        <div class="cap__acc"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="button" class="btn btn--primary" id="im-ok" disabled>${MP.icon('user-plus')}Dar de alta</button></div>
+      </div>`, (root) => {
+      const ta = root.querySelector('#im-t'), prev = root.querySelector('#im-prev'), ok = root.querySelector('#im-ok');
+      const ver = () => {
+        const r = CAP.importar(ta.value, true);
+        ok.disabled = !r.nuevos.length;
+        ok.innerHTML = `${MP.icon('user-plus')}Dar de alta${r.nuevos.length ? ` a ${r.nuevos.length}` : ''}`; MP.icons(ok);
+        prev.innerHTML = !ta.value.trim() ? '' : `${r.nuevos.length ? `<table class="tabla kp-tabla"><thead><tr><th>No.</th><th>Nombre</th><th>Puesto</th><th>Grupo</th><th>Ingreso</th></tr></thead><tbody>${r.nuevos.map((d) => `<tr><td class="mono">${esc(d.num || 'auto')}</td><td>${esc(d.nombre)}</td><td>${esc((r.puestosNuevos.find((p) => p.id === d.puesto) || CAP.puesto(d.puesto)).nombre)}${r.puestosNuevos.some((p) => p.id === d.puesto) ? ` ${MP.chip('info', 'Puesto nuevo')}` : ''}</td><td>${esc(CAP.grupo(d.grupo).nombre)}</td><td class="mono">${f.dateS(d.ingreso)} ${d.ingreso.slice(2, 4)}</td></tr>`).join('')}</tbody></table>` : ''}
+          ${r.errores.length ? `<ul class="kp-errs">${r.errores.map((e) => `<li>${MP.icon('triangle-alert')}${esc(e)}</li>`).join('')}</ul>` : ''}`;
+        MP.icons(prev);
+      };
+      ta.addEventListener('input', ver);
+      root.querySelector('#im-ej').addEventListener('click', () => {
+        const n = +CAP.siguienteNum();
+        ta.value = `Número\tNombre\tPuesto\tGrupo\tIngreso\n${n}\tRoberto Lizárraga Ponce\tEstibador\tAlmacén y embarques\t02/12/2026\n${n + 1}\tClaudia Meza Arellano\tAnalista de laboratorio\tCalidad y laboratorio\t08/12/2026\n${n + 2}\tSamuel Gaxiola Tirado\tOperador de envasadora\tProducción\t10/12/2026`;
+        ver(); ta.focus();
+      });
+      ok.addEventListener('click', () => {
+        const r = CAP.importar(ta.value);
+        MP.toast(`${r.nuevos.length} trabajador${r.nuevos.length === 1 ? '' : 'es'} dado${r.nuevos.length === 1 ? '' : 's'} de alta`, r.puestosNuevos.length ? `Se creó el puesto ${r.puestosNuevos.map((p) => p.nombre).join(', ')}. Revisa sus cursos en el catálogo.` : 'Ya aparecen como pendientes en sus cursos.');
+        MP.closeSheet(); F.tab = 'trab'; F.e = 'nuevos'; MP.refresh();
+      });
+      ta.focus();
+    });
+  }
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: catálogo de cursos (tipo, DC-3, vigencia, a quién aplica) y ajustes. */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  let verBajas = false;
+
+  MP.views['cap-cursos'] = {
+    titulo: 'Cursos',
+    render(main, params) {
+      const st = CAP.store.state;
+      const nuevo = params.get('nuevo');
+      if (nuevo) history.replaceState(null, '', '#/cap-cursos');
+      const cs = st.cursos.filter((c) => verBajas || c.activo !== false);
+      const bajas = st.cursos.filter((c) => c.activo === false).length;
+      main.innerHTML = `
+      <section class="pag kp">
+        <div class="pag__head"><div><h1>Catálogo de cursos</h1><p class="lead">Cada curso dice si es interno o externo, si lleva constancia DC-3, cada cuánto se renueva y a quién le corresponde. Con eso se calcula quién lo debe.</p></div>
+          <button type="button" class="btn btn--primary" id="cu-nuevo">${MP.icon('plus')}Nuevo curso</button></div>
+        <div class="kp-ajuste">
+          ${MP.icon('bell-ring')}<span>Avisar <b>“por vencer”</b> con</span>
+          <div class="unidad"><input id="cu-aviso" class="mono" type="number" min="5" max="120" value="${st.ajustes.avisoDias}" aria-label="Días de anticipación"><b>días</b></div>
+          <span class="muted small">de anticipación.</span>
+          ${bajas ? `<label class="kp-switch kp-ajuste__b"><input type="checkbox" id="cu-bajas"${verBajas ? ' checked' : ''}><span>Ver dados de baja (${bajas})</span></label>` : ''}
+        </div>
+        <div class="kp-cursos">${cs.map((c) => {
+          const nec = CAP.necesitan(c.id);
+          const n = CAP.cuenta(nec.map((x) => ({ e: x.e })));
+          const ses = st.sesiones.filter((s) => s.curso === c.id && s.estado === 'realizada');
+          const ult = ses.reduce((a, s) => (s.fecha > a ? s.fecha : a), '');
+          const prox = CAP.proximas().find((s) => s.curso === c.id && s.fecha >= CAP.hoy());
+          return `<article class="kp-cc${c.activo === false ? ' is-baja' : ''}">
+            <header>${CAP.icoCurso(c)}<div><h3>${esc(c.nombre)}</h3><small>${esc(c.clave || 'Sin clave')}</small></div></header>
+            <div class="kp-cc__chips">${CAP.tipoChip(c.tipo)}${CAP.dc3Chip(c.dc3)}<span class="kp-tipo">${MP.icon('timer')}${esc(CAP.vigenciaTxt(c))}</span><span class="kp-tipo">${MP.icon('clock')}${f.n1(c.horas)} h</span>${c.activo === false ? MP.chip('muted', 'Dado de baja', 'circle-slash') : ''}</div>
+            <p class="kp-cc__ap"><b>Aplica a:</b> ${esc(CAP.aplicaTxt(c))}${c.tipo === 'externo' && c.proveedor ? `<br><b>Proveedor:</b> ${esc(c.proveedor)}` : ''}</p>
+            <div class="kp-cc__n">${n.total ? `<span class="kp-cum"><b class="num kp-c--${CAP.cumpleCls(n.cumple)}">${f.n(n.cumple)} %</b>${CAP.barra(n)}<small>${n.vigente + n.porvencer}/${n.total} al día</small></span>` : '<span class="muted small">Ningún trabajador activo lo requiere.</span>'}
+              <small class="muted">${n.vencido ? `${n.vencido} vencido${n.vencido === 1 ? '' : 's'} · ` : ''}${n.pendiente ? `${n.pendiente} pendiente${n.pendiente === 1 ? '' : 's'} · ` : ''}${ses.length} sesiones${ult ? ` · última ${f.dateS(ult)} ${ult.slice(2, 4)}` : ''}</small>
+              ${prox ? `<button type="button" class="kp-cc__prox" data-ses="${esc(prox.id)}">${MP.icon('calendar-plus')}Próxima: ${f.date(prox.fecha)} · ${prox.participantes.length} convocados</button>` : ''}</div>
+            <div class="kp-cc__acc"><button type="button" class="btn btn--sm btn--ghost" data-ed="${esc(c.id)}">${MP.icon('pencil')}Editar</button>
+              ${c.activo !== false ? `<a class="btn btn--sm btn--ghost" href="#/cap-registro?c=${esc(c.id)}">${MP.icon('calendar-plus')}Programar</a><button type="button" class="btn btn--sm btn--ghost" data-off="${esc(c.id)}">${MP.icon('circle-slash')}Dar de baja</button>` : `<button type="button" class="btn btn--sm btn--ghost" data-on="${esc(c.id)}">${MP.icon('rotate-ccw')}Reactivar</button>`}</div>
+          </article>`;
+        }).join('')}</div>
+      </section>`;
+      MP.icons(main);
+      main.querySelector('#cu-nuevo').addEventListener('click', () => form());
+      main.querySelectorAll('[data-ed]').forEach((b) => b.addEventListener('click', () => form(b.dataset.ed)));
+      main.querySelectorAll('[data-off]').forEach((b) => b.addEventListener('click', () => { const c = CAP.activarCurso(b.dataset.off, false); MP.toast(`${c.nombre} dado de baja`, 'Ya no cuenta en el cumplimiento; su historial se conserva.', 'info'); MP.refresh(); }));
+      main.querySelectorAll('[data-on]').forEach((b) => b.addEventListener('click', () => { const c = CAP.activarCurso(b.dataset.on, true); MP.toast(`${c.nombre} reactivado`, 'Vuelve a contar en el cumplimiento.'); MP.refresh(); }));
+      const av = main.querySelector('#cu-aviso');
+      av.addEventListener('change', () => { st.ajustes.avisoDias = Math.min(120, Math.max(5, Math.round(+av.value || 30))); av.value = st.ajustes.avisoDias; CAP.store.save(); MP.toast('Aviso actualizado', `“Por vencer” = vence en ${st.ajustes.avisoDias} días o menos.`); });
+      const vb = main.querySelector('#cu-bajas'); if (vb) vb.addEventListener('change', () => { verBajas = vb.checked; MP.refresh(); });
+      if (nuevo) form();
+    },
+  };
+
+  function form(id) {
+    const st = CAP.store.state;
+    const c = id ? st.cursos.find((x) => x.id === id) : null;
+    const ap = c ? c.aplica : { todos: false, grupos: [], puestos: [] };
+    const vig = c ? c.vigencia : 12;
+    MP.openSheet(`
+      <div class="kp-form">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <h2>${c ? 'Editar curso' : 'Nuevo curso'}</h2>
+        <form id="f-cu" class="cap__form" novalidate>
+          <div class="campos campos--2">
+            <label class="campo"><span>Nombre del curso</span><input name="nombre" maxlength="80" value="${esc(c ? c.nombre : '')}" placeholder="Ej. Uso de arnés"></label>
+            <label class="campo"><span>Norma o clave <em>(opcional)</em></span><input name="clave" maxlength="40" value="${esc(c ? c.clave : '')}" placeholder="Ej. NOM-009-STPS"></label>
+          </div>
+          <div class="campos campos--3">
+            <div class="campo"><span>Tipo</span><div class="seg seg--sm" role="radiogroup" aria-label="Tipo">${[['interno', 'Interno'], ['externo', 'Externo']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${(c ? c.tipo : 'interno') === k ? ' is-on' : ''}" aria-checked="${(c ? c.tipo : 'interno') === k}" data-tipo="${k}">${t}</button>`).join('')}</div><input type="hidden" name="tipo" value="${c ? c.tipo : 'interno'}"></div>
+            <label class="campo kp-check"><span>Constancia</span><span class="kp-switch"><input type="checkbox" name="dc3"${!c || c.dc3 ? ' checked' : ''}><span>Lleva DC-3</span></span></label>
+            <label class="campo"><span>Duración</span><div class="unidad"><input class="mono" name="horas" type="number" min="0.5" step="0.5" value="${c ? c.horas : 4}"><b>h</b></div></label>
+          </div>
+          <div class="campo"><span>Vigencia (cada cuánto se renueva)</span>
+            <div class="kp-vig"><div class="seg seg--sm" role="radiogroup" aria-label="Vigencia">${[[0, 'No vence'], [6, '6 meses'], [12, '1 año'], [24, '2 años'], [36, '3 años']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${vig === k ? ' is-on' : ''}" aria-checked="${vig === k}" data-vig="${k}">${t}</button>`).join('')}</div>
+            <div class="unidad"><input class="mono" name="vigencia" type="number" min="0" max="120" value="${vig}" aria-label="Vigencia en meses"><b>meses</b></div></div></div>
+          <label class="campo" id="cu-prov"${c && c.tipo === 'externo' ? '' : ' hidden'}><span>Proveedor</span><input name="proveedor" maxlength="80" value="${esc(c ? c.proveedor || '' : '')}" placeholder="Empresa o instructor externo"></label>
+          <div class="campo"><span>Ícono</span><div class="kp-icos" role="radiogroup" aria-label="Ícono">${CAP.ICONOS.map((i) => `<button type="button" role="radio" class="kp-icos__b${(c ? c.icon : 'graduation-cap') === i ? ' is-on' : ''}" aria-checked="${(c ? c.icon : 'graduation-cap') === i}" data-ico="${i}" aria-label="${i}">${MP.icon(i)}</button>`).join('')}</div><input type="hidden" name="icon" value="${esc(c ? c.icon : 'graduation-cap')}"></div>
+          <fieldset class="kp-ap"><legend>¿A quién le corresponde?</legend>
+            <label class="kp-switch"><input type="checkbox" name="todos"${ap.todos ? ' checked' : ''}><span>A todo el personal</span></label>
+            <div id="cu-ap"${ap.todos ? ' hidden' : ''}>
+              <p class="muted small">Por grupo completo:</p>
+              <div class="kp-chks">${st.listas.grupos.filter((g) => g.activo !== false).map((g) => `<label class="kp-chkb"><input type="checkbox" name="g" value="${esc(g.id)}"${ap.grupos.includes(g.id) ? ' checked' : ''}><span>${esc(g.nombre)}</span></label>`).join('')}</div>
+              <p class="muted small">O por puesto:</p>
+              <div class="kp-chks">${st.listas.puestos.filter((p) => p.activo !== false).map((p) => `<label class="kp-chkb"><input type="checkbox" name="p" value="${esc(p.id)}"${ap.puestos.includes(p.id) ? ' checked' : ''}><span>${esc(p.nombre)}</span></label>`).join('')}</div>
+            </div>
+            <p class="kp-apn" id="cu-n"></p>
+          </fieldset>
+          <small class="err" id="cu-err" role="alert"></small>
+          <div class="cap__acc"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button class="btn btn--primary" type="submit">${MP.icon('save')}${c ? 'Guardar cambios' : 'Agregar curso'}</button></div>
+        </form>
+      </div>`, (root) => {
+      const fm = root.querySelector('#f-cu');
+      const leer = () => ({ nombre: fm.elements.nombre.value, clave: fm.elements.clave.value, tipo: fm.elements.tipo.value, dc3: fm.elements.dc3.checked, horas: fm.elements.horas.value, vigencia: fm.elements.vigencia.value, proveedor: fm.elements.proveedor.value, icon: fm.elements.icon.value,
+        aplica: { todos: fm.elements.todos.checked, grupos: [...fm.querySelectorAll('[name=g]:checked')].map((x) => x.value), puestos: [...fm.querySelectorAll('[name=p]:checked')].map((x) => x.value) } });
+      const cuenta = () => { const d = leer(); const n = CAP.activos().filter((t) => d.aplica.todos || d.aplica.grupos.includes(t.grupo) || d.aplica.puestos.includes(t.puesto)).length; root.querySelector('#cu-n').innerHTML = `${MP.icon('users')}Le corresponde a <b>${n}</b> trabajador${n === 1 ? '' : 'es'} activo${n === 1 ? '' : 's'}.`; MP.icons(root.querySelector('#cu-n')); };
+      root.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => { fm.elements.tipo.value = b.dataset.tipo; root.querySelectorAll('[data-tipo]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); }); root.querySelector('#cu-prov').hidden = b.dataset.tipo !== 'externo'; }));
+      root.querySelectorAll('[data-vig]').forEach((b) => b.addEventListener('click', () => { fm.elements.vigencia.value = b.dataset.vig; root.querySelectorAll('[data-vig]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); }); }));
+      fm.elements.vigencia.addEventListener('input', () => root.querySelectorAll('[data-vig]').forEach((x) => { const on = x.dataset.vig === String(+fm.elements.vigencia.value); x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on); }));
+      root.querySelectorAll('[data-ico]').forEach((b) => b.addEventListener('click', () => { fm.elements.icon.value = b.dataset.ico; root.querySelectorAll('[data-ico]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); }); }));
+      fm.elements.todos.addEventListener('change', () => { root.querySelector('#cu-ap').hidden = fm.elements.todos.checked; cuenta(); });
+      fm.addEventListener('change', cuenta);
+      cuenta();
+      if (!c) fm.elements.nombre.focus();
+      fm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = CAP.guardarCurso(leer(), c && c.id);
+        if (r.error) { root.querySelector('#cu-err').textContent = r.error; return; }
+        const n = CAP.necesitan(r.c.id).filter((x) => x.e.id !== 'vigente').length;
+        MP.toast(c ? 'Curso actualizado' : `${r.c.nombre} agregado`, n ? `${n} persona${n === 1 ? '' : 's'} lo necesita${n === 1 ? '' : 'n'}. Programa la sesión desde “Programa”.` : 'Todos los que lo requieren lo tienen vigente.');
+        MP.closeSheet(); MP.refresh();
+      });
+    });
+  }
+})();
+
+</script>
+  <script>
+/* ERP · Capacitación: PDF de lista de asistencia (para firmar), kardex del trabajador y
+   reporte de cumplimiento. Usa el mismo motor HTML → PDF del módulo de patio (MP.pdfDoc). */
+(function () {
+  const MP = window.MP, CAP = MP.CAP, f = MP.f, esc = MP.esc;
+  const PIE = 'Capacitación';
+  const est = (e) => `<span class="pp-e pp-e--${e.prog ? 'info' : e.tono}">${e.prog ? `Programado ${f.dateS(e.prog.fecha)}` : esc(e.nombre)}</span>`;
+  const barra = (n) => `<span class="pp-kb">${['vigente', 'porvencer', 'vencido', 'pendiente'].map((k) => (n[k] ? `<i style="flex:${n[k]};background:${CAP.EST[k].color}"></i>` : '')).join('')}</span>`;
+  const ley = () => `<div class="pp-ley">${['vigente', 'porvencer', 'vencido', 'pendiente'].map((k) => `<span><i style="background:${CAP.EST[k].color}"></i>${CAP.EST[k].nombre}</span>`).join('')}</div>`;
+
+  // ------------------------------------------------------------------
+  // Lista de asistencia de una sesión
+  // ------------------------------------------------------------------
+  function docLista(s) {
+    const c = CAP.curso(s.curso);
+    const gente = s.participantes.map((id) => CAP.trab(id)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const reg = (tid) => CAP.store.state.registros.find((r) => r.sesion === s.id && r.trabajador === tid);
+    const POR = 18;
+    const pags = [];
+    for (let i = 0; i < Math.max(1, Math.ceil(gente.length / POR)); i++) {
+      const l = gente.slice(i * POR, (i + 1) * POR);
+      pags.push(`<div class="pp-body">
+        ${i === 0 ? `<h1 class="pp-ot__t">${esc(c.nombre)}</h1>
+        <table class="pp-kv"><tbody>
+          <tr><th>Sesión</th><td class="mono">${esc(s.id)}</td><th>Norma o clave</th><td>${esc(c.clave || '—')}</td></tr>
+          <tr><th>Fecha</th><td>${f.date(s.fecha)} · ${esc(s.hora)}</td><th>Duración</th><td>${f.n1(s.horas)} horas</td></tr>
+          <tr><th>Instructor</th><td>${esc(s.instructor || '—')}</td><th>Tipo</th><td>${s.tipo === 'externo' ? 'Externo' : 'Interno'} · ${c.dc3 ? 'con constancia DC-3' : 'sin DC-3'}</td></tr>
+          <tr><th>Lugar</th><td>${esc(s.lugar || '—')}</td><th>Vigencia</th><td>${esc(CAP.vigenciaTxt(c))}${s.estado === 'realizada' && c.vigencia ? ` · vence ${f.date(CAP.masMeses(s.fecha, c.vigencia))}` : ''}</td></tr>
+        </tbody></table>
+        <h2 class="pp-s">Lista de asistencia <small>(${gente.length} convocados)</small></h2>` : '<h2 class="pp-s">Lista de asistencia <small>(continuación)</small></h2>'}
+        <table class="pp-t pp-t--lista"><thead><tr><th class="r">#</th><th>No.</th><th>Nombre</th><th>Puesto</th>${s.estado === 'realizada' ? '<th>Folio DC-3</th>' : ''}<th>Firma</th></tr></thead>
+        <tbody>${l.map((t, k) => { const r = reg(t.id); const falto = s.estado === 'realizada' && !s.asistentes.includes(t.id); return `<tr><td class="r">${i * POR + k + 1}</td><td class="mono">${esc(t.num)}</td><td><b>${esc(t.nombre)}</b></td><td>${esc(CAP.puesto(t.puesto).nombre)}<small>${esc(CAP.grupo(t.grupo).nombre)}</small></td>${s.estado === 'realizada' ? `<td class="mono">${falto ? '<span class="pp-e pp-e--danger">Faltó</span>' : r && r.folio ? esc(r.folio) : '—'}</td>` : ''}<td class="pp-firma"></td></tr>`; }).join('')}</tbody></table>
+        ${i === Math.ceil(gente.length / POR) - 1 || gente.length === 0 ? `<div class="pp-firmas"><div><i></i><span>Instructor · ${esc(s.instructor || '')}</span></div><div><i></i><span>Seguridad Industrial</span></div><div><i></i><span>Recursos Humanos</span></div></div>` : ''}
+      </div>`);
+    }
+    return { pags, charts: [], nombre: `NUTRIKOWI-Lista-${s.id}.pdf`, titulo: 'Lista de asistencia', sub: `${s.id} · ${c.nombre}`, pie: PIE, portada: false };
+  }
+
+  // ------------------------------------------------------------------
+  // Kardex del trabajador
+  // ------------------------------------------------------------------
+  function docKardex(t) {
+    const { l, n } = CAP.resumenTrab(t);
+    const regs = CAP.registrosDe(t.id);
+    const sig = CAP.siguiente(t);
+    const pags = [`<div class="pp-body">
+      <div class="pp-kx"><div><span>Kardex de capacitación</span><h1>${esc(t.nombre)}</h1><p>No. ${esc(t.num)} · ${esc(CAP.puesto(t.puesto).nombre)} · ${esc(CAP.grupo(t.grupo).nombre)}</p><p>Ingreso: ${f.date(t.ingreso)}${t.curp ? ` · CURP ${esc(t.curp)}` : ''}${t.activo === false ? ` · Baja: ${f.date(t.baja)}` : ''}</p></div>
+        <div class="pp-kx__c"><b>${f.n(n.cumple)}<i>%</i></b><span>al día · ${n.vigente + n.porvencer} de ${n.total}</span>${barra(n)}</div></div>
+      <h2 class="pp-s">Cursos que le corresponden</h2>
+      <table class="pp-t"><thead><tr><th>Curso</th><th>Tipo</th><th>Última vez</th><th>Vence</th><th>Folio DC-3</th><th>Estado</th></tr></thead>
+      <tbody>${[...l].sort((a, b) => a.e.orden - b.e.orden).map(({ c, e }) => `<tr><td><b>${esc(c.nombre)}</b><small>${esc(c.clave || '')}</small></td><td>${c.tipo === 'externo' ? 'Externo' : 'Interno'}</td><td class="mono nw">${e.reg ? f.date(e.reg.fecha) : '—'}</td><td class="mono nw">${e.reg ? (e.reg.vence ? f.date(e.reg.vence) : 'No vence') : '—'}</td><td class="mono nw">${e.reg && e.reg.folio ? esc(e.reg.folio) : '—'}</td><td>${est(e)}</td></tr>`).join('')}</tbody></table>
+      ${sig.length ? `<h2 class="pp-s">Lo que sigue</h2><ol class="pp-lec">${sig.slice(0, 4).map((x) => `<li class="n${x.e.id === 'vencido' ? 3 : x.e.id === 'porvencer' ? 2 : 1}"><b>${esc(x.c.nombre)}</b><span>${esc(CAP.estadoTxt(x.e))}${x.e.prog ? ` · programado para el ${f.date(x.e.prog.fecha)} (${x.e.prog.id})` : ' · sin programar'}</span></li>`).join('')}</ol>` : '<p class="pp-ok">Tiene al día todos los cursos de su puesto.</p>'}
+      <h2 class="pp-s">Historial <small>(${regs.length} registros · ${f.n(regs.reduce((a, r) => a + (r.horas || 0), 0))} horas)</small></h2>
+      <table class="pp-t"><thead><tr><th>Fecha</th><th>Curso</th><th>Instructor</th><th class="r">Horas</th><th>Folio DC-3</th></tr></thead>
+      <tbody>${regs.slice(0, 16).map((r) => `<tr><td class="mono nw">${f.date(r.fecha)}</td><td>${esc(CAP.curso(r.curso).nombre)}</td><td>${esc(r.instructor || '')}</td><td class="r mono">${f.n1(r.horas || 0)}</td><td class="mono nw">${esc(r.folio || '—')}</td></tr>`).join('')}</tbody></table>
+      ${regs.length > 16 ? `<p class="pp-n">Y ${regs.length - 16} registros anteriores.</p>` : ''}
+      <div class="pp-firmas"><div><i></i><span>Trabajador · ${esc(t.nombre)}</span></div><div><i></i><span>Seguridad Industrial</span></div><div><i></i><span>Recursos Humanos</span></div></div>
+    </div>`];
+    return { pags, charts: [], nombre: `NUTRIKOWI-Kardex-${t.num}.pdf`, titulo: 'Kardex de capacitación', sub: `${t.nombre} · No. ${t.num}`, pie: PIE, portada: false };
+  }
+
+  // ------------------------------------------------------------------
+  // Reporte de cumplimiento
+  // ------------------------------------------------------------------
+  function docReporte() {
+    const d = CAP.datosTablero();
+    const { n } = d;
+    const hoy = CAP.hoy();
+    const prox = CAP.proximas().filter((s) => s.fecha >= hoy).slice(0, 8);
+    const venc = CAP.vencimientos(hoy, CAP.masDias(hoy, 60));
+    const nec = CAP.necesidades();
+    const sub = `Corte al ${f.date(hoy)}`;
+    const pags = [];
+    const charts = [];
+    pags.push(`${MP.pdfPortada('Capacitación · Seguridad industrial', 'Reporte de cumplimiento de capacitación', sub)}
+      <div class="pp-body">
+        <div class="pp-kpis">
+          <div class="pp-kpi"><span>Personal al día</span><b>${f.n(n.cumple)}<i>%</i></b><small>${n.vigente + n.porvencer} de ${n.total} cursos</small></div>
+          <div class="pp-kpi pp-kpi--d"><span>Vencidos</span><b>${n.vencido}</b><small>${new Set(d.m.filter((x) => x.e.id === 'vencido').map((x) => x.t.id)).size} personas</small></div>
+          <div class="pp-kpi"><span>Nunca tomados</span><b>${n.pendiente}</b><small>${new Set(d.m.filter((x) => x.e.id === 'pendiente').map((x) => x.t.id)).size} personas</small></div>
+          <div class="pp-kpi"><span>Por vencer</span><b>${n.porvencer}</b><small>en ${CAP.store.state.ajustes.avisoDias} días</small></div>
+          <div class="pp-kpi"><span>Horas-hombre ${d.año}</span><b>${f.n(d.horasAño)}</b><small>${d.dc3Año} DC-3 emitidas</small></div>
+        </div>
+        <h2 class="pp-s">Cumplimiento por área</h2><p class="pp-n">Cursos requeridos de cada grupo por estado; al final, el porcentaje al día.</p>
+        <div class="pp-chart" style="height:${d.porGrupo.length * 30 + 44}px"><canvas data-c="grupo"></canvas></div>${ley()}
+        <h2 class="pp-s">Personal al día, fin de cada mes</h2>
+        <div class="pp-chart" style="height:200px"><canvas data-c="hist"></canvas></div>
+      </div>`);
+    charts.push(['grupo', CAP.cfg.estados(d.porGrupo, true, true)], ['hist', CAP.cfg.cumplimiento(d.hist, true)]);
+
+    pags.push(`<div class="pp-body">
+      <h2 class="pp-s">Estado por curso</h2><p class="pp-n">Personas a las que les corresponde cada curso; el número al final es el total.</p>
+      <div class="pp-chart" style="height:${d.porCurso.length * 27 + 44}px"><canvas data-c="curso"></canvas></div>${ley()}
+      <h2 class="pp-s">Necesidades sin programar</h2>
+      ${nec.length ? `<table class="pp-t"><thead><tr><th>Curso</th><th>Tipo</th><th class="r">Vencidos</th><th class="r">Pendientes</th><th class="r">Por vencer</th><th>Quiénes</th></tr></thead>
+      <tbody>${nec.slice(0, 10).map((x) => `<tr><td><b>${esc(x.c.nombre)}</b><small>${esc(x.c.clave || '')}</small></td><td>${x.c.tipo === 'externo' ? 'Externo' : 'Interno'}</td><td class="r mono ${x.venc ? 'v-d' : ''}">${x.venc}</td><td class="r mono">${x.pend}</td><td class="r mono">${x.porv}</td><td>${x.sin.slice(0, 3).map((y) => esc(y.t.nombre.split(' ').slice(0, 2).join(' '))).join(', ')}${x.sin.length > 3 ? ` y ${x.sin.length - 3} más` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="pp-ok">Todas las necesidades están programadas.</p>'}
+    </div>`);
+    charts.push(['curso', CAP.cfg.estados(d.porCurso, false, true)]);
+
+    // Personas con pendientes
+    const gente = d.gente;
+    const POR = 15;
+    for (let i = 0; i < Math.max(1, Math.ceil(gente.length / POR)); i++) {
+      const l = gente.slice(i * POR, (i + 1) * POR);
+      pags.push(`<div class="pp-body">
+        <h2 class="pp-s">Personas con cursos vencidos o pendientes${i ? ' (continuación)' : ''}</h2>
+        ${i ? '' : `<p class="pp-n">${gente.length} personas. Primero quien tiene más vencidos.</p>`}
+        ${l.length ? `<table class="pp-t"><thead><tr><th>No.</th><th>Trabajador</th><th>Grupo</th><th class="r">Al día</th><th class="r">Venc.</th><th class="r">Pend.</th><th>Lo que sigue</th></tr></thead>
+        <tbody>${l.map(({ t, n: nn, sig }) => `<tr><td class="mono">${esc(t.num)}</td><td><b>${esc(t.nombre)}</b><small>${esc(CAP.puesto(t.puesto).nombre)}</small></td><td>${esc(CAP.grupo(t.grupo).nombre)}</td><td class="r mono nw">${f.n(nn.cumple)} %</td><td class="r mono ${nn.vencido ? 'v-d' : ''}">${nn.vencido}</td><td class="r mono">${nn.pendiente}</td><td>${esc(sig[0].c.nombre)}<small>${est(sig[0].e)}</small></td></tr>`).join('')}</tbody></table>` : '<p class="pp-ok">Todo el personal está al día.</p>'}
+      </div>`);
+    }
+
+    pags.push(`<div class="pp-body">
+      <h2 class="pp-s">Próximas sesiones</h2>
+      ${prox.length ? `<table class="pp-t"><thead><tr><th>Sesión</th><th>Fecha</th><th>Curso</th><th>Instructor y lugar</th><th class="r">Convocados</th></tr></thead>
+      <tbody>${prox.map((s) => `<tr><td class="mono nw">${esc(s.id)}</td><td class="mono nw">${f.date(s.fecha)}<small>${esc(s.hora)}</small></td><td><b>${esc(CAP.curso(s.curso).nombre)}</b></td><td>${esc(s.instructor)}<small>${esc(s.lugar)}</small></td><td class="r mono">${s.participantes.length}</td></tr>`).join('')}</tbody></table>` : '<p class="pp-n">No hay sesiones programadas.</p>'}
+      <h2 class="pp-s">Vencimientos de los próximos 60 días</h2>
+      ${venc.length ? `<table class="pp-t"><thead><tr><th>Vence</th><th>Trabajador</th><th>Curso</th><th>Situación</th></tr></thead>
+      <tbody>${venc.slice(0, 18).map((v) => `<tr><td class="mono nw">${f.date(v.r.vence)}</td><td><b>${esc(v.t.nombre)}</b><small>${esc(CAP.puesto(v.t.puesto).nombre)}</small></td><td>${esc(v.c.nombre)}</td><td>${v.prog ? `<span class="pp-e pp-e--info">Programado ${f.dateS(v.prog.fecha)}</span>` : '<span class="pp-e pp-e--warn">Sin programar</span>'}</td></tr>`).join('')}</tbody></table>${venc.length > 18 ? `<p class="pp-n">Y ${venc.length - 18} más.</p>` : ''}` : '<p class="pp-ok">Nada vence en los próximos 60 días.</p>'}
+    </div>`);
+    return { pags, charts, nombre: `NUTRIKOWI-Capacitacion-${hoy}.pdf`, titulo: 'Reporte de capacitación', sub, pie: PIE, portada: true };
+  }
+
+  CAP.pdfLista = (id, b) => { const s = CAP.sesion(id); if (s) MP.pdfDoc(docLista(s), b); };
+  CAP.pdfKardex = (id, b) => { const t = CAP.store.state.trabajadores.find((x) => x.id === id); if (t) MP.pdfDoc(docKardex(t), b); };
+  CAP.pdfReporte = (b) => MP.pdfDoc(docReporte(), b);
+  CAP._docs = { lista: (id) => docLista(CAP.sesion(id)), kardex: (id) => docKardex(CAP.trab(id)), reporte: docReporte };
+})();
+
+</script>
+  <script>
 /* Arranque: rol activo, pestañas, ruteo y ajustes. */
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
@@ -6846,6 +8791,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   MP.store.applyProductos();
   MP.DSL.store.load();
   MP.PAT.store.load();
+  MP.CAP.store.load();
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
@@ -6856,6 +8802,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
     { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
     { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe'], tabs: () => [['patio', 'Registrar hallazgo', 'camera'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']], inicio: () => 'patio-ordenes' },
+    { id: 'cap', nombre: 'Capacitación', icon: 'graduation-cap', roles: ['jefe'], tabs: () => [['cap', 'Tablero', 'layout-dashboard'], ['cap-calendario', 'Calendario', 'calendar-days'], ['cap-programa', 'Programa', 'list-todo'], ['cap-registro', 'Registrar', 'clipboard-plus'], ['cap-personal', 'Personal', 'users'], ['cap-cursos', 'Cursos', 'library-big']], inicio: () => 'cap' },
   ];
   const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
 
@@ -6938,7 +8885,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const mod = moduloDe(actual);
     const mods = MODULOS.filter((m) => m.roles.includes(rol));
     document.querySelector('.brand__mod').textContent = mod.nombre;
-    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'cap-programa' && MP.CAP.porCerrar().length ? `<b class="tab__n" title="Sesiones sin pasar lista">${MP.CAP.porCerrar().length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };
@@ -6981,7 +8928,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     clearTimeout(armado); armado = null;
     btnReset.innerHTML = `${MP.icon('rotate-ccw')}Restablecer demostración`; MP.icons(btnReset);
-    MP.store.reset(); MP.store.applyProductos(); MP.DSL.store.reset(); MP.PAT.store.reset(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
+    MP.store.reset(); MP.store.applyProductos(); MP.DSL.store.reset(); MP.PAT.store.reset(); MP.CAP.store.reset(); render(true); MP.toast('Demostración restablecida', 'Se cargaron los datos iniciales.');
   });
 
   window.addEventListener('hashchange', () => { MP.closeSheet(); render(); });

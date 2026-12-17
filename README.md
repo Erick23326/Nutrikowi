@@ -181,7 +181,7 @@ guardan en el navegador y se pueden borrar con *Restablecer demostración*.
 
 ---
 
-## Prototipo: ERP Nutrikowi (materias primas, flejes y diésel, supervisión de patio)
+## Prototipo: ERP Nutrikowi (materias primas, flejes y diésel, supervisión de patio, capacitación)
 
 Vista previa en `docs/erp/`. **`docs/erp/NUTRIKOWI-ERP.html`** es un solo archivo con todo
 incluido: se abre con doble clic y funciona sin internet. (`index.html` usa Chart.js, Lucide,
@@ -189,6 +189,32 @@ fuentes y logotipo de `docs/plataforma/`.) Con GitHub Pages queda en
 **https://sebas04l.github.io/Nutrikowi/erp/**. Todos los datos son ficticios.
 
 El ERP tiene módulos; arriba se cambia entre ellos. El almacenista solo ve Materias primas.
+
+### Módulo Capacitación (solo Jefe de Seguridad Industrial)
+
+- **Personal**: padrón de trabajadores (número, nombre, grupo o área, puesto, ingreso, CURP
+  opcional). Alta una por una o pegando columnas desde Excel; baja sin perder el historial. Por su
+  puesto y grupo el sistema sabe qué cursos le corresponden a cada uno. Incluye la **matriz**
+  trabajadores × cursos y el catálogo editable de grupos y puestos.
+- **Kardex** de cada trabajador: porcentaje al día, lo que sigue (vencido → nunca tomado → por
+  vencer), cursos requeridos con última fecha, vencimiento y folio DC-3, e historial completo.
+  Se descarga en PDF con firmas.
+- **Cursos**: nombre, norma o clave, interno o externo, si lleva constancia DC-3, vigencia (o "no
+  vence"), duración, proveedor y a quién aplica (todo el personal, grupos o puestos). Días de aviso
+  para "por vencer" configurables.
+- **Registrar**: una capacitación ya impartida (fecha de aplicación y de vencimiento automática,
+  editable o "no aplica") o una sesión a futuro. Selector de participantes con el filtro "a quiénes
+  les falta". Al guardar, cada asistente queda registrado y recibe folio DC-3 si aplica.
+- **Programa**: cada sesión es como una orden de trabajo (CAP-0001…): se programa con sus
+  convocados, se pasa lista y se cierra; quien falta sigue pendiente. "Necesidades sin programar"
+  agrupa por curso a quien lo debe y arma la sesión en un clic. Lista de asistencia en PDF.
+- **Tablero**: personal al día, vencidos, nunca tomados, por vencer, sesiones próximas, horas-hombre
+  y DC-3 del año; quién atender primero; estado por área y por curso; tendencia mensual; vencimientos
+  de 60 días. Reporte de cumplimiento en PDF.
+- **Calendario** mensual (y agenda) con sesiones programadas, realizadas, canceladas y los días en
+  que vence cada curso.
+
+No genera el formato oficial DC-3; lleva el control de qué cursos la requieren y su folio.
 
 ### Módulo Supervisión de patio (solo Jefe de Seguridad Industrial)
 

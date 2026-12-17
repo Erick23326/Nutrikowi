@@ -16,7 +16,7 @@
   }
 
   const head = (titulo, sub) => `<header class="pp-h"><img src="${logo()}" alt="" class="pp-h__logo"><div class="pp-h__t"><b>${esc(titulo)}</b><span>${esc(sub)}</span></div></header>`;
-  const foot = (i, n, txt) => `<footer class="pp-f"><span>NUTRIKOWI · Seguridad industrial y mantenimiento · ${esc(txt)}</span><span>Página ${i} de ${n}</span></footer>`;
+  const foot = (i, n, txt, pie) => `<footer class="pp-f"><span>NUTRIKOWI · ${esc(pie || 'Seguridad industrial y mantenimiento')} · ${esc(txt)}</span><span>Página ${i} de ${n}</span></footer>`;
   const urgPill = (id) => { const u = PAT.urg(id); return `<span class="pp-u" style="--u:${u.color}">${esc(u.nombre)}</span>`; };
   const estTxt = (h) => (h.estado === 'cerrada' ? (PAT.aTiempo(h) ? 'Cerrada a tiempo' : 'Cerrada tarde') : PAT.vencida(h) ? 'Vencida' : h.estado === 'proceso' ? 'En proceso' : 'Abierta');
   const estCls = (h) => (h.estado === 'cerrada' ? (PAT.aTiempo(h) ? 'ok' : 'warn') : PAT.vencida(h) ? 'danger' : h.estado === 'proceso' ? 'info' : 'muted');
@@ -142,20 +142,24 @@
   }
 
   // ------------------------------------------------------------------
-  // Motor: HTML → imagen → PDF
+  // Motor: HTML → imagen → PDF (lo usan también otros módulos con MP.pdfDoc)
+  // doc: { pags:[html], charts:[[clave,cfg]], nombre, titulo, sub, pie?, portada? (la 1.ª página sin encabezado) }
   // ------------------------------------------------------------------
+  const conPortada = (doc) => (doc.portada != null ? doc.portada : doc.titulo !== 'Orden de trabajo');
+  const armar = (doc) => doc.pags.map((html, i) => `<section class="pp">${i === 0 && conPortada(doc) ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, doc.pags.length, doc.sub, doc.pie)}</section>`).join('');
+  MP.pdfPortada = (k, titulo, per, autor) => `<div class="pp-cover"><img src="${logo()}" alt="" class="pp-cover__logo"><p class="pp-cover__k">${esc(k)}</p><h1>${esc(titulo)}</h1><p class="pp-cover__p">${esc(per)}</p><div class="pp-cover__m"><span>Generado el ${hoyTxt()}</span><span>Elaboró: ${esc(autor || 'Jefe de Seguridad Industrial')}</span></div></div>`;
   async function generar(doc, boton) {
     if (!window.jspdf || !window.html2canvas) { MP.toast('No se pudo generar el PDF', 'Faltan las librerías del generador.', 'warn'); return; }
     const txt = boton ? boton.innerHTML : '';
     if (boton) { boton.disabled = true; boton.innerHTML = '<span class="spin spin--btn" aria-hidden="true"></span>Generando PDF…'; }
     const st = etapa();
     const n = doc.pags.length;
-    st.innerHTML = doc.pags.map((html, i) => `<section class="pp">${i === 0 && doc.titulo !== 'Orden de trabajo' ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, n, doc.sub)}</section>`).join('');
+    st.innerHTML = armar(doc);
     const charts = [];
     try {
       doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) charts.push(new Chart(cv, cfg)); });
       // Fotos
-      await Promise.all([...st.querySelectorAll('img[data-foto]')].map(async (img) => { img.src = await PAT.fotos.get(img.dataset.foto); try { await img.decode(); } catch (e) { /* sin foto */ } }));
+      await Promise.all([...st.querySelectorAll('img[data-foto]')].map(async (img) => { img.src = img.dataset.foto.startsWith('data:') ? img.dataset.foto : await PAT.fotos.get(img.dataset.foto); try { await img.decode(); } catch (e) { /* sin foto */ } }));
       await Promise.all([...st.querySelectorAll('img:not([data-foto])')].map((img) => img.decode().catch(() => {})));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const { jsPDF } = window.jspdf;
@@ -168,7 +172,7 @@
       }
       pdf.setProperties({ title: `${doc.titulo} · ${doc.sub}`, author: 'NUTRIKOWI · Seguridad Industrial', creator: 'Nutrikowi ERP' });
       pdf.save(doc.nombre);
-      PAT.ultimoPDF = { nombre: doc.nombre, paginas: n };
+      MP.ultimoPDF = PAT.ultimoPDF = { nombre: doc.nombre, paginas: n };
       MP.toast('PDF listo', `${doc.nombre} · ${n} página${n === 1 ? '' : 's'}.`);
     } catch (e) {
       console.warn(e);
@@ -180,9 +184,10 @@
     }
   }
 
+  MP.pdfDoc = generar;
   PAT.pdfReporte = (modo, off, boton) => generar(paginasReporte(modo, off), boton);
   PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); if (h) generar(paginaOrden(h), boton); };
   // Para revisar el diseño sin descargar (pruebas)
   PAT._paginasReporte = paginasReporte; PAT._paginaOrden = paginaOrden;
-  PAT._montar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = doc.pags.map((html, i) => `<section class="pp">${i === 0 && doc.titulo !== 'Orden de trabajo' ? '' : head(doc.titulo, doc.sub)}${html}${foot(i + 1, doc.pags.length, doc.sub)}</section>`).join(''); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };
+  PAT._montar = MP.pdfMontar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = armar(doc); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };
 })();
