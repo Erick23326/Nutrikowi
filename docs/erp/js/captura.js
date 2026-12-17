@@ -227,11 +227,11 @@
       }
       const rec = registro();
       rec.id = MP.store.nextId();
-      rec.capturo = 'Almacenista turno A';
+      rec.capturo = MP.quien('Almacenista turno A');
       rec.creado = MP.iso(new Date());
       rec.estado = 'pendiente'; rec.revision = null;
       // Lo que no estaba en Catálogos se da de alta para que el jefe lo revise
-      const quien = 'Almacenista turno A';
+      const quien = MP.quien('Almacenista turno A');
       const ch = MP.cat.buscar('choferes', rec.chofer);
       const altas = [
         MP.cat.asegurar('choferes', rec.chofer, quien, { linea: '', telefono: '' }),

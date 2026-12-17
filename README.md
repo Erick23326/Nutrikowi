@@ -295,3 +295,11 @@ cargas anteriores; abajo de 15 % es alerta y abajo de 30 % es grave.
 
 Cálculo: diferencia = recibido − enviado. Castigo = faltante por encima de la tolerancia del
 producto × precio por tonelada.
+
+### Versión en la nube (usuarios reales)
+
+El mismo ERP puede funcionar con cuentas reales y datos en la nube, gratis (Supabase Free +
+Cloudflare Pages). Cada persona entra con usuario y contraseña y solo ve lo de su puesto; los
+permisos los aplica la base de datos. El jefe da de alta usuarios, descarga respaldos en Excel y
+ve el espacio usado. Sin internet, lo capturado se guarda en el equipo y se sube al volver la
+conexión. Instalación paso a paso en [`nube/README.md`](nube/README.md).

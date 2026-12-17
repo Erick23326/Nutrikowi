@@ -1,11 +1,15 @@
-/* Arranque: rol activo, pestañas, ruteo y ajustes. */
-(function () {
+/* Arranque: rol activo, pestañas, ruteo y ajustes. Lo llama nube.js: de inmediato en la
+   demostración, o después de iniciar sesión y descargar los datos en la versión en la nube. */
+window.MP.arrancar = function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
-  MP.store.load();
+  const NUBE = MP.nube && MP.nube.activa;
+  if (!NUBE) {
+    MP.store.load();
+    MP.DSL.store.load();
+    MP.PAT.store.load();
+    MP.CAP.store.load();
+  }
   MP.store.applyProductos();
-  MP.DSL.store.load();
-  MP.PAT.store.load();
-  MP.CAP.store.load();
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
@@ -87,7 +91,7 @@
     const rol = MP.store.state.rol;
     const permitidas = ROLES[rol].tabs.map((t) => t[0]);
     // Abrir una recepción desde otra parte cambia a la vista del jefe
-    if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
+    if (path === 'revision' && rol !== 'jefe') { if (NUBE) return { route: ROLES[rol].inicio, params: new URLSearchParams() }; setRol('jefe', false); return parse(); }
     if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
     const mod = MODULOS.find((m) => m.id !== 'mp' && m.roles.includes(rol) && m.tabs(rol).some((t) => t[0] === path));
     if (mod) return { route: path, params: new URLSearchParams(qs || '') };
@@ -121,6 +125,7 @@
   MP.refresh = () => render(true);
 
   function setRol(rol, go = true) {
+    if (NUBE) return; // en la nube el rol lo da la cuenta
     MP.store.state.rol = rol; MP.store.save(false);
     document.body.dataset.rol = rol;
     if (go) { location.hash = `#/${ROLES[rol].inicio}`; if (location.hash === `#/${ROLES[rol].inicio}`) render(); }
@@ -156,4 +161,4 @@
   });
   document.body.dataset.rol = MP.store.state.rol;
   render();
-})();
+};

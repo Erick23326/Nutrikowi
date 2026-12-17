@@ -435,10 +435,10 @@
   PAT.comprimir = (file) => new Promise((res, rej) => {
     const url = URL.createObjectURL(file); const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const k = Math.min(1, (MP.nube && MP.nube.activa ? 1024 : 1280) / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.8));
+      res(c.toDataURL('image/jpeg', MP.nube && MP.nube.activa ? 0.72 : 0.8));
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No es una imagen')); };
     img.src = url;

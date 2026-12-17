@@ -16,7 +16,7 @@
   PAT.solicitud = (id) => S().find((x) => x.id === id);
 
   PAT.enviarHallazgo = function (datos) {
-    const sl = { id: PAT.nextSolicitud(), creado: MP.iso(new Date()), reporto: PAT.SUPERVISOR, ...datos, estado: 'pendiente' };
+    const sl = { id: PAT.nextSolicitud(), creado: MP.iso(new Date()), reporto: MP.quien(PAT.SUPERVISOR), ...datos, estado: 'pendiente' };
     S().push(sl);
     PAT.asegurarResp(datos.responsable);
     PAT.store.save();

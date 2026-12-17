@@ -61,7 +61,7 @@
       });
       const lote = main.querySelector('#btn-lote');
       if (lote) lote.addEventListener('click', () => {
-        sinH.forEach((r) => { r.x.estado = 'revisado'; r.x.revision = { causa: 'merma-natural', dictamen: 'aceptada', observaciones: `Dentro de tolerancia (${f.pct(r.c.pct)}). Validada en lote.`, por: 'Jefe de Seguridad Industrial', fecha: MP.iso(new Date()) }; });
+        sinH.forEach((r) => { r.x.estado = 'revisado'; r.x.revision = { causa: 'merma-natural', dictamen: 'aceptada', observaciones: `Dentro de tolerancia (${f.pct(r.c.pct)}). Validada en lote.`, por: MP.quien('Jefe de Seguridad Industrial'), fecha: MP.iso(new Date()) }; });
         MP.store.save(); MP.toast(`${sinH.length} recepciones validadas`, 'Quedaron como aceptadas sin castigo.'); S.sel = null; MP.refresh(); MP.updateTabs();
       });
     },
@@ -168,7 +168,7 @@
       const obs = String(fd.get('obs') || '').trim();
       if (!obs) { MP.toast('Falta la observación', 'Escribe al menos una línea de lo que encontraste.', 'warn'); e.target.elements.obs.focus(); return; }
       const nuevo = !x.revision;
-      x.revision = { causa: fd.get('causa'), dictamen: fd.get('dictamen'), observaciones: obs, por: 'Jefe de Seguridad Industrial', fecha: MP.iso(new Date()) };
+      x.revision = { causa: fd.get('causa'), dictamen: fd.get('dictamen'), observaciones: obs, por: MP.quien('Jefe de Seguridad Industrial'), fecha: MP.iso(new Date()) };
       x.estado = 'revisado';
       MP.store.save();
       MP.toast(`${x.id} revisada`, MP.DICTAMENES.find((k) => k.id === x.revision.dictamen).nombre);
