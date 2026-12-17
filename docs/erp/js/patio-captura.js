@@ -4,6 +4,7 @@
 
   const vacio = () => ({ fotos: [], descripcion: '', tipo: 'seg', categoria: '', area: '', equipo: '', fecha: '', urgencia: '', responsable: '', accion: '', compromiso: '', compManual: false });
   let B = vacio(), editId = null, abierto = null, subiendo = 0;
+  const SUP = () => MP.store.state.rol === 'supervisor';
   const localDT = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
   const localD = (d) => localDT(d).slice(0, 10);
 
@@ -29,8 +30,8 @@
       <section class="cap pt-cap">
         <div class="cap__head">
           <div><h1>${editId ? `Corregir orden <span class="mono">${esc(editId)}</span>` : 'Registrar hallazgo'}</h1>
-          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda; queda anotado en el historial de la orden.' : 'Toma la foto, describe lo que encontraste y quién lo corrige. Al guardar se crea la orden de trabajo con su fecha compromiso.'}</p></div>
-          <div class="cap__hoy"><span class="num">${act.length}</span><span>órdenes activas · <a class="link" href="#/patio-ordenes">${act.filter(PAT.vencida).length} vencidas</a> · ${hoy} registradas hoy</span></div>
+          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda; queda anotado en el historial de la orden.' : SUP() ? 'Toma la foto, describe lo que encontraste y propone quién lo corrige. Al enviarlo, el Jefe de Seguridad Industrial lo revisa, lo aprueba y lo convierte en orden de trabajo.' : 'Toma la foto, describe lo que encontraste y quién lo corrige. Al guardar se crea la orden de trabajo con su fecha compromiso.'}</p></div>
+          ${SUP() ? (() => { const m = PAT.misReportes(); const pe = m.filter((x) => x.estado === 'pendiente').length; return `<div class="cap__hoy"><span class="num">${pe}</span><span>esperando aprobación · <a class="link" href="#/patio-mios">ver mis reportes</a> · ${m.filter((x) => x.creado.slice(0, 10) === MP.iso(MP.TODAY).slice(0, 10)).length} enviados hoy</span></div>`; })() : `<div class="cap__hoy"><span class="num">${act.length}</span><span>órdenes activas · <a class="link" href="#/patio-ordenes">${act.filter(PAT.vencida).length} vencidas</a> · ${hoy} registradas hoy</span></div>`}
         </div>
         <div class="cap__grid">
           <form class="cap__form" id="f-pat" novalidate>
@@ -81,7 +82,7 @@
               <legend><span class="grupo__n">4</span>Corrección</legend>
               <label class="campo"><span>Acción correctiva recomendada</span><textarea name="accion" rows="3" maxlength="300" placeholder="Qué hay que hacer para eliminar el riesgo. Ej.: Cambiar el retén, limpiar y poner charola de contención." required></textarea><small class="err" data-err="accion"></small></label>
               <div class="campos campos--2">
-                <label class="campo"><span>Responsable de la reparación o modificación</span><select name="responsable" required></select><small class="err" data-err="responsable"></small>
+                <label class="campo"><span>Responsable de la reparación o modificación${SUP() ? ' <em>(propuesto)</em>' : ''}</span><select name="responsable" required></select><small class="err" data-err="responsable"></small>
                   <button type="button" class="link prod-add" data-abre="resp" aria-expanded="${abierto === 'resp'}">${MP.icon('plus')}Otro responsable</button></label>
                 <label class="campo"><span>Fecha compromiso</span><input type="date" name="compromiso" required><small class="hint" id="hint-comp">Se calcula con la urgencia; puedes cambiarla.</small><small class="err" data-err="compromiso"></small></label>
               </div>
@@ -94,13 +95,13 @@
 
             <div class="cap__acc">
               ${editId ? `<button type="button" class="btn btn--ghost btn--peligro" id="btn-borrar">${MP.icon('trash-2')}Borrar orden</button><button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('x')}Cancelar</button>` : `<button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>`}
-              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('clipboard-plus')}${editId ? 'Guardar cambios' : 'Crear orden de trabajo'}</button>
+              <button type="submit" class="btn btn--primary btn--lg">${MP.icon(SUP() ? 'send' : 'clipboard-plus')}${editId ? 'Guardar cambios' : SUP() ? 'Enviar al jefe para aprobación' : 'Crear orden de trabajo'}</button>
             </div>
           </form>
           <aside class="pt-ticket" id="ticket" aria-live="polite" aria-label="Vista previa de la orden"></aside>
         </div>
 
-        ${editId ? '' : `<section class="sec">
+        ${editId ? '' : SUP() ? PAT.seccionMios(4) : `<section class="sec">
           <div class="sec__head sec__head--row"><div><h2>Últimos hallazgos</h2></div><a class="link" href="#/patio-ordenes">Ver todas las órdenes ${MP.icon('arrow-right')}</a></div>
           ${PAT.tarjetas([...st.ordenes].sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 8))}
         </section>`}
@@ -247,6 +248,12 @@
       const comp = new Date(B.compromiso + 'T23:59');
       const datos = { fotos: [...B.fotos], descripcion: B.descripcion.trim(), tipo: B.tipo, categoria: B.categoria, area: B.area, equipo: B.equipo, fecha: MP.iso(new Date(B.fecha)), urgencia: B.urgencia, responsable: B.responsable, accion: B.accion.trim(),
         compromiso: B.compManual ? MP.iso(comp) : PAT.compromiso(new Date(B.fecha), B.urgencia) };
+      if (SUP() && !editId) {
+        const sl = PAT.enviarHallazgo(datos);
+        B = vacio(); abierto = null;
+        MP.toast(`Hallazgo ${sl.id} enviado`, 'El Jefe de Seguridad Industrial lo revisará y lo convertirá en orden de trabajo.');
+        MP.refresh(); return;
+      }
       const h = PAT.guardarOrden(datos, editId);
       const era = editId;
       B = vacio(); editId = null; abierto = null;
@@ -285,7 +292,7 @@
     el.innerHTML = `
       <div class="pt-ticket__foto">${B.fotos[0] ? PAT.img(B.fotos[0], 'Foto principal') : `<div class="pt-ticket__sinfoto">${MP.icon('image')}<span>La foto principal aparece aquí</span></div>`}
         ${B.fotos.length > 1 ? `<span class="pt-ticket__mas">+${B.fotos.length - 1}</span>` : ''}</div>
-      <div class="pt-ticket__band"><span>${u ? `${MP.icon(u.icon)}Urgencia ${esc(u.nombre.toLowerCase())}` : 'Sin urgencia'}</span><b class="mono">${esc(editId || PAT.store.nextId())}</b></div>
+      <div class="pt-ticket__band"><span>${u ? `${MP.icon(u.icon)}Urgencia ${esc(u.nombre.toLowerCase())}` : 'Sin urgencia'}</span><b class="mono">${esc(editId || (SUP() ? PAT.nextSolicitud() : PAT.store.nextId()))}</b></div>
       <div class="pt-ticket__body">
         <p class="pt-ticket__k">${MP.icon(PAT.tipo(B.tipo).icon)}${PAT.tipo(B.tipo).nombre}${B.categoria ? ` · ${esc(PAT.cat(B.categoria).nombre)}` : ''}</p>
         <p class="pt-ticket__d">${B.descripcion.trim() ? esc(B.descripcion.trim()) : '<span class="pt-ticket__ph">Descripción del hallazgo</span>'}</p>

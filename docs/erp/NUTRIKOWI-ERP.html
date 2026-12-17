@@ -1473,6 +1473,48 @@ a.pt-kpi:hover { border-color: var(--ink-4); box-shadow: var(--shadow-2); }
 .pp-firma { width: 150px; border-left: 1px solid #EEEBE5; }
 .kp-ley .sw { margin-right: 1px; } .leyenda.kp-ley { display: flex; }
 
+/* Supervisor de patio y aprobación */
+.pt-sols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.pt-sol { display: grid; grid-template-columns: 120px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-1); border-left: 4px solid var(--u); }
+.pt-sol__img { height: 100%; min-height: 140px; border-radius: 0; }
+.pt-sol__b { display: grid; gap: 6px; padding: 12px 14px; align-content: start; min-width: 0; }
+.pt-sol__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pt-sol__top .muted { margin-left: auto; }
+.pt-sol__d { font-weight: 500; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pt-sol__m { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap; }
+.pt-sol__m svg.lucide { width: 14px; height: 14px; }
+.pt-sol__nota { display: flex; gap: 6px; font-size: 13px; background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: var(--r); padding: 7px 9px; }
+.pt-sol__nota svg.lucide { width: 15px; height: 15px; color: var(--danger); flex: none; margin-top: 2px; }
+.pt-sol__ret { display: inline-flex; align-items: center; gap: 5px; justify-self: start; font-size: 13px; }
+.pt-sol__ret svg.lucide { width: 14px; height: 14px; }
+.pt-sol--rechazada { opacity: .9; }
+.pt-aps { display: grid; gap: 14px; }
+.pt-ap { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-1); border-top: 4px solid var(--u); }
+.pt-ap__fotos { position: relative; display: grid; gap: 2px; grid-auto-rows: 1fr; background: var(--surface-3); }
+.pt-ap__img { width: 100%; height: 100%; min-height: 150px; border-radius: 0; }
+.pt-ap__mas { position: absolute; right: 8px; bottom: 8px; background: rgba(24,34,43,.8); color: #fff; font: 600 12px/1 var(--mono); padding: 4px 8px; border-radius: 999px; }
+.pt-ap__b { display: grid; gap: 10px; padding: 16px 18px; align-content: start; }
+.pt-ap__b h3 { font-size: 17px; line-height: 1.35; }
+.pt-ap__acc { background: var(--brand-50); border: 1px solid var(--brand-100); border-radius: var(--r); padding: 9px 12px; font-size: 14px; }
+.pt-ap__acc b { font-size: 12.5px; color: var(--brand-700); }
+.pt-ap__dl { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; font-size: 14px; }
+.pt-ap__dl dt { font-size: 12px; color: var(--ink-3); } .pt-ap__dl dd { margin: 0; font-weight: 500; } .pt-ap__dl small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
+.pt-ap__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-rev__urg { display: flex; } .pt-rev__urg .seg__b { flex: 1; justify-content: center; }
+.pt-rev__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--u); display: inline-block; }
+.pt-motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+@media (max-width: 720px) {
+  .pt-ap { grid-template-columns: 1fr; }
+  .pt-ap__fotos { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); height: 200px; }
+  .pt-sols { grid-template-columns: 1fr; }
+  .pt-sol { grid-template-columns: 96px minmax(0, 1fr); }
+  .rol__btn { padding: 7px 8px; gap: 5px; }
+}
+.pt-sols { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.pt-sol__m { flex-wrap: nowrap; align-items: flex-start; } .pt-sol__m svg.lucide { flex: none; margin-top: 2px; }
+.pt-ap__fotos { display: block; min-height: 220px; } .pt-ap__img { position: absolute; inset: 0; height: 100%; }
+@media (max-width: 720px) { .pt-ap__fotos { height: 220px; } .pt-sols { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -1488,6 +1530,7 @@ a.pt-kpi:hover { border-color: var(--ink-4); box-shadow: var(--shadow-2); }
       <div class="rol" role="radiogroup" aria-label="Ver como">
         <span class="rol__lbl">Ver como</span>
         <button type="button" role="radio" class="rol__btn" data-rol="almacenista" aria-checked="true"><i data-lucide="clipboard-pen"></i><span>Almacenista</span></button>
+        <button type="button" role="radio" class="rol__btn" data-rol="supervisor" aria-checked="false"><i data-lucide="hard-hat"></i><span class="rol__lg">Supervisor de patio</span><span class="rol__sm">Supervisor</span></button>
         <button type="button" role="radio" class="rol__btn" data-rol="jefe" aria-checked="false"><i data-lucide="shield-check"></i><span class="rol__lg">Jefe de Seguridad Industrial</span><span class="rol__sm">Jefe de Seguridad</span></button>
       </div>
 
@@ -5569,6 +5612,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     ['orden', 'Orden y limpieza', 'brush'], ['senal', 'Señalización', 'signpost'], ['incendio', 'Equipo contra incendio', 'fire-extinguisher'],
     ['estructura', 'Estructura e instalaciones', 'building-2'], ['epp', 'Acto inseguro y EPP', 'hard-hat'],
   ].map(([id, nombre, icon]) => ({ id, nombre, icon, activo: true }));
+  PAT._PLANT = () => PLANT;
   PAT.ICONOS_CAT = ['zap', 'cog', 'droplets', 'brush', 'signpost', 'fire-extinguisher', 'building-2', 'hard-hat', 'flask-conical', 'thermometer', 'lightbulb', 'wrench', 'shield-alert', 'triangle-alert'];
   // Cada categoría tiene una escena para las fotos de demostración
   PAT.ESCENAS = ['electrico', 'mecanico', 'fuga', 'orden', 'senal', 'incendio', 'estructura', 'epp'];
@@ -5703,13 +5747,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   PAT.store = {
     state: null, version: 0,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ordenes) && (s.editado || s.generado === DIA())) { this.state = s; migrar(s); this.version++; return; } } catch (e) { /* se regenera */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ordenes) && (s.editado || s.generado === DIA())) { this.state = s; const sinSol = !s.solicitudes; migrar(s); if (sinSol && PAT.demoSolicitudes) PAT.demoSolicitudes(s); this.version++; return; } } catch (e) { /* se regenera */ }
       this.reset();
     },
     reset() {
       this.state = { ordenes: [], generado: DIA(), editado: false, reportes: [] };
       migrar(this.state);
       this.state.ordenes = generar(this.state);
+      if (PAT.demoSolicitudes) PAT.demoSolicitudes(this.state);
       this.save(false);
     },
     save(editado = true) {
@@ -5728,6 +5773,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (!st.urgencias) st.urgencias = BASE_URG.map((x) => ({ ...x }));
     st.ajustes = { ...PAT.AJUSTES_BASE, ...(st.ajustes || {}) };
     st.reportes = st.reportes || [];
+    st.solicitudes = st.solicitudes || [];
   }
 
   // ------------------------------------------------------------------
@@ -6124,6 +6170,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   const vacio = () => ({ fotos: [], descripcion: '', tipo: 'seg', categoria: '', area: '', equipo: '', fecha: '', urgencia: '', responsable: '', accion: '', compromiso: '', compManual: false });
   let B = vacio(), editId = null, abierto = null, subiendo = 0;
+  const SUP = () => MP.store.state.rol === 'supervisor';
   const localDT = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
   const localD = (d) => localDT(d).slice(0, 10);
 
@@ -6149,8 +6196,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <section class="cap pt-cap">
         <div class="cap__head">
           <div><h1>${editId ? `Corregir orden <span class="mono">${esc(editId)}</span>` : 'Registrar hallazgo'}</h1>
-          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda; queda anotado en el historial de la orden.' : 'Toma la foto, describe lo que encontraste y quién lo corrige. Al guardar se crea la orden de trabajo con su fecha compromiso.'}</p></div>
-          <div class="cap__hoy"><span class="num">${act.length}</span><span>órdenes activas · <a class="link" href="#/patio-ordenes">${act.filter(PAT.vencida).length} vencidas</a> · ${hoy} registradas hoy</span></div>
+          <p class="lead">${editId ? 'Cambia lo que haga falta y guarda; queda anotado en el historial de la orden.' : SUP() ? 'Toma la foto, describe lo que encontraste y propone quién lo corrige. Al enviarlo, el Jefe de Seguridad Industrial lo revisa, lo aprueba y lo convierte en orden de trabajo.' : 'Toma la foto, describe lo que encontraste y quién lo corrige. Al guardar se crea la orden de trabajo con su fecha compromiso.'}</p></div>
+          ${SUP() ? (() => { const m = PAT.misReportes(); const pe = m.filter((x) => x.estado === 'pendiente').length; return `<div class="cap__hoy"><span class="num">${pe}</span><span>esperando aprobación · <a class="link" href="#/patio-mios">ver mis reportes</a> · ${m.filter((x) => x.creado.slice(0, 10) === MP.iso(MP.TODAY).slice(0, 10)).length} enviados hoy</span></div>`; })() : `<div class="cap__hoy"><span class="num">${act.length}</span><span>órdenes activas · <a class="link" href="#/patio-ordenes">${act.filter(PAT.vencida).length} vencidas</a> · ${hoy} registradas hoy</span></div>`}
         </div>
         <div class="cap__grid">
           <form class="cap__form" id="f-pat" novalidate>
@@ -6201,7 +6248,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               <legend><span class="grupo__n">4</span>Corrección</legend>
               <label class="campo"><span>Acción correctiva recomendada</span><textarea name="accion" rows="3" maxlength="300" placeholder="Qué hay que hacer para eliminar el riesgo. Ej.: Cambiar el retén, limpiar y poner charola de contención." required></textarea><small class="err" data-err="accion"></small></label>
               <div class="campos campos--2">
-                <label class="campo"><span>Responsable de la reparación o modificación</span><select name="responsable" required></select><small class="err" data-err="responsable"></small>
+                <label class="campo"><span>Responsable de la reparación o modificación${SUP() ? ' <em>(propuesto)</em>' : ''}</span><select name="responsable" required></select><small class="err" data-err="responsable"></small>
                   <button type="button" class="link prod-add" data-abre="resp" aria-expanded="${abierto === 'resp'}">${MP.icon('plus')}Otro responsable</button></label>
                 <label class="campo"><span>Fecha compromiso</span><input type="date" name="compromiso" required><small class="hint" id="hint-comp">Se calcula con la urgencia; puedes cambiarla.</small><small class="err" data-err="compromiso"></small></label>
               </div>
@@ -6214,13 +6261,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
             <div class="cap__acc">
               ${editId ? `<button type="button" class="btn btn--ghost btn--peligro" id="btn-borrar">${MP.icon('trash-2')}Borrar orden</button><button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('x')}Cancelar</button>` : `<button type="button" class="btn btn--ghost" id="btn-limpiar">${MP.icon('eraser')}Limpiar</button>`}
-              <button type="submit" class="btn btn--primary btn--lg">${MP.icon('clipboard-plus')}${editId ? 'Guardar cambios' : 'Crear orden de trabajo'}</button>
+              <button type="submit" class="btn btn--primary btn--lg">${MP.icon(SUP() ? 'send' : 'clipboard-plus')}${editId ? 'Guardar cambios' : SUP() ? 'Enviar al jefe para aprobación' : 'Crear orden de trabajo'}</button>
             </div>
           </form>
           <aside class="pt-ticket" id="ticket" aria-live="polite" aria-label="Vista previa de la orden"></aside>
         </div>
 
-        ${editId ? '' : `<section class="sec">
+        ${editId ? '' : SUP() ? PAT.seccionMios(4) : `<section class="sec">
           <div class="sec__head sec__head--row"><div><h2>Últimos hallazgos</h2></div><a class="link" href="#/patio-ordenes">Ver todas las órdenes ${MP.icon('arrow-right')}</a></div>
           ${PAT.tarjetas([...st.ordenes].sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 8))}
         </section>`}
@@ -6367,6 +6414,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const comp = new Date(B.compromiso + 'T23:59');
       const datos = { fotos: [...B.fotos], descripcion: B.descripcion.trim(), tipo: B.tipo, categoria: B.categoria, area: B.area, equipo: B.equipo, fecha: MP.iso(new Date(B.fecha)), urgencia: B.urgencia, responsable: B.responsable, accion: B.accion.trim(),
         compromiso: B.compManual ? MP.iso(comp) : PAT.compromiso(new Date(B.fecha), B.urgencia) };
+      if (SUP() && !editId) {
+        const sl = PAT.enviarHallazgo(datos);
+        B = vacio(); abierto = null;
+        MP.toast(`Hallazgo ${sl.id} enviado`, 'El Jefe de Seguridad Industrial lo revisará y lo convertirá en orden de trabajo.');
+        MP.refresh(); return;
+      }
       const h = PAT.guardarOrden(datos, editId);
       const era = editId;
       B = vacio(); editId = null; abierto = null;
@@ -6405,7 +6458,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     el.innerHTML = `
       <div class="pt-ticket__foto">${B.fotos[0] ? PAT.img(B.fotos[0], 'Foto principal') : `<div class="pt-ticket__sinfoto">${MP.icon('image')}<span>La foto principal aparece aquí</span></div>`}
         ${B.fotos.length > 1 ? `<span class="pt-ticket__mas">+${B.fotos.length - 1}</span>` : ''}</div>
-      <div class="pt-ticket__band"><span>${u ? `${MP.icon(u.icon)}Urgencia ${esc(u.nombre.toLowerCase())}` : 'Sin urgencia'}</span><b class="mono">${esc(editId || PAT.store.nextId())}</b></div>
+      <div class="pt-ticket__band"><span>${u ? `${MP.icon(u.icon)}Urgencia ${esc(u.nombre.toLowerCase())}` : 'Sin urgencia'}</span><b class="mono">${esc(editId || (SUP() ? PAT.nextSolicitud() : PAT.store.nextId()))}</b></div>
       <div class="pt-ticket__body">
         <p class="pt-ticket__k">${MP.icon(PAT.tipo(B.tipo).icon)}${PAT.tipo(B.tipo).nombre}${B.categoria ? ` · ${esc(PAT.cat(B.categoria).nombre)}` : ''}</p>
         <p class="pt-ticket__d">${B.descripcion.trim() ? esc(B.descripcion.trim()) : '<span class="pt-ticket__ph">Descripción del hallazgo</span>'}</p>
@@ -6561,7 +6614,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const u = PAT.urg(h.urgencia), eq = PAT.equipo(h.equipo);
     const hist = PAT.historialEquipo(h.equipo, 180, h.id);
     const todas = [...h.fotos, ...(h.cierre ? h.cierre.fotos : [])];
-    const icoEv = { alta: 'clipboard-plus', inicio: 'play', nota: 'message-square-text', cierre: 'circle-check', reabre: 'rotate-ccw', edicion: 'pencil' };
+    const icoEv = { alta: 'clipboard-plus', inicio: 'play', nota: 'message-square-text', cierre: 'circle-check', reabre: 'rotate-ccw', edicion: 'pencil', aprobada: 'badge-check' };
     cierreFotos = [];
     MP.openSheet(`
       <div class="pt-fi" style="--u:${u.color}">
@@ -7075,7 +7128,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   MP.pdfDoc = generar;
   PAT.pdfReporte = (modo, off, boton) => generar(paginasReporte(modo, off), boton);
-  PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); if (h) generar(paginaOrden(h), boton); };
+  PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); return h ? generar(paginaOrden(h), boton) : Promise.resolve(); };
   // Para revisar el diseño sin descargar (pruebas)
   PAT._paginasReporte = paginasReporte; PAT._paginaOrden = paginaOrden;
   PAT._montar = MP.pdfMontar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = armar(doc); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };
@@ -7187,6 +7240,272 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       e.preventDefault();
       aj.reporteAuto = form.elements.auto.checked; aj.reporteDia = +form.elements.dia.value; aj.reporteHora = form.elements.hora.value || '07:00';
       PAT.store.save(); MP.toast('Programa guardado', aj.reporteAuto ? `Cada ${PAT.DIAS[aj.reporteDia]} a las ${aj.reporteHora}.` : 'El reporte automático quedó apagado.'); MP.refresh();
+    });
+  }
+})();
+
+</script>
+  <script>
+/* ERP · Supervisión de patio: el Supervisor de patio reporta hallazgos y el Jefe de Seguridad
+   Industrial los aprueba (se convierten en orden de trabajo y puede bajar su PDF) o los rechaza. */
+(function () {
+  const MP = window.MP, PAT = MP.PAT, f = MP.f, esc = MP.esc;
+  const D = 864e5;
+  PAT.SUPERVISOR = 'Iván Lugo Armenta';
+  const SUP_TXT = `${PAT.SUPERVISOR} · Supervisor de patio`;
+
+  // ------------------------------------------------------------------
+  // Datos
+  // ------------------------------------------------------------------
+  const S = () => PAT.store.state.solicitudes;
+  PAT.nextSolicitud = () => 'HZ-' + String(S().reduce((a, x) => Math.max(a, +x.id.split('-')[1] || 0), 0) + 1).padStart(4, '0');
+  PAT.pendientes = () => S().filter((x) => x.estado === 'pendiente').sort((a, b) => PAT.urgRank(a.urgencia) - PAT.urgRank(b.urgencia) || (a.creado < b.creado ? -1 : 1));
+  PAT.misReportes = () => [...S()].sort((a, b) => (a.creado < b.creado ? 1 : -1));
+  PAT.solicitud = (id) => S().find((x) => x.id === id);
+
+  PAT.enviarHallazgo = function (datos) {
+    const sl = { id: PAT.nextSolicitud(), creado: MP.iso(new Date()), reporto: PAT.SUPERVISOR, ...datos, estado: 'pendiente' };
+    S().push(sl);
+    PAT.asegurarResp(datos.responsable);
+    PAT.store.save();
+    return sl;
+  };
+  PAT.aprobar = function (id, cambios) {
+    const sl = PAT.solicitud(id);
+    const datos = { fotos: sl.fotos, descripcion: sl.descripcion, tipo: sl.tipo, categoria: sl.categoria, area: sl.area, equipo: sl.equipo, fecha: sl.fecha, urgencia: cambios.urgencia, responsable: cambios.responsable, accion: cambios.accion, compromiso: cambios.compromiso, reporto: `${sl.reporto} (Supervisor de patio)` };
+    const h = PAT.guardarOrden(datos);
+    h.solicitud = sl.id;
+    h.eventos = [{ fecha: sl.creado, t: 'alta', texto: `Hallazgo ${sl.id} reportado por ${sl.reporto}, supervisor de patio.` },
+      { fecha: MP.iso(new Date()), t: 'aprobada', texto: `Aprobado por el Jefe de Seguridad Industrial; se creó la orden de trabajo.${cambios.cambios.length ? ' Ajustes: ' + cambios.cambios.join(', ') + '.' : ''}` }];
+    sl.estado = 'aprobada'; sl.ot = h.id; sl.revision = { fecha: MP.iso(new Date()), nota: cambios.nota || '', cambios: cambios.cambios };
+    PAT.store.save();
+    return h;
+  };
+  PAT.rechazar = function (id, motivo) {
+    const sl = PAT.solicitud(id);
+    sl.estado = 'rechazada'; sl.revision = { fecha: MP.iso(new Date()), nota: motivo };
+    PAT.store.save();
+    return sl;
+  };
+  PAT.retirar = function (id) { PAT.store.state.solicitudes = S().filter((x) => x.id !== id); PAT.store.save(); };
+
+  // Demostración: 3 por aprobar, las órdenes recientes que vinieron del supervisor y un rechazo
+  PAT.demoSolicitudes = function (st) {
+    const PL = PAT._PLANT();
+    const ahora = MP.TODAY.getTime();
+    const sol = [];
+    let n = 1;
+    const id = () => 'HZ-' + String(n++).padStart(4, '0');
+    const area = (eq) => (st.listas.equipos.find((e) => e.id === eq) || {}).area || 'patio';
+    // Aprobadas: las órdenes más recientes registradas por personal de seguridad
+    const recientes = [...st.ordenes].sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).filter((h) => h.reporto !== 'Jefe de Seguridad Industrial').slice(0, 9).reverse();
+    recientes.forEach((h, i) => {
+      const sid = id();
+      const apr = new Date(new Date(h.fecha).getTime() + (1 + (i % 3)) * 36e5);
+      const cambio = i % 4 === 1;
+      h.reporto = `${PAT.SUPERVISOR} (Supervisor de patio)`;
+      h.solicitud = sid;
+      h.eventos.splice(0, 1, { fecha: h.fecha, t: 'alta', texto: `Hallazgo ${sid} reportado por ${PAT.SUPERVISOR}, supervisor de patio.` }, { fecha: MP.iso(apr), t: 'aprobada', texto: `Aprobado por el Jefe de Seguridad Industrial; se creó la orden de trabajo.${cambio ? ' Ajustes: urgencia.' : ''}` });
+      sol.push({ id: sid, creado: h.fecha, fecha: h.fecha, reporto: PAT.SUPERVISOR, fotos: h.fotos, descripcion: h.descripcion, tipo: h.tipo, categoria: h.categoria, area: h.area, equipo: h.equipo, urgencia: cambio ? (PAT.URG_IDS[Math.min(3, PAT.urgRank(h.urgencia) + 1)]) : h.urgencia, responsable: h.responsable, accion: h.accion, compromiso: h.compromiso, estado: 'aprobada', ot: h.id, revision: { fecha: MP.iso(apr), nota: '', cambios: cambio ? ['urgencia'] : [] } });
+    });
+    // Rechazada (duplicada)
+    const dup = recientes[recientes.length - 3] || recientes[0];
+    if (dup) {
+      const f0 = new Date(ahora - 30 * 36e5);
+      sol.push({ id: id(), creado: MP.iso(f0), fecha: MP.iso(f0), reporto: PAT.SUPERVISOR, fotos: [`demo:${dup.categoria}:41`], descripcion: dup.descripcion, tipo: dup.tipo, categoria: dup.categoria, area: dup.area, equipo: dup.equipo, urgencia: dup.urgencia, responsable: dup.responsable, accion: dup.accion, compromiso: dup.compromiso, estado: 'rechazada', revision: { fecha: MP.iso(new Date(ahora - 26 * 36e5)), nota: `Ya está reportado en la orden ${dup.id}; se le dará seguimiento ahí.` } });
+    }
+    // Pendientes de aprobar (de hoy y ayer)
+    [[7, 'alta', 3], [14, 'media', 11], [25, 'critica', 0.8]].forEach(([k, urg, horas], i) => {
+      const p = PL[k % PL.length];
+      const fch = new Date(ahora - horas * 36e5);
+      const fotos = [`demo:${p.c}:${(i * 17 + 5) % 97}`, ...(i === 1 ? [`demo:${p.c}:${(i * 29 + 3) % 97}`] : [])];
+      sol.push({ id: id(), creado: MP.iso(new Date(fch.getTime() + 15 * 60e3)), fecha: MP.iso(fch), reporto: PAT.SUPERVISOR, fotos, descripcion: p.d, tipo: p.t, categoria: p.c, area: area(p.eq), equipo: p.eq, urgencia: urg, responsable: st.listas.responsables[p.r].nombre, accion: p.a, compromiso: PAT.compromiso(fch, urg), estado: 'pendiente' });
+    });
+    st.solicitudes = sol.sort((a, b) => (a.id < b.id ? -1 : 1));
+    void D;
+  };
+
+  // ------------------------------------------------------------------
+  // Piezas
+  // ------------------------------------------------------------------
+  const hace = (iso) => { const h = (MP.TODAY - new Date(iso)) / 36e5; return h < 1 ? `hace ${Math.max(1, Math.round(h * 60))} min` : h < 24 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h / 24)} día${Math.round(h / 24) === 1 ? '' : 's'}`; };
+  const estChip = (sl) => {
+    if (sl.estado === 'pendiente') return MP.chip('warn', 'Esperando aprobación', 'hourglass');
+    if (sl.estado === 'rechazada') return MP.chip('danger', 'No aprobado', 'circle-x');
+    const h = PAT.store.state.ordenes.find((x) => x.id === sl.ot);
+    if (!h) return MP.chip('ok', 'Aprobado', 'circle-check');
+    return h.estado === 'cerrada' ? MP.chip('ok', `${sl.ot} · corregido`, 'circle-check') : PAT.vencida(h) ? MP.chip('danger', `${sl.ot} · vencida`, 'calendar-x-2') : h.estado === 'proceso' ? MP.chip('info', `${sl.ot} · en proceso`, 'loader') : MP.chip('info', `${sl.ot} · aprobado`, 'clipboard-check');
+  };
+
+  // Tarjeta de un reporte del supervisor (solo lectura)
+  const tarjetaMia = (sl) => {
+    const h = sl.ot ? PAT.store.state.ordenes.find((x) => x.id === sl.ot) : null;
+    return `<article class="pt-sol pt-sol--${sl.estado}" style="--u:${PAT.urg(h ? h.urgencia : sl.urgencia).color}">
+      ${PAT.img(sl.fotos[0], sl.descripcion, 'pt-sol__img')}
+      <div class="pt-sol__b">
+        <div class="pt-sol__top"><b class="mono">${esc(sl.id)}</b>${PAT.chipUrg(h ? h.urgencia : sl.urgencia)}<span class="muted small">${hace(sl.creado)}</span></div>
+        <p class="pt-sol__d">${esc(sl.descripcion)}</p>
+        <p class="pt-sol__m">${MP.icon('map-pin')}<span>${esc(PAT.area(sl.area).nombre)} · ${esc(PAT.equipo(sl.equipo).nombre)}</span></p>
+        <div class="pt-sol__e">${estChip(sl)}</div>
+        ${sl.estado === 'rechazada' ? `<p class="pt-sol__nota">${MP.icon('message-square-text')}<span><b>Motivo:</b> ${esc(sl.revision.nota)}</span></p>` : ''}
+        ${h ? `<p class="pt-sol__m">${MP.icon('user-round')}<span>${esc(h.responsable)} · compromiso ${f.dateS(h.compromiso)}${sl.revision && sl.revision.cambios && sl.revision.cambios.length ? ` · el jefe ajustó ${esc(sl.revision.cambios.join(', '))}` : ''}</span></p>` : ''}
+        ${sl.estado === 'pendiente' ? `<button type="button" class="link pt-sol__ret" data-retirar="${esc(sl.id)}">${MP.icon('undo-2')}Retirar reporte</button>` : ''}
+      </div></article>`;
+  };
+  PAT.seccionMios = (n) => { const l = PAT.misReportes().slice(0, n); return `<section class="sec"><div class="sec__head sec__head--row"><div><h2>Mis últimos reportes</h2></div><a class="link" href="#/patio-mios">Ver todos ${MP.icon('arrow-right')}</a></div>${l.length ? `<div class="pt-sols">${l.map(tarjetaMia).join('')}</div>` : MP.empty('camera', 'Aún no envías reportes', 'Registra el primero arriba.')}</section>`; };
+  // Retirar (dos toques) en cualquier vista del supervisor
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-retirar]'); if (!b) return;
+    if (!b.dataset.arm) { b.dataset.arm = '1'; b.innerHTML = `${MP.icon('undo-2')}Toca otra vez para retirarlo`; MP.icons(b); return; }
+    PAT.retirar(b.dataset.retirar); MP.toast('Reporte retirado', 'Ya no le aparece al jefe.', 'info'); MP.refresh();
+  });
+
+  // ------------------------------------------------------------------
+  // Supervisor: Mis reportes
+  // ------------------------------------------------------------------
+  let FM = 'todos';
+  MP.views['patio-mios'] = {
+    titulo: 'Mis reportes',
+    render(main) {
+      const all = PAT.misReportes();
+      const n = (e) => all.filter((x) => x.estado === e).length;
+      const corr = all.filter((x) => { const h = x.ot && PAT.store.state.ordenes.find((o) => o.id === x.ot); return h && h.estado === 'cerrada'; }).length;
+      const l = all.filter((x) => FM === 'todos' || x.estado === FM);
+      main.innerHTML = `
+      <section class="pag">
+        <div class="pag__head"><div><h1>Mis reportes</h1><p class="lead">Lo que has enviado y en qué va: si el jefe ya lo aprobó, la orden de trabajo que se creó y si ya se corrigió.</p></div>
+          <a class="btn btn--primary" href="#/patio">${MP.icon('camera')}Registrar hallazgo</a></div>
+        <div class="pt-kpis kp-kpis4">
+          <div class="pt-kpi"><span class="pt-kpi__t">${MP.icon('send')}Enviados</span><b class="num">${all.length}</b><span>en total</span></div>
+          <div class="pt-kpi pt-kpi--warn"><span class="pt-kpi__t">${MP.icon('hourglass')}Esperando aprobación</span><b class="num">${n('pendiente')}</b><span>los revisa el jefe</span></div>
+          <div class="pt-kpi pt-kpi--ok"><span class="pt-kpi__t">${MP.icon('circle-check')}Aprobados</span><b class="num">${n('aprobada')}</b><span>${corr} ya corregidos</span></div>
+          <div class="pt-kpi"><span class="pt-kpi__t">${MP.icon('circle-x')}No aprobados</span><b class="num">${n('rechazada')}</b><span>con su motivo</span></div>
+        </div>
+        <div class="filtros"><div class="seg seg--sm" role="radiogroup" aria-label="Estado">${[['todos', 'Todos'], ['pendiente', 'Esperando'], ['aprobada', 'Aprobados'], ['rechazada', 'No aprobados']].map(([k, t]) => `<button type="button" role="radio" class="seg__b${FM === k ? ' is-on' : ''}" aria-checked="${FM === k}" data-fm="${k}">${t}</button>`).join('')}</div></div>
+        ${l.length ? `<div class="pt-sols">${l.map(tarjetaMia).join('')}</div>` : MP.empty('inbox', 'Nada aquí', 'Cambia el filtro o registra un hallazgo.')}
+      </section>`;
+      MP.icons(main); PAT.pintarFotos(main);
+      main.querySelectorAll('[data-fm]').forEach((b) => b.addEventListener('click', () => { FM = b.dataset.fm; MP.refresh(); }));
+    },
+  };
+
+  // ------------------------------------------------------------------
+  // Jefe: Por aprobar
+  // ------------------------------------------------------------------
+  MP.views['patio-aprobar'] = {
+    titulo: 'Por aprobar',
+    render(main) {
+      const pend = PAT.pendientes();
+      const hist = S().filter((x) => x.estado !== 'pendiente').sort((a, b) => (a.revision.fecha < b.revision.fecha ? 1 : -1)).slice(0, 8);
+      main.innerHTML = `
+      <section class="pag">
+        <div class="pag__head"><div><h1>Hallazgos por aprobar</h1><p class="lead">Lo que reportó el supervisor de patio. Revisa las fotos, ajusta urgencia, responsable o fecha si hace falta y apruébalo: se crea la orden de trabajo y puedes descargar su PDF.</p></div></div>
+        ${pend.length ? `<div class="pt-aps">${pend.map((sl) => { const u = PAT.urg(sl.urgencia); return `<article class="pt-ap" style="--u:${u.color}">
+          <div class="pt-ap__fotos">${PAT.img(sl.fotos[0], sl.descripcion, 'pt-ap__img')}${sl.fotos.length > 1 ? `<span class="pt-ap__mas">+${sl.fotos.length - 1} foto${sl.fotos.length > 2 ? 's' : ''}</span>` : ''}</div>
+          <div class="pt-ap__b">
+            <div class="pt-sol__top"><b class="mono">${esc(sl.id)}</b>${PAT.chipUrg(sl.urgencia)}<span class="muted small">${hace(sl.creado)}</span></div>
+            <h3>${esc(sl.descripcion)}</h3>
+            <p class="pt-sol__m">${MP.icon('map-pin')}${esc(PAT.area(sl.area).nombre)} · <b>${esc(PAT.equipo(sl.equipo).nombre)}</b> · ${MP.icon(PAT.cat(sl.categoria).icon)}${esc(PAT.cat(sl.categoria).nombre)}</p>
+            <div class="pt-ap__acc"><b>Acción que propone</b><p>${esc(sl.accion)}</p></div>
+            <dl class="pt-ap__dl"><div><dt>Reportó</dt><dd>${esc(sl.reporto)}<small>Supervisor de patio · ${f.dt(sl.fecha)}</small></dd></div><div><dt>Responsable propuesto</dt><dd>${esc(sl.responsable || '—')}<small>${PAT.cargaDe(sl.responsable).activas} órdenes activas</small></dd></div>
+              ${PAT.historialEquipo(sl.equipo, 90).length ? `<div><dt>Historial del equipo</dt><dd>${PAT.historialEquipo(sl.equipo, 90).length} hallazgos en 90 días</dd></div>` : ''}</dl>
+            <div class="pt-ap__btns"><button type="button" class="btn btn--primary" data-rev="${esc(sl.id)}">${MP.icon('clipboard-check')}Revisar y aprobar</button><button type="button" class="btn btn--ghost" data-rech="${esc(sl.id)}">${MP.icon('circle-x')}No aprobar</button></div>
+          </div></article>`; }).join('')}</div>` : `<p class="ok-line">${MP.icon('circle-check')}No hay hallazgos pendientes de aprobar.</p>`}
+        <section class="sec"><div class="sec__head"><h2>Revisados recientemente</h2></div>
+          ${hist.length ? `<div class="tabla-wrap tabla-wrap--auto"><table class="tabla pt-tabla"><thead><tr><th scope="col">Reporte</th><th scope="col">Hallazgo</th><th scope="col">Revisado</th><th scope="col">Resultado</th></tr></thead>
+          <tbody>${hist.map((sl) => `<tr style="--u:${PAT.urg(sl.urgencia).color}"${sl.ot ? ` data-orden="${esc(sl.ot)}" tabindex="0"` : ''}><td><b class="mono">${esc(sl.id)}</b><small class="kp-sub">${esc(sl.reporto)}</small></td><td class="pt-hz"><span class="pt-hz__d">${esc(sl.descripcion)}</span><small>${esc(PAT.equipo(sl.equipo).nombre)}</small></td><td class="mono">${f.dt(sl.revision.fecha)}</td><td>${sl.estado === 'aprobada' ? `${MP.chip('ok', `Aprobado · ${sl.ot}`, 'circle-check')}` : `${MP.chip('danger', 'No aprobado', 'circle-x')}<small class="kp-sub">${esc(sl.revision.nota)}</small>`}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        </section>
+      </section>`;
+      MP.icons(main); PAT.pintarFotos(main);
+      main.querySelectorAll('[data-rev]').forEach((b) => b.addEventListener('click', () => revisar(b.dataset.rev)));
+      main.querySelectorAll('[data-rech]').forEach((b) => b.addEventListener('click', () => rechazar(b.dataset.rech)));
+    },
+  };
+
+  const localD = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+
+  function revisar(id) {
+    const sl = PAT.solicitud(id);
+    const st = PAT.store.state;
+    const R = { urgencia: sl.urgencia, responsable: sl.responsable, compromiso: localD(sl.compromiso), manual: false };
+    const resps = st.listas.responsables.filter((r) => r.activo !== false || r.nombre === sl.responsable);
+    MP.openSheet(`
+      <div class="pt-fi pt-rev" style="--u:${PAT.urg(sl.urgencia).color}">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <div class="pt-fi__head"><span class="mono pt-fi__id">${esc(sl.id)}</span>${MP.chip('warn', 'Por aprobar', 'hourglass')}<span class="muted small">Reportó ${esc(sl.reporto)} · ${f.dt(sl.fecha)}</span></div>
+        <h2 class="pt-fi__t">${esc(sl.descripcion)}</h2>
+        <p class="pt-fi__m">${MP.icon('map-pin')}${esc(PAT.area(sl.area).nombre)} · <b>${esc(PAT.equipo(sl.equipo).nombre)}</b> · ${esc(PAT.cat(sl.categoria).nombre)}</p>
+        <div class="pt-gal"><div class="pt-gal__main" id="gal-main">${PAT.img(sl.fotos[0], 'Foto del hallazgo')}</div>
+          ${sl.fotos.length > 1 ? `<div class="pt-gal__th">${sl.fotos.map((r, i) => `<button type="button" class="pt-gal__b${i === 0 ? ' is-on' : ''}" data-g="${i}" aria-label="Ver foto ${i + 1}">${PAT.img(r, '')}</button>`).join('')}</div>` : ''}</div>
+        <form id="f-rev" class="cap__form" novalidate>
+          <div class="campo"><span>Urgencia <em>(propuesta: ${esc(PAT.urg(sl.urgencia).nombre)})</em></span>
+            <div class="seg pt-rev__urg" role="radiogroup" aria-label="Urgencia">${st.urgencias.map((u) => `<button type="button" role="radio" class="seg__b${R.urgencia === u.id ? ' is-on' : ''}" aria-checked="${R.urgencia === u.id}" data-u="${u.id}" style="--u:${u.color}"><i class="pt-rev__dot"></i>${esc(u.nombre)}</button>`).join('')}</div></div>
+          <div class="campos campos--2">
+            <label class="campo"><span>Responsable</span><select name="responsable">${resps.map((r) => `<option${r.nombre === R.responsable ? ' selected' : ''}>${esc(r.nombre)}</option>`).join('')}</select></label>
+            <label class="campo"><span>Fecha compromiso</span><input type="date" name="compromiso" value="${R.compromiso}"><small class="hint" id="rv-hint">Según la urgencia.</small></label>
+          </div>
+          <label class="campo"><span>Acción correctiva</span><textarea name="accion" rows="3" maxlength="300">${esc(sl.accion)}</textarea></label>
+          <small class="err" id="rv-err" role="alert"></small>
+          <div class="pt-fi__btns">
+            <button type="submit" class="btn btn--primary" data-pdf="1">${MP.icon('file-down')}Aprobar y descargar PDF</button>
+            <button type="submit" class="btn btn--ghost" data-pdf="0">${MP.icon('clipboard-check')}Solo aprobar</button>
+          </div>
+        </form>
+      </div>`, (root) => {
+      const fm = root.querySelector('#f-rev');
+      PAT.pintarFotos(root);
+      root.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { root.querySelector('#gal-main').innerHTML = PAT.img(sl.fotos[+b.dataset.g], 'Foto del hallazgo'); PAT.pintarFotos(root.querySelector('#gal-main')); root.querySelectorAll('[data-g]').forEach((x) => x.classList.toggle('is-on', x === b)); }));
+      root.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => {
+        R.urgencia = b.dataset.u;
+        root.querySelectorAll('[data-u]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); });
+        if (!R.manual) { fm.elements.compromiso.value = localD(PAT.compromiso(new Date(sl.fecha), R.urgencia)); root.querySelector('#rv-hint').textContent = `${PAT.plazoTxt(PAT.urg(R.urgencia))} desde el hallazgo.`; }
+        root.querySelector('.pt-rev').style.setProperty('--u', PAT.urg(R.urgencia).color);
+      }));
+      fm.elements.compromiso.addEventListener('change', () => { R.manual = true; root.querySelector('#rv-hint').textContent = 'Fecha cambiada a mano.'; });
+      let pdf = true;
+      fm.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => { pdf = b.dataset.pdf === '1'; }));
+      fm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const comp = fm.elements.compromiso.value, acc = fm.elements.accion.value.trim();
+        if (!comp || comp < sl.fecha.slice(0, 10)) { root.querySelector('#rv-err').textContent = 'La fecha compromiso no puede ser antes del hallazgo.'; return; }
+        if (acc.length < 6) { root.querySelector('#rv-err').textContent = 'Escribe la acción correctiva.'; return; }
+        const cambios = [];
+        if (R.urgencia !== sl.urgencia) cambios.push('urgencia');
+        if (fm.elements.responsable.value !== sl.responsable) cambios.push('responsable');
+        if (acc !== sl.accion) cambios.push('acción');
+        if (R.manual) cambios.push('fecha compromiso');
+        const h = PAT.aprobar(sl.id, { urgencia: R.urgencia, responsable: fm.elements.responsable.value, accion: acc, compromiso: R.manual ? MP.iso(new Date(comp + 'T23:59')) : PAT.compromiso(new Date(sl.fecha), R.urgencia), cambios });
+        MP.toast(`Aprobado: orden ${h.id}`, `${PAT.urg(h.urgencia).nombre} · ${h.responsable} · compromiso ${f.dateS(h.compromiso)}.`);
+        MP.refresh();
+        if (pdf) { const btn = fm.querySelector('[data-pdf="1"]'); await PAT.pdfOrden(h.id, btn); }
+        PAT.fichaOrden(h.id);
+      });
+    });
+  }
+
+  function rechazar(id) {
+    const sl = PAT.solicitud(id);
+    MP.openSheet(`
+      <div class="kp-form">
+        <div class="ficha__bar"><button type="button" class="icon-btn" data-close aria-label="Cerrar">${MP.icon('x')}</button></div>
+        <h2>No aprobar ${esc(sl.id)}</h2>
+        <p class="lead">${esc(sl.descripcion)}</p>
+        <form id="f-rch" class="cap__form" novalidate>
+          <div class="campo"><span>Motivo (lo verá el supervisor)</span>
+            <div class="pt-motivos">${['Ya está reportado en otra orden.', 'No es un riesgo; no requiere orden.', 'Faltan fotos o datos; vuelve a reportarlo.', 'Ya se corrigió en el momento.'].map((m) => `<button type="button" class="kp-chkb" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+            <textarea name="motivo" rows="3" maxlength="200" placeholder="Escribe el motivo"></textarea></div>
+          <small class="err" id="rc-err" role="alert"></small>
+          <div class="cap__acc"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">${MP.icon('circle-x')}No aprobar</button></div>
+        </form>
+      </div>`, (root) => {
+      const fm = root.querySelector('#f-rch');
+      root.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { fm.elements.motivo.value = b.dataset.m; fm.elements.motivo.focus(); }));
+      fm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = fm.elements.motivo.value.trim();
+        if (m.length < 5) { root.querySelector('#rc-err').textContent = 'Escribe el motivo para que el supervisor sepa qué pasó.'; return; }
+        PAT.rechazar(sl.id, m); MP.toast(`${sl.id} no aprobado`, 'El supervisor verá el motivo en “Mis reportes”.', 'info'); MP.closeSheet(); MP.refresh();
+      });
     });
   }
 })();
@@ -8795,16 +9114,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
+    supervisor: { tabs: [['patio', 'Registrar hallazgo', 'camera'], ['patio-mios', 'Mis reportes', 'history']], inicio: 'patio' },
     jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
   // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
   const MODULOS = [
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
     { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
-    { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe'], tabs: () => [['patio', 'Registrar hallazgo', 'camera'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']], inicio: () => 'patio-ordenes' },
+    { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe', 'supervisor'], tabs: (rol) => (rol === 'supervisor' ? ROLES.supervisor.tabs : [['patio', 'Registrar hallazgo', 'camera'], ['patio-aprobar', 'Por aprobar', 'inbox'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']]), inicio: (rol) => (rol === 'supervisor' ? 'patio' : MP.PAT.pendientes().length ? 'patio-aprobar' : 'patio-ordenes') },
     { id: 'cap', nombre: 'Capacitación', icon: 'graduation-cap', roles: ['jefe'], tabs: () => [['cap', 'Tablero', 'layout-dashboard'], ['cap-calendario', 'Calendario', 'calendar-days'], ['cap-programa', 'Programa', 'list-todo'], ['cap-registro', 'Registrar', 'clipboard-plus'], ['cap-personal', 'Personal', 'users'], ['cap-cursos', 'Cursos', 'library-big']], inicio: () => 'cap' },
   ];
-  const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
+  const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.roles.includes(MP.store.state.rol) && m.tabs(MP.store.state.rol).some((t) => t[0] === route)) || MODULOS.find((m) => m.id !== 'mp' && m.tabs('jefe').some((t) => t[0] === route)) || MODULOS[0];
 
   MP.views.ajustes = {
     titulo: 'Tolerancias y precios',
@@ -8874,8 +9194,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // Abrir una recepción desde otra parte cambia a la vista del jefe
     if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
     if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
-    const mod = MODULOS.find((m) => m.id !== 'mp' && m.tabs(rol).some((t) => t[0] === path));
-    if (mod) return { route: mod.roles.includes(rol) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
+    const mod = MODULOS.find((m) => m.id !== 'mp' && m.roles.includes(rol) && m.tabs(rol).some((t) => t[0] === path));
+    if (mod) return { route: path, params: new URLSearchParams(qs || '') };
     return { route: permitidas.includes(path) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
   }
 
@@ -8885,7 +9205,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const mod = moduloDe(actual);
     const mods = MODULOS.filter((m) => m.roles.includes(rol));
     document.querySelector('.brand__mod').textContent = mod.nombre;
-    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'cap-programa' && MP.CAP.porCerrar().length ? `<b class="tab__n" title="Sesiones sin pasar lista">${MP.CAP.porCerrar().length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-aprobar' && MP.PAT.pendientes().length ? `<b class="tab__n" title="Hallazgos por aprobar">${MP.PAT.pendientes().length}</b>` : ''}${k === 'patio-mios' && MP.PAT.pendientes().length ? `<b class="tab__n" title="Esperando aprobación">${MP.PAT.pendientes().length}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'cap-programa' && MP.CAP.porCerrar().length ? `<b class="tab__n" title="Sesiones sin pasar lista">${MP.CAP.porCerrar().length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };
@@ -8897,7 +9217,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     MP.destroyCharts('main');
     const y = window.scrollY;
     MP.views[route].render(main, params);
-    if (moduloDe(route).id === 'patio') MP.PAT.revisarProgramado();
+    if (moduloDe(route).id === 'patio' && MP.store.state.rol === 'jefe') MP.PAT.revisarProgramado();
     document.title = `${MP.views[route].titulo} · ${moduloDe(route).nombre} · Nutrikowi ERP`;
     MP.updateTabs();
     if (cambio && !keep) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, y);
@@ -8913,7 +9233,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   document.querySelectorAll('.rol__btn').forEach((b) => b.addEventListener('click', () => { if (MP.store.state.rol !== b.dataset.rol) setRol(b.dataset.rol); }));
   document.querySelector('.rol').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const next = MP.store.state.rol === 'jefe' ? 'almacenista' : 'jefe';
+    const orden = ['almacenista', 'supervisor', 'jefe'];
+    const i = orden.indexOf(MP.store.state.rol);
+    const next = orden[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
     setRol(next); document.querySelector(`.rol__btn[data-rol=${next}]`).focus();
   });
 

@@ -128,7 +128,7 @@
     const u = PAT.urg(h.urgencia), eq = PAT.equipo(h.equipo);
     const hist = PAT.historialEquipo(h.equipo, 180, h.id);
     const todas = [...h.fotos, ...(h.cierre ? h.cierre.fotos : [])];
-    const icoEv = { alta: 'clipboard-plus', inicio: 'play', nota: 'message-square-text', cierre: 'circle-check', reabre: 'rotate-ccw', edicion: 'pencil' };
+    const icoEv = { alta: 'clipboard-plus', inicio: 'play', nota: 'message-square-text', cierre: 'circle-check', reabre: 'rotate-ccw', edicion: 'pencil', aprobada: 'badge-check' };
     cierreFotos = [];
     MP.openSheet(`
       <div class="pt-fi" style="--u:${u.color}">

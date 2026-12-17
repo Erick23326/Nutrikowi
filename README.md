@@ -216,7 +216,17 @@ El ERP tiene módulos; arriba se cambia entre ellos. El almacenista solo ve Mate
 
 No genera el formato oficial DC-3; lleva el control de qué cursos la requieren y su folio.
 
-### Módulo Supervisión de patio (solo Jefe de Seguridad Industrial)
+### Módulo Supervisión de patio (Supervisor de patio y Jefe de Seguridad Industrial)
+
+- **Supervisor de patio** (botón «Supervisor de patio» en «Ver como»): solo ve *Registrar
+  hallazgo* y *Mis reportes*. Lo que registra llega al jefe como solicitud pendiente (HZ-####);
+  todavía no es orden de trabajo. En *Mis reportes* sigue cada solicitud: esperando, aprobada
+  (con su número de orden y estado) o no aprobada (con el motivo del jefe). Puede retirar una
+  solicitud mientras siga pendiente.
+- **Por aprobar** (solo jefe, con contador): tarjetas de lo pendiente ordenadas por urgencia, con
+  fotos, historial del equipo y carga del responsable propuesto. «Revisar y aprobar» deja ajustar
+  urgencia, responsable, fecha compromiso y acción correctiva; al aprobar se crea la orden de
+  trabajo y, si se elige, se descarga su PDF. «No aprobar» pide un motivo que ve el supervisor.
 
 - **Registrar hallazgo**: fotos (cámara del celular, archivo o arrastrar; hasta 6), descripción
   breve, seguridad industrial o mantenimiento, tipo de hallazgo, área y equipo (con alta en línea),

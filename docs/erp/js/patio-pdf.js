@@ -186,7 +186,7 @@
 
   MP.pdfDoc = generar;
   PAT.pdfReporte = (modo, off, boton) => generar(paginasReporte(modo, off), boton);
-  PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); if (h) generar(paginaOrden(h), boton); };
+  PAT.pdfOrden = (id, boton) => { const h = PAT.store.state.ordenes.find((x) => x.id === id); return h ? generar(paginaOrden(h), boton) : Promise.resolve(); };
   // Para revisar el diseño sin descargar (pruebas)
   PAT._paginasReporte = paginasReporte; PAT._paginaOrden = paginaOrden;
   PAT._montar = MP.pdfMontar = function (doc) { const st = etapa(); st.classList.add('is-vis'); st.innerHTML = armar(doc); doc.charts.forEach(([k, cfg]) => { const cv = st.querySelector(`[data-c="${k}"]`); if (cv) new Chart(cv, cfg); }); st.querySelectorAll('img[data-foto]').forEach(async (img) => (img.src = await PAT.fotos.get(img.dataset.foto))); };

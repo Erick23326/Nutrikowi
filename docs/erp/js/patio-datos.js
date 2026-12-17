@@ -53,6 +53,7 @@
     ['orden', 'Orden y limpieza', 'brush'], ['senal', 'Señalización', 'signpost'], ['incendio', 'Equipo contra incendio', 'fire-extinguisher'],
     ['estructura', 'Estructura e instalaciones', 'building-2'], ['epp', 'Acto inseguro y EPP', 'hard-hat'],
   ].map(([id, nombre, icon]) => ({ id, nombre, icon, activo: true }));
+  PAT._PLANT = () => PLANT;
   PAT.ICONOS_CAT = ['zap', 'cog', 'droplets', 'brush', 'signpost', 'fire-extinguisher', 'building-2', 'hard-hat', 'flask-conical', 'thermometer', 'lightbulb', 'wrench', 'shield-alert', 'triangle-alert'];
   // Cada categoría tiene una escena para las fotos de demostración
   PAT.ESCENAS = ['electrico', 'mecanico', 'fuga', 'orden', 'senal', 'incendio', 'estructura', 'epp'];
@@ -187,13 +188,14 @@
   PAT.store = {
     state: null, version: 0,
     load() {
-      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ordenes) && (s.editado || s.generado === DIA())) { this.state = s; migrar(s); this.version++; return; } } catch (e) { /* se regenera */ }
+      try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ordenes) && (s.editado || s.generado === DIA())) { this.state = s; const sinSol = !s.solicitudes; migrar(s); if (sinSol && PAT.demoSolicitudes) PAT.demoSolicitudes(s); this.version++; return; } } catch (e) { /* se regenera */ }
       this.reset();
     },
     reset() {
       this.state = { ordenes: [], generado: DIA(), editado: false, reportes: [] };
       migrar(this.state);
       this.state.ordenes = generar(this.state);
+      if (PAT.demoSolicitudes) PAT.demoSolicitudes(this.state);
       this.save(false);
     },
     save(editado = true) {
@@ -212,6 +214,7 @@
     if (!st.urgencias) st.urgencias = BASE_URG.map((x) => ({ ...x }));
     st.ajustes = { ...PAT.AJUSTES_BASE, ...(st.ajustes || {}) };
     st.reportes = st.reportes || [];
+    st.solicitudes = st.solicitudes || [];
   }
 
   // ------------------------------------------------------------------

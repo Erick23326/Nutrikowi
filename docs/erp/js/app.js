@@ -9,16 +9,17 @@
 
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
+    supervisor: { tabs: [['patio', 'Registrar hallazgo', 'camera'], ['patio-mios', 'Mis reportes', 'history']], inicio: 'patio' },
     jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
   // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
   const MODULOS = [
     { id: 'mp', nombre: 'Materias primas', icon: 'wheat', roles: ['almacenista', 'jefe'], tabs: (rol) => ROLES[rol].tabs, inicio: (rol) => ROLES[rol].inicio },
     { id: 'diesel', nombre: 'Flejes y diésel', icon: 'fuel', roles: ['jefe'], tabs: () => [['diesel', 'Registrar carga', 'fuel'], ['diesel-cargas', 'Bitácora de cargas', 'list-checks'], ['diesel-unidades', 'Unidades', 'truck'], ['diesel-reportes', 'Reportes', 'chart-column-big'], ['diesel-catalogos', 'Catálogos', 'library-big']], inicio: () => 'diesel' },
-    { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe'], tabs: () => [['patio', 'Registrar hallazgo', 'camera'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']], inicio: () => 'patio-ordenes' },
+    { id: 'patio', nombre: 'Supervisión de patio', icon: 'hard-hat', roles: ['jefe', 'supervisor'], tabs: (rol) => (rol === 'supervisor' ? ROLES.supervisor.tabs : [['patio', 'Registrar hallazgo', 'camera'], ['patio-aprobar', 'Por aprobar', 'inbox'], ['patio-ordenes', 'Órdenes de trabajo', 'square-kanban'], ['patio-reportes', 'Reportes', 'chart-column-big'], ['patio-catalogos', 'Catálogos', 'library-big']]), inicio: (rol) => (rol === 'supervisor' ? 'patio' : MP.PAT.pendientes().length ? 'patio-aprobar' : 'patio-ordenes') },
     { id: 'cap', nombre: 'Capacitación', icon: 'graduation-cap', roles: ['jefe'], tabs: () => [['cap', 'Tablero', 'layout-dashboard'], ['cap-calendario', 'Calendario', 'calendar-days'], ['cap-programa', 'Programa', 'list-todo'], ['cap-registro', 'Registrar', 'clipboard-plus'], ['cap-personal', 'Personal', 'users'], ['cap-cursos', 'Cursos', 'library-big']], inicio: () => 'cap' },
   ];
-  const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.tabs().some((t) => t[0] === route)) || MODULOS[0];
+  const moduloDe = (route) => MODULOS.find((m) => m.id !== 'mp' && m.roles.includes(MP.store.state.rol) && m.tabs(MP.store.state.rol).some((t) => t[0] === route)) || MODULOS.find((m) => m.id !== 'mp' && m.tabs('jefe').some((t) => t[0] === route)) || MODULOS[0];
 
   MP.views.ajustes = {
     titulo: 'Tolerancias y precios',
@@ -88,8 +89,8 @@
     // Abrir una recepción desde otra parte cambia a la vista del jefe
     if (path === 'revision' && rol !== 'jefe') { setRol('jefe', false); return parse(); }
     if (path === 'ajustes') return { route: rol === 'jefe' ? 'catalogos' : ROLES[rol].inicio, params: new URLSearchParams('t=insumos') };
-    const mod = MODULOS.find((m) => m.id !== 'mp' && m.tabs(rol).some((t) => t[0] === path));
-    if (mod) return { route: mod.roles.includes(rol) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
+    const mod = MODULOS.find((m) => m.id !== 'mp' && m.roles.includes(rol) && m.tabs(rol).some((t) => t[0] === path));
+    if (mod) return { route: path, params: new URLSearchParams(qs || '') };
     return { route: permitidas.includes(path) ? path : ROLES[rol].inicio, params: new URLSearchParams(qs || '') };
   }
 
@@ -99,7 +100,7 @@
     const mod = moduloDe(actual);
     const mods = MODULOS.filter((m) => m.roles.includes(rol));
     document.querySelector('.brand__mod').textContent = mod.nombre;
-    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'cap-programa' && MP.CAP.porCerrar().length ? `<b class="tab__n" title="Sesiones sin pasar lista">${MP.CAP.porCerrar().length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
+    tabs.innerHTML = `<div class="tabs__in">${mods.length > 1 ? `<div class="mods" role="group" aria-label="Módulos del ERP">${mods.map((m) => `<a href="#/${m.inicio(rol)}" class="mod${m === mod ? ' is-on' : ''}"${m === mod ? ' aria-current="true"' : ''}>${MP.icon(m.icon)}<span>${m.nombre}</span></a>`).join('')}</div>` : ''}${mod.tabs(rol).map(([k, t, i]) => `<a href="#/${k}" class="tab${actual === k ? ' is-on' : ''}"${actual === k ? ' aria-current="page"' : ''}>${MP.icon(i)}<span>${t}</span>${k === 'revision' && pend ? `<b class="tab__n">${pend}</b>` : ''}${k === 'patio-aprobar' && MP.PAT.pendientes().length ? `<b class="tab__n" title="Hallazgos por aprobar">${MP.PAT.pendientes().length}</b>` : ''}${k === 'patio-mios' && MP.PAT.pendientes().length ? `<b class="tab__n" title="Esperando aprobación">${MP.PAT.pendientes().length}</b>` : ''}${k === 'patio-ordenes' && MP.PAT.activas().filter(MP.PAT.vencida).length ? `<b class="tab__n" title="Órdenes vencidas">${MP.PAT.activas().filter(MP.PAT.vencida).length}</b>` : ''}${k === 'cap-programa' && MP.CAP.porCerrar().length ? `<b class="tab__n" title="Sesiones sin pasar lista">${MP.CAP.porCerrar().length}</b>` : ''}${k === 'catalogos' && MP.cat.nuevos() ? `<b class="tab__n" title="Altas del almacén por revisar">${MP.cat.nuevos()}</b>` : ''}</a>`).join('')}</div>`;
     MP.icons(tabs);
     document.querySelectorAll('.rol__btn').forEach((b) => b.setAttribute('aria-checked', b.dataset.rol === rol));
   };
@@ -111,7 +112,7 @@
     MP.destroyCharts('main');
     const y = window.scrollY;
     MP.views[route].render(main, params);
-    if (moduloDe(route).id === 'patio') MP.PAT.revisarProgramado();
+    if (moduloDe(route).id === 'patio' && MP.store.state.rol === 'jefe') MP.PAT.revisarProgramado();
     document.title = `${MP.views[route].titulo} · ${moduloDe(route).nombre} · Nutrikowi ERP`;
     MP.updateTabs();
     if (cambio && !keep) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, y);
@@ -127,7 +128,9 @@
   document.querySelectorAll('.rol__btn').forEach((b) => b.addEventListener('click', () => { if (MP.store.state.rol !== b.dataset.rol) setRol(b.dataset.rol); }));
   document.querySelector('.rol').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const next = MP.store.state.rol === 'jefe' ? 'almacenista' : 'jefe';
+    const orden = ['almacenista', 'supervisor', 'jefe'];
+    const i = orden.indexOf(MP.store.state.rol);
+    const next = orden[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
     setRol(next); document.querySelector(`.rol__btn[data-rol=${next}]`).focus();
   });
 
