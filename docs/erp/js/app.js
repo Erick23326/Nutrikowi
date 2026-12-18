@@ -14,7 +14,7 @@ window.MP.arrancar = function () {
   const ROLES = {
     almacenista: { tabs: [['registrar', 'Registrar recepción', 'clipboard-pen'], ['misregistros', 'Mis registros', 'history']], inicio: 'registrar' },
     supervisor: { tabs: [['patio', 'Registrar hallazgo', 'camera'], ['patio-mios', 'Mis reportes', 'history']], inicio: 'patio' },
-    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
+    jefe: { tabs: [['revision', 'Revisión', 'clipboard-check'], ['registrar', 'Registrar recepción', 'clipboard-pen'], ['reportes', 'Reportes', 'chart-column-big'], ['catalogos', 'Catálogos', 'library-big']], inicio: 'revision' },
   };
   // Módulos del ERP. Flejes y diésel es exclusivo del Jefe de Seguridad Industrial.
   const MODULOS = [

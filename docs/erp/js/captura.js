@@ -1,10 +1,12 @@
-/* Vista del almacenista: registrar recepción y consultar sus registros. */
+/* Vista del almacenista (y del jefe, si hace falta): registrar recepción y consultar sus registros. */
 (function () {
   const MP = window.MP, f = MP.f, esc = MP.esc;
 
   const borrador = () => ({ placas: '', chofer: '', procedencia: '', propiedad: 'propia', remisiones: [], producto: '', enviado: '', recibido: '', llegada: '', descarga: '', guardia: '' });
   let altaAbierta = false;
   let B = borrador();
+  // Nombre de quien captura en la demostración (en la nube se usa el de la cuenta)
+  const porDefecto = () => (MP.store.state.rol === 'jefe' ? 'Jefe de Seguridad Industrial' : 'Almacenista turno A');
 
   // Interpreta pesos: acepta toneladas (34.52) o kilogramos (34520)
   function peso(v) {
@@ -175,7 +177,7 @@
     const confirmarAlta = () => {
       const nombre = main.querySelector('#alta-nombre').value;
       const tipo = (main.querySelector('[name=alta-tipo]:checked') || {}).value;
-      const res = MP.store.agregarInsumo(nombre, tipo, 'Almacenista turno A');
+      const res = MP.store.agregarInsumo(nombre, tipo, porDefecto());
       const err = main.querySelector('#alta-err');
       if (res.error) { err.textContent = res.error; main.querySelector('#alta-nombre').setAttribute('aria-invalid', 'true'); main.querySelector('#alta-nombre').focus(); return; }
       sync(); B.producto = res.prod.id; altaAbierta = false;
@@ -227,11 +229,11 @@
       }
       const rec = registro();
       rec.id = MP.store.nextId();
-      rec.capturo = MP.quien('Almacenista turno A');
+      rec.capturo = MP.quien(porDefecto());
       rec.creado = MP.iso(new Date());
       rec.estado = 'pendiente'; rec.revision = null;
       // Lo que no estaba en Catálogos se da de alta para que el jefe lo revise
-      const quien = MP.quien('Almacenista turno A');
+      const quien = MP.quien(porDefecto());
       const ch = MP.cat.buscar('choferes', rec.chofer);
       const altas = [
         MP.cat.asegurar('choferes', rec.chofer, quien, { linea: '', telefono: '' }),
